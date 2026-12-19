@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PiletAR</title>
+<meta name="claude:search" content="PiletAR: prototipo de una aplicación de piletas, piedra Bali y mármol, con panel del dueño para vender a profesionales los contactos de clientes que necesitan mano de obra: el cliente que llega desde un anuncio en redes elige si quiere que le construyan o revistan la pileta con Bali original o símil Bali, colocar mármol o granito en su casa, o comprar materiales. Indica tipo y medidas, ve el volumen, el kit de materiales estimado y piscineros de su zona, y pide precios de materiales a empresas de venta de su zona y compara sus respuestas. Los piscineros se registran, se suscriben por mes y usan contactos para ver pedidos. Ilustración de una pileta en un patio, azul profundo y amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1a23);--card:light-dark(#fff,#11262f);--soft:light-dark(#eaf6fa,#163440);--ink:light-dark(#0c2230,#e6f1f5);--mute:light-dark(#4d6470,#9db4be);--line:light-dark(#d3e2e8,#26444f);--deep:#0b4d57;--aq:#45c4e6;--yel:#6fd9bd;--ok:light-dark(#146c3c,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px)}
+.in{max-width:1240px;margin-inline:auto}
+header{background:var(--deep);color:#fff;position:sticky;top:0;z-index:5}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:115%;font-size:21px;color:#fff;text-decoration:none}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
+nav a{color:#cfe6f0;text-decoration:none;padding:10px 14px;border-radius:6px;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--yel);color:#111}
+#nc:not(:empty){margin-inline-start:6px;background:#111;color:var(--yel);border-radius:10px;padding:0 7px;font-size:13px}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-stretch:112%;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 12px;font-stretch:110%}
+h3{margin:0;font-size:18px;line-height:1.25}
+p{margin:0}
+.hero{background:var(--deep);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center;padding-block:28px 36px}
+.hero p{color:#cfe6f0;max-width:52ch}
+.marca{font-size:clamp(56px,9vw,104px);line-height:.95;margin:0 0 8px;letter-spacing:-1px}.marca span{color:var(--yel)}
+.lema{font-size:clamp(20px,2.4vw,26px);font-weight:700;color:#fff!important;margin-bottom:8px}
+.gal{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;aspect-ratio:16/11}
+.gal figure{margin:0;position:relative;border-radius:12px;overflow:hidden;min-height:0}.gal figure:first-child{grid-row:1/3}
+.gal img,.ideas img{width:100%;height:100%;object-fit:cover;display:block}.idea{all:unset;cursor:pointer;display:block;width:100%;height:100%;position:relative}.idea:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}.idea:hover img{filter:brightness(1.06)}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}.ideas figure{margin:0;position:relative;border-radius:10px;overflow:hidden;aspect-ratio:4/3}
+.gal figcaption,.ideas figcaption{position:absolute;left:8px;bottom:8px;background:#0b4d57dd;color:#fff;font-size:13px;font-weight:600;padding:3px 8px;border-radius:4px}
+.cta{display:grid;gap:10px;margin-top:22px}
+.cta button{display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:14px 18px;font-size:19px}
+.cta button span{font-weight:400;font-size:15px}
+.cta button.s{background:#fff;color:var(--deep)}
+.sub{background:var(--deep);color:#fff;padding-block:22px 26px}
+.sub p{color:#cfe6f0}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:6px;border:0;cursor:pointer;background:var(--yel);color:#111}
+button.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+a.btn{display:inline-flex;align-items:center;font-weight:700;min-height:40px;padding:6px 12px;border-radius:6px;text-decoration:none;background:var(--yel);color:#111}a.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+main{padding-block:28px 56px}
+section+section{margin-top:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.c.f{border:2px solid var(--yel)}
+.m{color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--yel);color:#111}
+.tag.o{background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row.sp{justify-content:space-between}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.q{display:grid;gap:8px;padding-block:14px;border-bottom:1px solid var(--line)}
+.q:first-child{padding-top:0}
+.q>b{font-size:17px}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.res{background:var(--soft);border-radius:12px;padding:18px;display:grid;gap:12px}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.big div:last-child{grid-column:1/-1}
+.big div{background:var(--card);border-radius:8px;padding:10px}
+.big strong{display:block;font-size:clamp(22px,3vw,30px);line-height:1.1;font-stretch:112%}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:7px;border-bottom:1px solid var(--line);font-size:15px}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:800}
+.pro{display:flex;gap:12px;align-items:center}
+.av{flex:none;width:48px;height:48px;border-radius:8px;display:grid;place-items:center;font-weight:800;color:#0b4d57;background:#c6eee4}
+.price{font-size:26px;font-weight:800;font-stretch:115%;line-height:1}
+.zonas{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px}.zonas label{display:flex;gap:8px;align-items:center;font-weight:400}.zonas input{width:20px;min-height:20px}
+.wide{grid-column:1/-1}.fam{scroll-margin-top:84px}.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.sw button{position:relative;display:flex;flex-direction:column;gap:4px;padding:4px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;font-size:12px;font-weight:600;line-height:1.2;min-height:0;text-align:center}.sw button[aria-pressed=true]{border-color:var(--deep);box-shadow:0 0 0 2px var(--yel)}.sw img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;display:block}.sw i{position:absolute;top:6px;right:6px;background:var(--deep);color:#fff;border-radius:50%;width:20px;height:20px;font-style:normal;font-size:12px;display:grid;place-items:center}
+.fam.wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px 20px;align-items:start}.fam.wide>.pic{grid-row:span 3}@media(max-width:700px){.fam.wide{display:flex}}
+.pic.ph{padding:0;overflow:hidden;height:auto;aspect-ratio:4/3}.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.paso{margin-top:36px}.paso h2{display:flex;align-items:center;gap:10px}.paso h2 i{font-style:normal;flex:none;width:36px;height:36px;border-radius:50%;background:var(--yel);color:#111;display:grid;place-items:center;font-size:20px}
+.modo button{background:transparent;color:#fff;border-color:#ffffff66}.modo button[aria-pressed=true]{background:var(--yel);color:#111;border-color:var(--yel)}
+.big2 button{font-size:18px;padding:12px 22px;min-width:120px;flex-direction:column;line-height:1.2}.rec{display:block;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;opacity:.75;margin-top:3px}
+.leyenda{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-inline-start:5px solid var(--yel);border-radius:8px;padding:14px 16px;margin:0 0 16px;font-size:16px}
+label.up{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:700;font-size:15px;position:relative}label.up input{position:absolute;opacity:0;width:1px;height:1px}label.up:focus-within{outline:3px solid var(--yel)}
+.wa{background:#dcf8c6;color:#111b21;border-radius:10px 10px 10px 2px;padding:10px 12px;font-size:15px;max-width:440px}.wa p{margin:2px 0 0}
+textarea{font:inherit;font-size:16px;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.pic{height:88px;border-radius:8px;display:grid;place-items:center;background:var(--soft)}
+.qty{display:flex;align-items:center;gap:6px}.qty button{min-width:44px;padding:8px}
+.shop{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.cart{position:sticky;top:84px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.steps div{border-top:6px solid var(--aq);padding-top:10px}
+.steps b{display:block;font-size:18px;margin-bottom:4px}
+.lock{background:var(--soft);border-radius:6px;padding:8px 10px;font-size:15px}
+.bal strong{font-size:40px;line-height:1;font-stretch:115%;background:var(--yel);color:#111;padding:4px 10px;border-radius:6px;margin-inline-end:6px}
+.empty{padding:24px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
+dialog{border:0;border-radius:12px;padding:0;width:min(520px,calc(100% - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#000a}
+dialog form{padding:20px;display:grid;gap:12px}
+#toast{position:fixed;inset-inline:16px;bottom:16px;margin-inline:auto;max-width:440px;background:var(--deep);color:#fff;padding:12px 16px;border-radius:8px;border-inline-start:6px solid var(--yel);transform:translateY(160%);transition:transform .25s;z-index:9}
+#toast.on{transform:none}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:600}
+.bars div{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px}.bars i{display:block;height:20px;background:var(--aq);border-radius:3px}.bars span:last-child{font-weight:700;text-align:end}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.bars div{grid-template-columns:110px minmax(0,1fr) auto}}
+@media(max-width:900px){.two,.shop,.hero .in{grid-template-columns:minmax(0,1fr)}.res,.cart{position:static}}
+
+
+/* restyle */
+header{background:color-mix(in srgb,var(--deep) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 1px 0 #ffffff14}
+nav a{border-radius:999px;padding:10px 16px}
+button,a.btn{border-radius:10px;transition:transform .15s,box-shadow .15s,background-color .15s}
+button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 16px #0b4d5726}
+.c{border-radius:16px;border-color:color-mix(in srgb,var(--line) 80%,transparent);box-shadow:0 1px 2px #0b4d570d,0 8px 24px -12px #0b4d5726}
+.c.f{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel),0 10px 28px -12px #0b4d5740}
+select,input,textarea{border-radius:10px}
+.tag{border-radius:999px;padding:3px 10px}
+h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.01em}
+.hero{position:relative;overflow:hidden;color:#fff;background:#0b3a40;padding-block:0}
+.hero .hbg{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#052a30f7 0%,#052a30e6 34%,#052a3088 58%,#052a3000 82%)}
+.hero .in{position:relative;z-index:2;display:block;min-height:min(86vh,760px);padding-block:clamp(40px,7vw,88px) 56px}
+.htx{max-width:560px}
+.hero p{color:#e3f3f6;max-width:46ch;font-size:17px}
+.hcap{position:absolute;right:0;bottom:16px;font-size:13px;color:#ffffffcc;background:#0006;padding:4px 10px;border-radius:999px}
+.marca{font-size:clamp(64px,10vw,128px);letter-spacing:-2px;text-shadow:0 4px 30px #0005}
+.lema{font-size:clamp(21px,2.6vw,28px)}
+.cta{gap:12px;margin-top:26px}
+.cta button{position:relative;display:grid;gap:2px;padding:16px 56px 16px 20px;font-size:19px;border-radius:14px;box-shadow:0 10px 30px -10px #0008}
+.cta button b{font-weight:800}
+.cta button span{font-weight:500;font-size:15px;opacity:.85}
+.cta button .fl{position:absolute;right:18px;top:50%;translate:0 -50%;opacity:.8}
+.cta button.s{background:#ffffffeb;color:var(--deep)}
+.ideas{gap:14px}.ideas figure{border-radius:14px;box-shadow:0 8px 22px -14px #0b4d5799}
+.ideas figure::after,.gal figure::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,#041f24cc);pointer-events:none}
+.gal figcaption,.ideas figcaption{z-index:1;background:none;left:14px;bottom:12px;font-size:15px;font-weight:700;padding:0;text-shadow:0 1px 6px #0008}
+.idea img{transition:transform .4s}.idea:hover img{transform:scale(1.04);filter:none}
+.steps{gap:18px}.steps div{border-top:0;padding:20px;border-radius:16px;background:var(--soft);font-size:16px}
+.steps b{font-size:19px;margin-bottom:6px}
+.procta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:clamp(20px,3vw,32px);border-radius:20px;background:linear-gradient(120deg,var(--deep),#127080);color:#fff}
+.procta p{color:#d6eef2}.procta h3{font-size:clamp(20px,2.4vw,26px);margin-bottom:4px}
+.sub{position:relative;background:linear-gradient(160deg,var(--deep) 0%,#0e5f6a 60%,#147a83 100%);padding-block:28px 40px}
+.sub::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:18px;background:var(--bg);-webkit-mask:radial-gradient(18px 12px at 50% 0,#0000 98%,#000) 0 0/36px 18px repeat-x;mask:radial-gradient(18px 12px at 50% 0,#0000 98%,#000) 0 0/36px 18px repeat-x}
+.leyenda{border-radius:14px}
+.paso h2 i{box-shadow:0 4px 12px -4px #0b4d5780}
+footer{background:var(--deep);color:#d6eef2;padding-block:36px 44px;margin-top:20px}
+footer .in{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-start}
+footer .logo{display:block;font-size:24px;margin-bottom:6px}
+.fnav{margin:0;gap:4px 8px}.fnav a{color:#d6eef2;padding:8px 10px;min-height:40px}
+@media(max-width:600px){header .in{flex-wrap:nowrap;gap:6px}header nav{flex-wrap:nowrap;gap:0}header nav a{padding:8px 8px;font-size:14px;white-space:nowrap}.logo{font-size:18px;gap:6px}.logo svg{width:26px;height:26px}}
+@media(max-width:700px){.hero::before{background:linear-gradient(180deg,#062e3466 0%,#062e34cc 45%,#062e34f5 100%)}.hero .in{min-height:0;padding-top:clamp(120px,40vw,220px)}.hcap{top:12px;bottom:auto;right:0}}
+@media(prefers-reduced-motion:reduce){button,.idea img{transition:none}button:hover{transform:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="in">
+  <a class="logo" href="#inicio"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="4" fill="#45c4e6"/><path d="M2 14q4-4 7 0t7 0 7 0 7 0M2 21q4-4 7 0t7 0 7 0 7 0" stroke="#fff" stroke-width="2" fill="none"/><circle cx="25" cy="6" r="4" fill="#6fd9bd"/></svg><span>Pilet<b style="color:var(--yel)">AR</b></span></a>
+  <nav id="nav">
+    <a href="#profesional" id="lpro">Soy profesional</a><a href="#panel">Mi panel</a><span id="nc" hidden></span>
+  </nav>
+</div></header>
+
+<div id="view"></div>
+<footer class="band"><div class="in"><div><span class="logo">Pilet<b style="color:var(--yel)">AR</b></span><p>Todo para tu pileta, en un solo lugar. Clientes de todo el país.</p></div><nav class="fnav"><a href="#cotizar">Materiales</a><a href="#colocacion">Colocación</a><a href="#pileta">Mi pileta desde cero</a><a href="#profesional">Soy profesional</a></nav></div></footer>
+
+<dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const ZONAS=['CABA','GBA Norte','GBA Oeste','GBA Sur','La Plata y alrededores','Costa Atlántica','Interior de Buenos Aires','Catamarca','Chaco','Chubut','Córdoba','Corrientes','Entre Ríos','Formosa','Jujuy','La Pampa','La Rioja','Mendoza','Misiones','Neuquén','Río Negro','Salta','San Juan','San Luis','Santa Cruz','Santa Fe','Santiago del Estero','Tierra del Fuego','Tucumán'];
+const VIEJA={'La Plata':'La Plata y alrededores','Rosario':'Santa Fe','Mar del Plata':'Costa Atlántica'};
+const zonaOk=z=>ZONAS.includes(z)?z:VIEJA[z]||'CABA';
+const TIPOS=[{id:'h',n:'Nueva de hormigón',e:'Construcción de piletas'},{id:'f',n:'Nueva de fibra',e:'Piletas de fibra'},{id:'r',n:'Renovar revestimiento',e:'Revestimiento y pintura'},{id:'e',n:'Cambiar filtro y bomba',e:'Equipos y filtrado'}];
+const REVS=[{id:'v',n:'Venecitas'},{id:'s',n:'Símil Bali'},{id:'b',n:'Bali original'},{id:'p',n:'Pintura'}];
+const ESP=['Construcción de piletas','Piletas de fibra','Revestimiento Bali','Revestimiento y pintura','Equipos y filtrado','Marmolería y colocación'];
+const LUG=[{id:'mes',n:'Mesada de cocina',u:'metros lineales',f:x=>x*.62,d:3},{id:'ban',n:'Baño y vanitory',u:'m²',f:x=>x,d:6},{id:'esc',n:'Escalera',u:'escalones',f:x=>x*.5,d:14},{id:'pis',n:'Piso',u:'m²',f:x=>x*1.08,d:30},{id:'umb',n:'Umbrales y alféizares',u:'metros lineales',f:x=>x*.2,d:8},{id:'bor',n:'Borde de pileta',u:'metros lineales',f:x=>x*.35,d:24}];
+const PIED=['k1','k2','k3','k4'];
+const revDe=q=>{const r=q.rev||'v';return q.t==='h'&&r==='p'?'v':r};
+const revN=id=>(REVS.find(x=>x.id===id)||REVS[0]).n;
+const desc=q=>q.t==='h'?'Pileta de hormigón con '+revN(revDe(q)).toLowerCase().replace('bali','Bali'):q.t==='r'?(revDe(q)==='p'?'Pintar la pileta':'Revestir con '+revN(revDe(q)).toLowerCase().replace('bali','Bali')):q.t==='f'?'Pileta de fibra':'Cambio de filtro y bomba';
+const espDe=q=>q.t==='r'&&'sb'.includes(revDe(q))?'Revestimiento Bali':tipo(q.t).e;
+const MEDS=[[6,3],[7,3.5],[8,4],[10,5]];
+const CUANDO=['Lo antes posible','En 1 a 3 meses','Estoy averiguando'];
+const DET={s1:'Porcelanato con el look de la piedra Bali. Por m².',s2:'Piedra natural importada; el agua toma un verde turquesa. Por m².',r1:'Mosaico vítreo clásico. Por m².',k1:'Para bordes y solárium. Por m².',r3:'Borde atérmico, no calienta al sol. Por metro lineal.',r4:'Pintura especial para piletas. Lata de 4 L.'};
+const MAT=[
+ ['a01','Palau (Strufaldi)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Strufaldi.'],['a02','Samoa (Strufaldi)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Strufaldi.'],['a03','Malawi (Strufaldi)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Strufaldi.'],['a04','Kaimu (Strufaldi)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Strufaldi.'],['a05','Vis (Strufaldi)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Strufaldi.'],['a06','Portland (Strufaldi)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Strufaldi.'],['a07','Blanco (Strufaldi)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Strufaldi.'],['a08','Maui (Strufaldi)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Strufaldi.'],['a09','Itapua (Strufaldi)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Strufaldi.'],['a10','Laguna (Strufaldi)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Strufaldi.'],['a11','Corsega (Ceral)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Ceral.'],['a12','Algarve (Ceral)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Ceral.'],['a13','Maldivas (Ceral)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Ceral.'],['a14','Caribbean (Ceral)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Ceral.'],['a15','Beige (Ceral)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Ceral.'],['a16','Ibiza (Ceral)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Ceral.'],['a17','Seychelles (Ceral)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Ceral.'],['a18','Capadocia (Ceral)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Ceral.'],['a19','Diversita Perol (Ceral)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Ceral.'],['a20','Sancho Blue (Ceral)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Ceral.'],['a21','Sancho Green (Ceral)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Ceral.'],['a22','Azul Brilhante (Tecnogres)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Tecnogres.'],['a23','Verde Brilhante (Tecnogres)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Tecnogres.'],['a24','Beige (Tecnogres)','Por m²','Símil piedra y venecitas',31500,'Cerámico símil piedra para piletas, línea Tecnogres.'],
+ ['t1','Travertino borde minimalista','Por metro lineal','Travertino',52000,'Borde de pileta de canto recto, 61 cm. Antideslizante y fresco al pie.'],['t2','Travertino borde redondeado','Por metro lineal','Travertino',56000,'Canto redondeado, tono tostado. Para coronamientos y escalones.'],['t3','Travertino borde en L rústico','Por metro lineal','Travertino',60000,'Encastre en L y canto rústico: cubre el filo de la pileta.'],['t4','Travertino pulido al agua','Por m²','Travertino',88000,'Superficie lisa, manchas suaves en tonos crema y miel. Para interiores y galerías.'],['t5','Travertino a la veta','Por m²','Travertino',92000,'Líneas horizontales en crema y arena. Solados, galerías y bordes.'],['t6','Travertino rústico al agua','Por m²','Travertino',84000,'Poros a la vista, tonos crema y nogal. Antideslizante, para exteriores.'],['t7','Mármol rústico nacional','Por m²','Travertino',70000,'Base clara y textura porosa con líneas horizontales.'],
+ ['c1','Cemento Portland','Bolsa 50 kg','Construcción',14500],['c2','Arena gruesa','Bolsón 1 m³','Construcción',62000],['c3','Piedra partida 6-20','Bolsón 1 m³','Construcción',78000],
+ ['c4','Malla electrosoldada 15x15','Panel 2 x 6 m','Construcción',38000],['c5','Impermeabilizante cementicio','Bolsa 25 kg','Construcción',52000],
+ ['r1','Venecitas','Por m²','Revestimiento',28000],['r2','Pegamento para venecitas','Bolsa 30 kg','Revestimiento',21000],['r3','Borde atérmico','Por metro lineal','Revestimiento',16000],['r4','Pintura para piletas','Lata 4 L','Revestimiento',54000],
+ ['e1','Bomba 3/4 HP','Autocebante','Equipos',310000],['e2','Bomba 1 HP','Autocebante','Equipos',365000],['e3','Bomba 1,5 HP','Autocebante','Equipos',440000],
+ ['e4','Filtro 400 mm','Hasta 35 m³','Equipos',290000],['e5','Filtro 500 mm','Hasta 60 m³','Equipos',420000],['e6','Filtro 600 mm','Más de 60 m³','Equipos',560000],
+ ['e7','Arena para filtro','Bolsa 25 kg','Equipos',18000],['e8','Kit de cañería y accesorios','Skimmer, retornos y toma de barrefondo','Equipos',185000],['e9','Luz LED para pileta','Con transformador','Equipos',98000],
+ ['s1','Símil Bali','Por m²','Piedras y mármol',42000],['s2','Piedra Bali original','Por m²','Piedras y mármol',120000],['s3','Pegamento flexible para piedra','Bolsa 30 kg','Piedras y mármol',32000],['s4','Sellador para piedra','Lata 4 L','Piedras y mármol',48000],
+ ['k1','Mármol travertino','Por m²','Piedras y mármol',85000],['k2','Mármol Carrara','Por m²','Piedras y mármol',140000],['k3','Granito gris mara','Por m²','Piedras y mármol',70000],['k4','Granito negro absoluto','Por m²','Piedras y mármol',110000],
+ ['m1','Cloro granulado','Balde 10 kg','Mantenimiento',64000],['m2','Alguicida','Bidón 5 L','Mantenimiento',22000],['m3','Kit medidor de pH y cloro','Gotas','Mantenimiento',15000],['m4','Barrefondo con manguera','12 m','Mantenimiento',75000]
+].map(([id,n,u,c,p,d])=>({id,n,u,c,p,d:d||DET[id],img:/^[at]\d/.test(id)?'img/'+id+'.jpg':''}));
+const FAM=[
+ {id:'bali',n:'Piedra Bali',d:'Piedra natural; el agua toma un verde turquesa.'},
+ {id:'simil',n:'Símil Bali',d:'Cerámico con el look de la piedra: menos mantenimiento y color parejo.'},
+ {id:'travn',n:'Mármol travertino nacional',d:'Piedra natural de origen nacional, para bordes, solados y galerías.'},
+ {id:'travi',n:'Mármol travertino internacional',d:'Travertino importado en distintas terminaciones y bordes de pileta.'},
+ {id:'refr',n:'Placas refractarias',d:'Placas atérmicas para bordes y solados que no calientan al sol.'}];
+MAT.forEach(m=>{if(/^a\d\d$/.test(m.id)){m.fam='simil';m.sn=m.n;m.n='Símil Bali '+m.n}
+ else if(m.id==='t7'){m.fam='travn';m.sn='Rústico claro';m.n='Travertino nacional rústico claro'}
+ else if(/^t[1-6]$/.test(m.id)){m.fam='travi';m.sn=m.n.replace(/^Travertino /,'');m.sn=m.sn[0].toUpperCase()+m.sn.slice(1);if(m.id==='t1')m.sn+=' 61 cm';m.n='Travertino internacional '+m.sn.toLowerCase()}});
+const CATS={'Símil piedra y venecitas':'<g stroke="#fff" stroke-width="1.5">'+[0,1,2].map(i=>[0,1,2].map(j=>`<rect x="${14+i*12}" y="${14+j*12}" width="12" height="12" fill="${(i+j)%2?'#5fae9a':'#8fcfbf'}"/>`).join('')).join('')+'</g>',Travertino:'<rect x="8" y="14" width="48" height="36" rx="2" fill="#e3d6bd"/><path d="M8 26h48M8 38h48M30 14v12M44 26v12M22 38v12" stroke="#c2a67a" stroke-width="1.5"/>',Construcción:'<path d="M18 22h28l-3 34H21z" fill="#c9b48a"/><path d="M18 22h28v6H18z" fill="#a8925f"/><text x="32" y="46" font-size="9" text-anchor="middle" fill="#3b2f16" font-weight="800">50kg</text>',
+ Revestimiento:'<g stroke="#fff" stroke-width="1.5">'+[0,1,2,3].map(i=>[0,1,2,3].map(j=>`<rect x="${12+i*10}" y="${12+j*10}" width="10" height="10" fill="${(i+j)%2?'#2bb6e0':'#7fd3ee'}"/>`).join('')).join('')+'</g>',
+ Equipos:'<rect x="10" y="14" width="20" height="40" rx="10" fill="#d9dde0" stroke="#7a8288" stroke-width="2"/><rect x="34" y="34" width="22" height="18" rx="3" fill="#2a6f97"/><circle cx="45" cy="43" r="6" fill="#bfe9f6"/><path d="M30 44h4" stroke="#7a8288" stroke-width="4"/>',
+ 'Piedras y mármol':'<rect x="8" y="10" width="48" height="44" rx="3" fill="#e9e6df"/><path d="M8 24q14 4 22-6t26 0M8 40q18-6 28 4t20-2" stroke="#9aa0a6" stroke-width="1.5" fill="none"/><rect x="30" y="30" width="26" height="24" fill="#5fae9a"/><path d="M30 38h26M30 46h26M40 30v8M48 38v8M36 46v8" stroke="#3e8a77" stroke-width="1.5"/>',
+ Mantenimiento:'<path d="M18 22h28l-3 32H21z" fill="#fff" stroke="#7a8288" stroke-width="2"/><path d="M19 30h26l-1 12H20z" fill="#45c4e6"/><path d="M15 22q17-13 34 0" fill="none" stroke="#7a8288" stroke-width="2"/>'};
+const PLANES=[{id:'b',n:'Básico',k:5,p:14900},{id:'m',n:'Profesional',k:15,p:34900,pop:1},{id:'x',n:'Empresa',k:40,p:74900}];
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>n.toLocaleString('es-AR',{maximumFractionDigits:1});
+const $=id=>document.getElementById(id);
+const NOM=['Martín Gómez','Lucía Ferreyra','Diego Sosa','Carla Benítez','Hernán Ríos','Sofía Acosta','Pablo Medina','Valeria Luna','Javier Ortiz','Romina Díaz','Gustavo Peralta','Natalia Vera','Federico Molina','Ana Quiroga','Raúl Castro','Paula Godoy'];
+let h=11;const rnd=()=>(h=(h*9301+49297)%233280)/233280;
+const PROS=[];ZONAS.forEach((z,zi)=>ESP.forEach((e,ei)=>{const k=2+(rnd()<.5);for(let i=0;i<k;i++)PROS.push({id:'p'+PROS.length,n:NOM[(PROS.length*5+zi)%NOM.length],z,e,est:(4+rnd()).toFixed(1),op:4+Math.floor(rnd()*90),obras:6+Math.floor(rnd()*140),f:rnd()<.25})}));
+const MAXP=3;
+const RUB=['Colocación de Bali y símil Bali','Colocación de travertino','Placas refractarias','Construcción de piletas'],RUBP=[26000,30000,18000,95000];
+const rubroDe=(it,M)=>M==='ambos'&&st.q.t==='h'?3:it.some(x=>/^trav/.test(x.m.fam||''))?1:it.some(x=>x.m.fam==='refr')?2:0;
+const demoPros=(z,r)=>{const zi=Math.max(0,ZONAS.indexOf(z));return [0,1,2,3,4,5].map(i=>({id:'d'+zi+'-'+r+'-'+i,n:NOM[(zi*3+r*5+i*7)%NOM.length],demo:1}))};
+const candidatos=(z,r)=>[...(st.pro&&(st.pro.zs||[]).includes(z)&&(st.pro.rs||[]).includes(r)?[{id:'yo',n:st.pro.n}]:[]),...demoPros(z,r)];
+const proOpts=(z,r)=>candidatos(z,r).filter(p=>p.id!=='yo'||1);
+const colM2=c=>c.items.reduce((a,x)=>a+x.q,0);
+function asignar(c){const C=candidatos(c.z,c.r);c.i=c.i||0;
+ while(c.i<C.length){const p=C[c.i++];if(c.ofs.some(o=>o.pid===p.id))continue;if(p.id==='yo'){if(!quedan())continue;st.usados++}
+  c.ofs.push({pid:p.id,pn:p.n,demo:p.demo||0,t:Date.now(),est:'esp'});return true}
+ c.est='sin';return false}
+function autoCol(){let ch=0;(st.col||[]).forEach(c=>c.ofs.forEach((o,k)=>{if(o.est!=='esp'||!o.demo||Date.now()-o.t<4000)return;
+ const h=[...o.pid].reduce((a,ch)=>a*31+ch.charCodeAt(0)>>>0,7),pm2=Math.round(RUBP[c.r]*(.85+(h%40)/100)/500)*500;
+ o.pm2=pm2;o.tot=pm2*colM2(c);o.dias=[3,5,7,10,15][h%5];o.nota=['Incluye pegamento y pastina.','Materiales a cargo del cliente.','Trabajo con garantía de 1 año.','Puedo empezar la semana que viene.'][h%4];o.est='resp';ch=1}));
+ if(ch){save();render();toast('¡Te llegó un presupuesto de colocación!')}}
+
+const JOBS=['Colocación de piedra Bali original','Colocación de símil Bali','Construcción de pileta','Instalación de filtro y bomba','Mesada de mármol o granito','Escalera, piso o baño en mármol','Otro trabajo'];
+const SUBS=[['b',8],['m',7],['x',3]];
+const vistos=l=>Math.min(MAXP,(l.ab||0)+(st.open.includes(l.id)?1:0));
+const leadTxt=l=>{if(l.k==='man')return [l.job,(l.det?l.det+' · ':'')+l.c];if(l.k==='mar'){const r=calcM(l);return [r.l.n+' en '+MAT.find(x=>x.id===l.mat).n,num(+l.cant)+' '+r.l.u+' · '+l.c]}const r=calc(l);return [desc(l)+' de '+num(+l.L)+' x '+num(+l.W)+' m',num(r.vol)+' m³ · '+l.c]};
+const SEED=[
+ {id:'l1',o:'Pedido de materiales',ab:2,z:'CABA',t:'h',L:8,W:4,c:'Lo antes posible',n:'Gabriela M.',tel:'+54 11 5555-2041',d:'hoy'},
+ {id:'l2',o:'Formulario',ab:1,z:'GBA Norte',t:'f',L:7,W:3.5,c:'En 1 a 3 meses',n:'Esteban R.',tel:'+54 11 5555-7712',d:'hoy'},
+ {id:'l3',o:'WhatsApp',ab:3,z:'CABA',t:'r',L:6,W:3,c:'Lo antes posible',n:'Mariana P.',tel:'+54 11 5555-3390',d:'ayer'},
+ {id:'l4',o:'Pedido de materiales',ab:0,z:'CABA',t:'e',L:8,W:4,c:'En 1 a 3 meses',n:'Rodrigo F.',tel:'+54 11 5555-8120',d:'hace 2 días'},
+ {id:'l6',o:'Pedido de materiales',ab:1,z:'CABA',t:'r',rev:'b',L:7,W:3.5,c:'En 1 a 3 meses',n:'Valeria S.',tel:'+54 11 5555-4471',d:'hoy'},
+ {id:'l7',o:'WhatsApp',ab:2,k:'mar',z:'CABA',lug:'mes',cant:3.5,mat:'k4',c:'Lo antes posible',n:'Hugo B.',tel:'+54 11 5555-9034',d:'hoy'},
+ {id:'l8',o:'Formulario',ab:0,k:'mar',z:'GBA Norte',lug:'esc',cant:16,mat:'k1',c:'En 1 a 3 meses',n:'Laura C.',tel:'+54 11 5555-6650',d:'ayer'},
+ {id:'l9',o:'Pedido de materiales',ab:0,k:'man',job:'Colocación de símil Bali',det:'Compró símil Bali y pegamento flexible',z:'Santa Fe',loc:'Rosario',c:'En 1 a 3 meses',n:'Martina G.',tel:'+54 341 555-2290',d:'hoy'},
+ {id:'l10',o:'WhatsApp',ab:1,k:'man',job:'Colocación de piedra Bali original',det:'Pileta de 8 x 4',z:'Mendoza',loc:'Godoy Cruz',c:'Lo antes posible',n:'Sergio A.',tel:'+54 261 555-7184',d:'ayer'},
+ {id:'l5',o:'Formulario',ab:1,z:'Córdoba',loc:'Villa Carlos Paz',t:'h',L:10,W:5,c:'Estoy averiguando',n:'Ignacio L.',tel:'+54 351 555-0182',d:'hoy'}];
+const KEY='obracerca-piscinas-v1';
+let st={com:8,modo:'mat',pick:null,provs:[{id:'e1',n:'Grupo A',tel:'',ok:1,auto:1,rec:1},{id:'e2',n:'Anisa Revestimientos',tel:'',ok:1,rec:1}],sel:[],det:'',fotos:{},prods:[],cot:[],cli:null,emp:'e2',q:{t:'h',L:8,W:4,z:'CABA',c:'En 1 a 3 meses',rev:'v'},mq:{lug:'mes',cant:3,mat:'k3',c:'En 1 a 3 meses'},land:null,cart:{},ord:[],cat:'',leads:[],pro:null,plan:'b',usados:1,open:['l3']};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+st.col=st.col||[];st.refs=st.refs||[];st.comPro=st.comPro??10;if(st.pro){st.pro.z=zonaOk(st.pro.z);st.pro.zs=st.pro.zs||[st.pro.z];st.pro.rs=st.pro.rs||[0];st.pro.tel=st.pro.tel||'';if(st.proOn===undefined)st.proOn=true}st.q.z=zonaOk(st.q.z);st.leads.forEach(l=>l.z=zonaOk(l.z));
+if(!Array.isArray(st.provs)||st.provs.some(e=>!e.n))st.provs=[{id:'e1',n:'Grupo A',tel:'',ok:1,auto:1},{id:'e2',n:'Anisa',tel:'',ok:1},{id:'e3',n:'Onyx',tel:'',ok:1,auto:1}];
+st.cot.forEach(c=>{if(c.est==='trf')c.est='int';if(['pag','desp','fin','ok'].includes(c.est))c.est='cerr'});st.provs=st.provs.filter(e=>e.id!=='e3');st.provs.forEach(e=>{if(e.id==='e2'&&e.n==='Anisa')e.n='Anisa Revestimientos';if(e.id==='e1'||e.id==='e2')e.rec=1});st.sel=st.sel.filter(id=>id!=='e3');st.cot=st.cot.filter(c=>st.provs.some(e=>e.id===c.eid));st.cot.forEach(c=>{if(c.est==='ok'){c.est='pag';c.pago=c.pago||{dir:'A confirmar',met:'Transferencia'}}});st.com=st.com??8;st.provs.forEach(e=>{if(e.cbu===undefined){e.cbu='';e.alias={e1:'grupoa.ejemplo',e2:'anisa.ejemplo',e3:''}[e.id]||''}});st.fotos=st.fotos||{};st.prods=st.prods||[];MAT.push(...st.prods);
+st.mq=st.mq||{lug:'mes',cant:3,mat:'k3',c:'En 1 a 3 meses'};st.q.rev=st.q.rev||'v';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)};
+const tipo=id=>TIPOS.find(x=>x.id===id)||TIPOS[0];
+const proOn=()=>!!(st.pro&&st.proOn);
+const planDe=id=>PLANES.find(x=>x.id===id)||PLANES[0];
+const quedan=()=>Math.max(0,planDe(st.plan).k-st.usados);
+
+// Cálculo de la pileta: profundidad media 1,4 m
+function calc(q){
+ const L=+q.L||0,W=+q.W||0,P=1.4,vol=L*W*P,A=L*W+2*(L+W)*P,per=2*(L+W)+4;
+ const it=[],add=(id,n)=>n>0&&it.push({id,q:Math.ceil(n)});
+ const fil=vol<=35?['e4','e1',2]:vol<=60?['e5','e2',4]:['e6','e3',6];
+ const equipo=()=>{add(fil[0],1);add(fil[1],1);add('e7',fil[2])};
+ const rv=r=>{if(r==='v'){add('r1',A*1.08);add('r2',A/6)}if(r==='s'){add('s1',A*1.08);add('s3',A/5)}if(r==='b'){add('s2',A*1.1);add('s3',A/4);add('s4',A/25)}if(r==='p')add('r4',A*2/4/4)};
+ if(q.t==='h'){const m3=A*.15;add('c1',m3*7);add('c2',m3*.6);add('c3',m3*.7);add('c4',A*1.15/12);add('c5',A/12);rv(revDe(q));add('r3',per);equipo();add('e8',1);add('e9',1);add('m1',1);add('m3',1)}
+ if(q.t==='f'){add('c2',1);add('r3',per);equipo();add('e8',1);add('m1',1);add('m3',1)}
+ if(q.t==='r'){rv(revDe(q));add('m1',1);add('m2',1);add('m3',1)}
+ if(q.t==='e'){equipo()}
+ const items=it.map(x=>({m:MAT.find(y=>y.id===x.id),q:x.q}));
+ return {vol,A,items,tot:items.reduce((a,x)=>a+x.m.p*x.q,0)};
+}
+
+function calcM(q){const l=LUG.find(x=>x.id===q.lug)||LUG[0],m2=l.f(+q.cant||0),it=[],add=(id,n)=>n>0&&it.push({m:MAT.find(y=>y.id===id),q:Math.ceil(n)});
+ add(q.mat,m2*1.1);if(q.lug!=='mes')add('s3',m2/4);if(q.mat==='k1'||q.mat==='k2')add('s4',1);return {l,m2,items:it,tot:it.reduce((a,x)=>a+x.m.p*x.q,0)}}
+const segs=(key,opts,val,o='q')=>`<div class="seg">${opts.map(([v,l])=>`<button data-o="${o}" data-k="${key}" data-v="${esc(v)}" aria-pressed="${String(val)===String(v)}">${esc(l)}</button>`).join('')}</div>`;
+const pic=m=>st.fotos[m.id]||m.img?`<div class="pic ph"><img src="${st.fotos[m.id]||m.img}" alt="${esc(m.n)}" loading="lazy"></div>`:`<div class="pic"><svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true">${CATS[m.c]||CATS['Equipos']}</svg></div>`;
+const fotoDe=m=>st.fotos[m.id]||m.img;
+const famVars=f=>MAT.filter(m=>m.fam===f.id&&!OCULTOS.includes(m.id)&&fotoDe(m));
+const famCard=f=>{const V=famVars(f),enC=V.filter(m=>st.cart[m.id]>0),v=V.find(m=>m.id===st.vsel?.[f.id])||enC[0]||V[0],on=st.pick===f.id||enC.length,q=st.cart[v.id]||0;
+ return `<article class="c fam${on?' f wide':''}"><div class="pic ph"><img src="${fotoDe(v)}" alt="${esc(v.n)}"></div><div><h3>${esc(f.n)}</h3><span class="m">${esc(f.d)} ${V.length>1?V.length+' variantes.':''}</span></div>
+ ${on?`<div><b class="m" style="display:block;margin-bottom:6px">Elegí color o variante</b><div class="sw">${V.map(m=>`<button type="button" data-var="${f.id}:${m.id}" aria-pressed="${m.id===v.id}" title="${esc(m.sn||m.n)}"><img src="${fotoDe(m)}" alt=""><span>${esc(m.sn||m.n)}</span>${st.cart[m.id]>0?'<i>✓</i>':''}</button>`).join('')}</div></div>
+ <label>${esc(v.sn||v.n)}: ¿cuánto necesitás, aproximadamente? (${un(v)})<input id="q_${v.id}" type="number" inputmode="decimal" min="0" step="0.5" value="${q||''}" placeholder="${un(v)==='m²'?'Ej.: 65':'Ej.: 20'}"></label>`:`<button data-pick="${f.id}">Elegir</button>`}</article>`};
+const prodCard=m=>{const q=st.cart[m.id]||0,on=q||st.pick===m.id;return `<article class="c${on?' f':''}">${pic(m)}<div><h3>${esc(m.n)}</h3><span class="m">${esc(m.d||m.u)}</span></div>${on?`<label>¿Cuánto necesitás? (${un(m)})<input id="q_${m.id}" type="number" inputmode="decimal" min="0" step="${un(m)==='u.'?1:0.5}" value="${q||''}" placeholder="${un(m)==='m²'?'Ej.: 65':'Ej.: 2'}"></label>`:`<button data-pick="${m.id}">Elegir</button>`}</article>`};
+const proCard=p=>`<article class="c${p.f?' f':''}"><div class="pro"><div class="av">${esc(p.n.split(' ').map(w=>w[0]).join(''))}</div><div><h3>${esc(p.n)}</h3><span class="m">${esc(p.e)} · ${esc(p.z)}</span></div></div>
+ <div class="row">${p.f?'<span class="tag">Destacado</span>':''}<span class="tag o">★ ${p.est} · ${p.op} opiniones</span><span class="tag o">${p.obras} piletas hechas</span></div></article>`;
+
+// Líneas de baldosas en perspectiva dentro de un trapecio (arriba: xa..xb en ya; abajo: xc..xd en yb)
+const grid=(xa,xb,ya,xc,xd,yb,nx,ny,col,w)=>{let s='';for(let i=0;i<=nx;i++){const t=i/nx;s+=`<path d="M${xa+(xb-xa)*t} ${ya}L${xc+(xd-xc)*t} ${yb}"/>`}
+ for(let j=1;j<ny;j++){const t=(j/ny)**1.6,y=ya+(yb-ya)*t,l=xa+(xc-xa)*t,r=xb+(xd-xb)*t;s+=`<path d="M${l} ${y}H${r}"/>`}return `<g stroke="${col}" stroke-width="${w}" fill="none">${s}</g>`};
+const fotoIdea=(id,cls='')=>{const m=MAT.find(x=>x.id===id);return `<figure${cls}><button class="idea" data-idea="${id}"><img src="img/p${id.slice(1)}.jpg" alt="Pileta con ${esc(m.n)}" loading="lazy"><figcaption>${esc(m.sn||m.n)}</figcaption></button></figure>`};
+const HERO=()=>`<div class="gal">${['a12','a20','a23'].map(id=>fotoIdea(id)).join('')}</div>`;
+
+
+const flecha='<svg class="fl" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function vInicio(){
+ return `<div class="hero band"><img class="hbg" src="img/p12.jpg" alt=""><div class="in"><div class="htx">
+ <h1 class="marca">Pilet<span>AR</span></h1>
+ <p class="lema">Todo para tu pileta, en un solo lugar</p>
+ <p>Pedí precios a varias casas de venta, conseguí quien te coloque el revestimiento o armá tu pileta desde cero.</p>
+ <div class="cta"><button data-go="cotizar"><b>Pedir presupuesto de materiales</b><span>Elegí los productos y mandalos a las casas de venta</span>${flecha}</button>
+ <button data-go="colocacion"><b>Presupuesto de colocación</b><span>Bali, símil Bali, travertino y placas</span>${flecha}</button>
+ <button class="s" data-go="pileta"><b>Mi pileta desde cero</b><span>Materiales y mano de obra en un solo pedido</span>${flecha}</button></div></div>
+ <span class="hcap">En la foto: Símil Bali Algarve</span></div></div>
+ <main class="band"><div class="in">
+ <section><h2>Ideas para tu pileta</h2><p class="m" style="margin:-4px 0 16px">Así queda cada color ya colocado. Tocá el que te guste para pedir presupuesto.</p>
+ <div class="ideas">${MAT.filter(m=>/^a\d\d$/.test(m.id)).map(m=>fotoIdea(m.id)).join('')}</div></section>
+ <section><h2>Cómo funciona</h2><div class="steps">
+  <div><b>Elegís el producto</b>Mirás las fotos, elegís el color y cargás los m² aproximados.</div>
+  <div><b>Te llegan los presupuestos</b>Las casas de venta y los profesionales de tu zona te mandan su precio acá.</div>
+  <div><b>Te quedás con el que te guste</b>Te ponemos en contacto por WhatsApp para señar y cerrar.</div>
+ </div></section>
+ <section class="procta"><div><h3>¿Sos colocador o constructor de piletas?</h3><p>Recibí pedidos de clientes de tu zona, por turnos, desde tu propio panel.</p></div><button data-go="profesional">Soy profesional</button></section>
+ </div></main>`;
+}
+
+function vConstruir(){
+ const q=st.q,r=calc(q),t=tipo(q.t),E=espDe(q),mine=PROS.filter(p=>p.z===q.z&&p.e===E).sort((a,b)=>b.f-a.f||b.est-a.est);
+ return `<div class="sub band"><div class="in"><h1>${esc(st.land||'¿Qué pileta querés?')}</h1><p>Elegí las opciones y mirá el cálculo para tu pileta.</p></div></div>
+ <main class="band"><div class="in"><div class="two"><div>
+  <div class="q"><b>¿Qué necesitás?</b>${segs('t',TIPOS.map(x=>[x.id,x.n]),q.t)}</div>
+  ${'hr'.includes(q.t)?`<div class="q"><b>Revestimiento</b>${segs('rev',REVS.filter(x=>q.t==='r'||x.id!=='p').map(x=>[x.id,x.n]),revDe(q))}<span class="m">${({v:'Clásico y económico.',s:'Porcelanato con el look de la piedra Bali, a un tercio del precio.',b:'Piedra natural importada: el agua toma ese verde turquesa.',p:'La opción más barata; hay que repetirla cada 2 o 3 años.'})[revDe(q)]}</span></div>`:''}
+  <div class="q"><b>Medidas</b>${segs('med',MEDS.map(([L,W])=>[L+'x'+W,num(L)+' x '+num(W)+' m']),q.L+'x'+q.W)}
+   <div class="dims"><label>Largo (m)<input id="iL" type="number" inputmode="decimal" min="2" max="25" step="0.5" value="${q.L}"></label><label>Ancho (m)<input id="iW" type="number" inputmode="decimal" min="2" max="12" step="0.5" value="${q.W}"></label><label>Profundidad<input value="1,4 m promedio" disabled></label></div></div>
+  <div class="q"><b>¿Dónde?</b><select id="iZ" aria-label="Zona">${ZONAS.map(z=>`<option${z===q.z?' selected':''}>${z}</option>`).join('')}</select></div>
+  <div class="q"><b>¿Cuándo?</b>${segs('c',CUANDO.map(x=>[x,x]),q.c)}</div>
+  <section style="margin-top:22px"><h2>${mine.length} profesional${mine.length===1?'':'es'} de ${esc(E.toLowerCase())} en ${esc(q.z)}</h2><div class="grid">${mine.map(proCard).join('')||'<div class="empty">Todavía no hay piscineros de este tipo en tu zona.</div>'}</div>
+  <p class="note">Piscineros, opiniones y cantidades de obras son de ejemplo.</p></section>
+ </div>
+ <aside class="res"><h2 style="margin:0">${esc(desc(q))} de ${num(+q.L)} x ${num(+q.W)} m</h2>
+  <div class="big"><div><span class="m">Volumen</span><strong>${num(r.vol)} m³</strong></div><div><span class="m">Superficie</span><strong>${num(r.A)} m²</strong></div><div><span class="m">Materiales (precio estimado)</span><strong>${fmt(r.tot)}</strong></div></div>
+  <div>${r.items.map(x=>`<div class="li"><span>${esc(x.m.n)} <span class="m">x ${x.q}</span></span><span>${fmt(x.m.p*x.q)}</span></div>`).join('')}</div>
+  <button data-todo="1">Pedir presupuesto de todo</button><span class="m" style="margin-top:-6px">Materiales a las casas de venta y mano de obra a profesionales de tu zona.</span><button class="g" data-pres="q">Solo buscar quien me la haga</button>
+  <p class="note" style="margin:0">Estimación orientativa con 1,4 m de profundidad media; la mano de obra la cotiza cada profesional. Precios de ejemplo.</p>
+ </aside></div></div></main>`;
+}
+
+const cartItems=()=>Object.entries(st.cart).filter(([,q])=>q>0).map(([id,q])=>({m:MAT.find(x=>x.id===id),q})).filter(x=>x.m);
+const un=m=>/m²/.test(m.u)?'m²':/metro lineal/.test(m.u)?'m':'u.';
+const catN=c=>c==='Piedras y mármol'?'Piedra Bali y bordes':c;
+const OCULTOS=['k1','k2','k3','k4'];
+const empDe=id=>st.provs.find(e=>e.id===id);
+const provsOk=()=>st.provs.filter(e=>e.ok);
+const cubre=(e,items)=>items;
+const codigo=c=>c.id.slice(-5).toUpperCase();
+const resumen=(items,z,loc)=>items.map(x=>`<div class="li"><span>${esc(x.m.n)} <span class="m">${esc(x.m.u)}</span></span><b>${num(x.q)} ${un(x.m)}</b></div>`).join('')+`<div class="li"><span>Entrega en</span><b>${esc(z)}${loc?' · '+esc(loc):''}</b></div>`;
+// Mensaje que manda el WhatsApp de PiletAR a cada casa de venta
+const waMsg=(nom,items,z,loc,det,cod)=>`¡Hola ${nom}! 👋 Te escribimos de PiletAR. Un cliente de ${z}${loc?' ('+loc+')':''} pide presupuesto:\n${items.map(x=>'• '+x.m.n+': '+num(x.q)+' '+un(x.m)).join('\n')}${det?'\nDetalle: '+det:''}\n\nCargá tus precios acá: piletar.com.ar/cotizar/${cod}\n¡Gracias!`;
+const burbuja=t=>`<div class="wa"><span class="m" style="color:#2d6a3e">WhatsApp de PiletAR</span><p>${esc(t).replace(/\n/g,'<br>')}</p></div>`;
+const EST={resp:'Respondido',int:'Quiere avanzar',cerr:'Venta cerrada'};
+const cotTot=c=>c.resp?c.items.reduce((a,x)=>a+(c.resp.pr[x.id]||0)*x.q,0)+(+c.resp.env||0):0;
+// Respuesta simulada de las casas de venta marcadas para responder solas
+function autoResp(){let ch=0;st.cot.forEach(c=>{const e=empDe(c.eid);if(c.est!=='env'||!e?.auto||Date.now()-c.t<4000)return;
+ const pr={};c.items.forEach(x=>{const m=MAT.find(y=>y.id===x.id);if(m&&m.p)pr[x.id]=Math.round(m.p*(.88+((x.id.charCodeAt(1)*7+e.id.length*13+c.t)%30)/100)/100)*100});
+ c.resp={pr,env:[0,18000,32000][c.t%3],val:7,nota:['Stock disponible, entrega en 72 h.','Precio de contado. Con Mercado Pago, hasta 3 cuotas.','Entregamos en 5 días hábiles.'][c.t%3],sim:1};c.est='resp';ch=1});
+ if(ch){save();render();toast('¡Llegaron presupuestos! Miralos en Cotizar productos.')}}
+function vCols(){const C=st.col||[];if(!C.length)return '';
+ return `<section id="cols" style="margin-top:${st.cot.length?'32px':'0'}"><h2>Presupuestos de colocación</h2>${C.map(c=>{const last=c.ofs[c.ofs.length-1],el=c.est==='elegido';
+ return `<div class="c" style="margin-bottom:14px"><div class="row sp"><h3>${esc(RUB[c.r])} · ${num(colM2(c))} ${un(MAT.find(m=>m.id===c.items[0].id)||{u:'m²'})} · ${esc(c.z)}</h3><span class="m">Pedido del ${esc(c.f)}</span></div>
+ <span class="m">${c.items.map(x=>esc((MAT.find(m=>m.id===x.id)||{}).n||'')).join(', ')}</span>
+ <div class="grid">${c.ofs.map((o,k)=>{const mio=el&&c.eleg===k;if(o.est==='esp')return `<article class="c" style="background:var(--soft);border:0"><h3>${esc(o.pn)}</h3><span class="m">Esperando su presupuesto…</span><span class="m">Le pasamos tu pedido sin tus datos de contacto.</span></article>`;
+  return `<article class="c${mio?' f':''}"${el&&!mio?' style="opacity:.55"':''}><div class="row sp"><h3>${esc(o.pn)}</h3>${o.demo?'<span class="tag o">De ejemplo</span>':''}</div>
+  <div class="li"><span>Precio por ${un(MAT.find(m=>m.id===c.items[0].id)||{u:'m²'})}</span><span>${fmt(o.pm2)}</span></div><div class="tot"><span>Total</span><span>${fmt(o.tot)}</span></div>
+  <span class="m">Empieza en ${o.dias} días. ${esc(o.nota||'')}</span>
+  ${mio?`<span style="color:var(--ok)"><b>¡Elegiste a ${esc(o.pn)}!</b> Te contactamos por WhatsApp para coordinar la seña y el trabajo.</span>`:el?'':`<button data-cquedo="${c.id}|${k}">Me quedo con este</button>`}</article>`}).join('')}</div>
+ ${el?'':c.est==='sin'?'<p class="note">No hay más profesionales disponibles en tu zona por ahora. Podés quedarte con alguno de los que te llegaron.</p>':last&&last.est!=='esp'?`<div class="row" style="margin-top:12px"><button class="g" data-cotro="${c.id}">Quiero otro presupuesto</button><span class="m">Te pasamos con otro profesional de tu zona. Pedí los que quieras hasta quedarte con uno.</span></div>`:''}</div>`}).join('')}</section>`}
+function vCots(){
+ const G=[...new Set(st.cot.map(c=>c.g))];if(!G.length)return '';
+ return `<section id="cots"><h2>Mis presupuestos</h2>${G.map(g=>{const cs=st.cot.filter(c=>c.g===g),rs=cs.filter(c=>c.resp),f=cs[0],full=c=>f.items.every(x=>c.resp.pr[x.id]),fs=rs.filter(full),mn=fs.length?Math.min(...fs.map(cotTot)):-1,mx=Math.max(1,...rs.map(cotTot)),best={};
+  f.items.forEach(x=>{const ps=rs.map(c=>c.resp.pr[x.id]).filter(Boolean);if(ps.length)best[x.id]=Math.min(...ps)});const comb=f.items.reduce((a,x)=>a+(best[x.id]||0)*x.q,0),faltan=f.items.filter(x=>!best[x.id]).length;
+  return `<div class="c" style="margin-bottom:16px"><div class="row sp"><h3>Pedido del ${esc(f.f)} · ${f.items.length} productos · ${esc(f.z)}${f.loc?' · '+esc(f.loc):''}</h3><span class="m">Respondieron ${rs.length} de ${cs.length}</span></div>
+  ${rs.length>1?`<div class="bars">${[...rs].sort((a,b)=>cotTot(a)-cotTot(b)).map(c=>`<div><span>${esc(empDe(c.eid).n)}${full(c)?'':'<br><span class="m">cotizó '+f.items.filter(x=>c.resp.pr[x.id]).length+' de '+f.items.length+'</span>'}</span><i style="width:${cotTot(c)/mx*100}%;background:${cotTot(c)===mn?'var(--yel)':'var(--aq)'}"></i><span>${fmt(cotTot(c))}</span></div>`).join('')}</div>
+  <div class="li" style="border:0"><span><b>Comprando cada producto donde está más barato</b><br><span class="m">Marcado con ★${faltan?'. '+faltan+' sin precio todavía':''}. Sin contar envíos.</span></span><b style="font-size:20px">${fmt(comb)}</b></div>`:''}
+  <div class="grid">${cs.map(c=>{const e=empDe(c.eid);if(!c.resp)return `<article class="c" style="background:var(--soft);border:0"><h3>${esc(e.n)}</h3><span class="m">Esperando presupuesto…</span><span class="m">Le mandamos tu pedido por WhatsApp.</span></article>`;
+   return `<article class="c${cotTot(c)===mn&&fs.length>1?' f':''}"><div class="row sp"><h3>${esc(e.n)}</h3>${cotTot(c)===mn&&fs.length>1?'<span class="tag">Más barato completo</span>':''}${EST[c.est]&&c.est!=='resp'?'<span class="tag o">'+EST[c.est]+'</span>':''}</div>
+   <div>${c.items.map(x=>{const m=MAT.find(y=>y.id===x.id),p=c.resp.pr[x.id];return `<div class="li"><span>${esc(m.n)} <span class="m">${num(x.q)} ${un(m)}${p?' x '+fmt(p):''}</span></span><span>${p?(rs.length>1&&p===best[x.id]?'★ ':'')+fmt(p*x.q):'<span class="m">No cotiza</span>'}</span></div>`}).join('')}
+   <div class="li"><span>Envío</span><span>${+c.resp.env?fmt(c.resp.env):'Sin cargo'}</span></div></div>
+   <div class="tot"><span>Total</span><span>${fmt(cotTot(c))}</span></div>
+   <span class="m">${esc(c.resp.nota||'')} Válido por ${+c.resp.val||7} días.${c.resp.sim?' (Respuesta simulada.)':''}</span>
+   ${c.est==='resp'?`<button data-acep="${c.id}">Me interesa este presupuesto</button><span class="m">Te ponemos en contacto con ${esc(e.n)} para señar y terminar la compra.</span>`
+   :c.est==='int'?`<span style="color:var(--ok)"><b>¡Listo! Te vamos a contactar por WhatsApp</b> con ${esc(e.n)} para que señes y termines la compra.</span>`
+   :`<span style="color:var(--ok)"><b>Compra cerrada con ${esc(e.n)}.</b> ¡Gracias por elegir PiletAR!</span>`}</article>`}).join('')}</div></div>`}).join('')}</section>`;
+}
+const esTrf=c=>!/Mercado Pago/.test(c.pago?.met||'');
+function cbuBox(e,t){return `<div class="c" style="background:var(--soft);border:0;gap:6px"><b>Transferí a ${esc(e.n)}</b>
+ ${e.cbu?`<div class="li"><span>CBU</span><b style="word-break:break-all">${esc(e.cbu)}</b></div>`:''}${e.alias?`<div class="li"><span>Alias</span><b>${esc(e.alias)}</b></div>`:''}
+ <div class="li" style="border:0"><span>Monto</span><b>${fmt(t)}</b></div>${e.cbu||e.alias?`<button type="button" class="g" data-copiar="${esc(e.cbu||e.alias)}">Copiar ${e.cbu?'CBU':'alias'}</button>`:''}</div>`}
+function vMat(){
+ const conFoto=m=>!OCULTOS.includes(m.id)&&!!(st.fotos[m.id]||m.img),CV=Object.keys(CATS).filter(c=>MAT.some(m=>m.c===c&&conFoto(m)));if(st.cat&&!CV.includes(st.cat))st.cat='';
+ const L=MAT.filter(m=>conFoto(m)&&(!st.cat||m.c===st.cat)),it=cartItems(),P=provsOk(),sel=st.sel.filter(id=>P.some(e=>e.id===id));
+ const M=st.modo||'mat',T={mat:['Pedir presupuesto de materiales','Elegí el producto, cargá cuántos m² necesitás y elegí a qué casas de venta pedirle precio.'],col:['Presupuesto de colocación','Elegí el producto y cuántos m² hay que colocar. Te pasamos con profesionales de tu zona, de a uno, hasta que elijas.'],ambos:['Tu pileta desde cero','Materiales y mano de obra en un solo pedido: precio de las casas de venta y presupuesto de los profesionales.']}[M];
+ return `<div class="sub band"><div class="in"><h1>${T[0]}</h1><p>${T[1]}</p>
+ <div class="seg modo" style="margin-top:14px">${[['mat','Materiales'],['col','Colocación'],['ambos','Materiales y colocación']].map(([k,l])=>`<button data-modo="${k}" aria-pressed="${M===k}">${l}</button>`).join('')}</div></div></div>
+ <main class="band"><div class="in">${vCots()}${vCols()}
+ <section class="paso" style="margin-top:${st.cot.length||st.col.length?'40px':'0'}"><h2><i>1</i>Elegí el producto</h2>${M!=='col'?'<p class="leyenda"><span><b>Cada empresa y local de venta tiene sus propios precios.</b> Por eso pedí el presupuesto y esperá: todos te van a llegar a este lugar. Volvé a ingresar para ver tus presupuestos.</span></p>':''}
+ <div class="grid">${FAM.filter(f=>famVars(f).length).map(famCard).join('')}</div>
+ <p class="note">¿Ya calculaste tu pileta? <button class="g" data-kit="q" style="min-height:36px;padding:4px 10px">Cargar lo calculado</button></p></section>
+ <section class="paso"><h2><i>2</i>Tu pedido</h2>
+ ${it.length?`<div class="c">${it.map(x=>`<div class="li"><span>${esc(x.m.n)}</span><span class="row"><b>${num(x.q)} ${un(x.m)}</b><button class="g" data-quitar="${x.m.id}" style="min-height:36px;padding:4px 10px">Quitar</button></span></div>`).join('')}
+ <div class="row"><label style="flex:1 1 200px">Zona de entrega<select id="iZ">${ZONAS.map(x=>`<option${x===st.q.z?' selected':''}>${x}</option>`).join('')}</select></label><label style="flex:1 1 200px">Localidad o barrio<input id="iLoc" maxlength="40" value="${esc(st.cli?.loc||'')}"></label></div>
+ <label>Algo más que quieras aclarar (opcional)<textarea id="iDet" rows="2" maxlength="300" placeholder="Ej.: quiero el Bali más claro, necesito entrega antes del 15/1">${esc(st.det||'')}</textarea></label></div>`
+ :'<div class="empty">Todavía no elegiste productos. Tocá “Elegir” en el que te guste y cargá los m².</div>'}</section>
+ ${it.length&&M==='col'?`<section class="paso"><h2><i>3</i>¿Quién te lo coloca?</h2><div class="c" style="background:var(--soft);border:0"><b>Te pasamos con un profesional de ${esc(st.q.z)} por vez</b><span class="m">Te manda su precio acá. Si no te convence, pedís otro presupuesto y pasás al siguiente, hasta quedarte con uno.</span>
+ <div class="row"><button data-enviar="1" style="min-width:240px">Pedir presupuesto de colocación</button></div></div></section>`:''}
+ ${it.length&&M!=='col'?`<section class="paso"><h2><i>3</i>¿A quién le pedís presupuesto${M==='ambos'?' de los materiales':''}?</h2>
+ <div class="seg big2">${[...P].sort((a,b)=>(b.rec||0)-(a.rec||0)).map(e=>`<button data-sel="${e.id}" aria-pressed="${sel.includes(e.id)}">${esc(e.n)}${e.rec?'<small class="rec">Recomendada</small>':''}</button>`).join('')}${P.length>1?`<button data-sel="todas" aria-pressed="${sel.length===P.length}">Todas</button>`:''}</div>
+ <div class="row" style="margin-top:14px"><button data-enviar="1" ${sel.length?'':'disabled'} style="min-width:240px">Pedir presupuesto${sel.length>1?' a '+sel.length:''}</button><span class="m">${sel.length?'Les llega tu pedido por WhatsApp y te responden acá.':'Elegí una o varias.'}${M==='ambos'?' Además, te pasamos con un profesional de tu zona para la mano de obra.':''}</span></div></section>`:''}
+ </div></main>`;
+}
+function vEmp(){
+ const e=empDe(st.emp)||st.provs[0],cs=e?st.cot.filter(c=>c.eid===e.id):[];
+ return `<div class="sub band"><div class="in"><h1>Lo que recibe la casa de venta</h1><p>Le llega un WhatsApp de PiletAR con el pedido. Toca el enlace, carga sus precios y el cliente los ve en la app.</p></div></div>
+ <main class="band"><div class="in"><label style="max-width:420px">Ver como<select id="iE">${st.provs.map(x=>`<option value="${x.id}"${x.id===e?.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label>
+ <section style="margin-top:20px">${cs.length?'<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))">'+cs.map(c=>{const its=c.items.map(x=>({m:MAT.find(y=>y.id===x.id),q:x.q})).filter(x=>x.m);
+  return `<article class="c"><div class="row sp"><h3>Pedido ${codigo(c)} · ${esc(c.f)}</h3><span class="tag${c.est==='env'||c.est==='pag'?'':' o'}">${c.est==='env'?'Sin responder':EST[c.est]}</span></div>
+  ${burbuja(waMsg(e.n,its,c.z,c.loc,c.det,codigo(c)))}
+  <span class="m">Al tocar el enlace ve esto:</span>
+  ${c.est==='env'?`<form data-resp="${c.id}" style="display:grid;gap:8px">${its.map(x=>`<label>${esc(x.m.n)} (${num(x.q)} ${un(x.m)}): precio por ${un(x.m)==='u.'?'unidad':un(x.m)}<input name="p_${x.m.id}" type="number" inputmode="numeric" min="0" placeholder="Dejalo vacío si no lo tenés"></label>`).join('')}
+   <div class="row"><label style="flex:1 1 140px">Envío ($, 0 si es gratis)<input name="env" type="number" inputmode="numeric" min="0" value="0"></label><label style="flex:1 1 100px">Válido (días)<input name="val" type="number" min="1" value="7"></label></div>
+   <label>Nota para el cliente<input name="nota" maxlength="120" placeholder="Ej.: stock disponible, entrega en 72 h"></label><span class="m">Si al cliente le gusta tu presupuesto, PiletAR te pone en contacto para la seña. Por cada venta cerrada pagás ${st.com}% de comisión.</span><button>Enviar presupuesto</button></form>`
+  :`<div class="tot"><span>Presupuestó</span><span>${fmt(cotTot(c))}</span></div>${c.est==='resp'?'<span class="m">Esperando la respuesta del cliente.</span>'
+  :c.est==='int'?`<span style="color:var(--ok)"><b>¡Al cliente le interesa tu presupuesto!</b></span><span>PiletAR te pone en contacto con ${esc(c.n)} por WhatsApp para la seña y la entrega en ${esc(c.z)}${c.loc?' ('+esc(c.loc)+')':''}.</span>`
+  :`<span style="color:var(--ok)"><b>Venta cerrada.</b></span><div class="li"><span><b>Comisión a pagar a PiletAR (${st.com}%)</b></span><b>${fmt(cotTot(c)*st.com/100)}</b></div>`}`}</article>`}).join('')+'</div>':`<div class="empty">${esc(e?.n||'Esta casa de venta')} todavía no recibió pedidos. Armá uno en Cotizar productos y elegila.</div>`}</section></div></main>`;
+}
+function vPro(){
+ if(!proOn()) return `<div class="sub band"><div class="in"><h1>Panel para profesionales</h1><p>Colocadores y constructores de piletas: recibí pedidos de clientes de tu zona que llegan desde nuestros anuncios.</p>
+ <div class="row" style="margin-top:14px"><button data-login="1">Ya tengo cuenta: ingresar</button></div></div></div>
+ <main class="band"><div class="in">
+ <section><h2>Cómo funciona</h2><div class="steps"><div><h3>1. Te llega un pedido</h3><p>Los pedidos se reparten por turnos entre los profesionales de la zona. Cada pedido que te llega usa 1 contacto de tu plan.</p></div><div><h3>2. Mandás tu precio</h3><p>Ves el producto, los m² y la zona, y cargás tu presupuesto desde tu panel.</p></div><div><h3>3. Si te elige, te conectamos</h3><p>Si al cliente no le convence, pide otro y pasa al siguiente. Si te elige a vos, PiletAR te pasa su WhatsApp.</p></div></div>
+ <div class="c" style="margin-top:14px;background:var(--soft);border:0"><b>Además: clientes por comisión</b><span class="m">PiletAR también te puede pasar clientes directos, sin usar contactos de tu paquete. En esos pagás una comisión acordada por el trabajo que cierres.</span></div></section>
+ <section><h2>Elegí cuántos contactos querés por mes</h2><div class="grid">${PLANES.map(p=>`<div class="c${p.pop?' f':''}"><div class="row sp"><h3>Plan ${p.n}</h3>${p.pop?'<span class="tag">Más elegido</span>':''}</div><div class="price">${fmt(p.p)}<span class="m" style="font-size:15px;font-weight:400"> / mes</span></div><strong>${p.k} contactos por mes</strong><span class="m">${fmt(p.p/p.k)} por contacto</span><button data-alta="${p.id}">Registrarme con este plan</button></div>`).join('')}</div>
+ <p class="note">Los contactos se renuevan cada mes. Precios de ejemplo; el cobro es simulado.</p></section></div></main>`;
+ const P=st.pro,M=(st.col||[]).filter(c=>c.ofs.some(o=>o.pid==='yo'));
+ return `<div class="sub band"><div class="in"><h1>Hola, ${esc(P.n.split(' ')[0])}</h1><p>Tu panel de profesional · ${esc((P.rs||[]).map(i=>RUB[i]).join(', '))}</p></div></div>
+ <main class="band"><div class="in"><section><div class="grid">
+  <div class="c f"><span class="m">Contactos disponibles este mes</span><div><span class="bal"><strong>${quedan()}</strong></span>de ${planDe(st.plan).k}</div>
+  <label>Cantidad de contactos<select id="iPlan">${PLANES.map(p=>`<option value="${p.id}"${p.id===st.plan?' selected':''}>${p.k} por mes · ${fmt(p.p)} (Plan ${p.n})</option>`).join('')}</select></label></div>
+  <div class="c"><span class="m">Pedidos que te llegaron</span><span class="price">${M.length}</span><span class="m">Te eligieron en ${M.filter(c=>c.ofs.some(o=>o.pid==='yo'&&o.est==='elegido')).length}</span></div>
+ </div></section>
+ <section><h2>Pedidos para vos</h2>${M.length?'<div class="grid">'+M.map(c=>{const o=c.ofs.find(x=>x.pid==='yo'),u=un(MAT.find(m=>m.id===c.items[0].id)||{u:'m²'});
+  return `<article class="c${o.est==='elegido'?' f':''}"><div class="row sp"><span class="m">${esc(c.z)}${c.loc?' · '+esc(c.loc):''} · ${esc(c.f)}</span><span class="tag${o.est==='esp'?'':' o'}">${{esp:'Nuevo',resp:'Enviado',paso:'Pidió otro',elegido:'¡Te eligió!'}[o.est]}</span></div>
+  <h3>${esc(RUB[c.r])} · ${num(colM2(c))} ${u}</h3><span>${c.items.map(x=>esc((MAT.find(m=>m.id===x.id)||{}).n||'')+' ('+num(x.q)+' '+u+')').join(', ')}</span>${c.det?`<span class="m">“${esc(c.det)}”</span>`:''}
+  ${o.est==='esp'?`<form data-cresp="${c.id}" style="display:grid;gap:8px"><div class="row"><label style="flex:1 1 140px">Precio por ${u}<input name="pm2" type="number" inputmode="numeric" min="1" required></label><label style="flex:1 1 100px">Empezás en (días)<input name="dias" type="number" min="0" value="7"></label></div><label>Nota para el cliente<input name="nota" maxlength="120" placeholder="Ej.: incluye pegamento y pastina"></label><button>Enviar presupuesto</button></form>`
+  :o.est==='elegido'?`<span style="color:var(--ok)"><b>¡${esc(c.n)} te eligió!</b> PiletAR te pone en contacto por WhatsApp.</span><div class="lock"><b>${esc(c.n)}</b> · ${esc(c.tel)}</div>`
+  :`<div class="li"><span>Tu presupuesto</span><b>${fmt(o.tot)}</b></div><span class="m">${o.est==='paso'?'El cliente pidió otro presupuesto. Todavía puede elegirte.':'Esperando la respuesta del cliente.'}</span>`}</article>`}).join('')+'</div>':`<div class="empty">Todavía no te llegaron pedidos. Cuando un cliente de ${esc((P.zs||[]).join(', '))} pida ${esc((P.rs||[]).map(i=>RUB[i].toLowerCase()).join(' o '))}, le toca a quien sigue en el turno.</div>`}</section>
+ ${(()=>{const F=st.refs.filter(r=>r.pid==='yo');return F.length?`<section><h2>Clientes que te pasó PiletAR</h2><p class="m" style="margin-bottom:10px">No usan contactos de tu paquete. A cambio, pagás una comisión por el trabajo que cierres.</p><div class="grid">${F.map(r=>`<article class="c f"><div class="row sp"><span class="m">${esc(r.z)} · ${esc(r.f)}</span><span class="tag">Comisión ${r.com}%</span></div><h3>${esc(RUB[r.r])}</h3>${r.det?`<span>${esc(r.det)}</span>`:''}<div class="lock"><b>${esc(r.n)}</b> · ${esc(r.tel)}</div>${r.est==='cerr'?`<span style="color:var(--ok)"><b>Trabajo cerrado: ${fmt(r.monto)}.</b> Comisión a pagar a PiletAR: ${fmt(r.monto*r.com/100)}.</span>`:'<span class="m">Escribile y coordiná. Cuando cierres el trabajo, avisale a PiletAR el monto.</span>'}</article>`).join('')}</div></section>`:''})()}
+ <section><h2>Mis datos</h2><form data-prodatos="1" class="c" style="gap:12px">
+  <div class="row"><label style="flex:2 1 220px">Nombre o empresa<input name="n" required maxlength="40" value="${esc(P.n)}"></label><label style="flex:1 1 160px">WhatsApp<input name="tel" inputmode="tel" maxlength="25" value="${esc(P.tel||'')}"></label></div>
+  <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend style="font-weight:700;margin-bottom:6px">¿Qué hacés?</legend>${RUB.map((r,i)=>`<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="rs" value="${i}" ${(P.rs||[]).includes(i)?'checked':''} style="width:22px;min-height:22px">${r}</label>`).join('')}</fieldset>
+  <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;margin-bottom:6px">Zonas donde trabajás</legend><div class="zonas">${ZONAS.map(z=>`<label><input type="checkbox" name="zs" value="${esc(z)}" ${(P.zs||[]).includes(z)?'checked':''}>${esc(z)}</label>`).join('')}</div></fieldset>
+  <label>Contale al cliente sobre tu trabajo<textarea name="desc" rows="3" maxlength="300" placeholder="Ej.: 10 años colocando piedra Bali y travertino. Trabajo con garantía.">${esc(P.desc||'')}</textarea></label>
+  <div class="row"><button>Guardar mis datos</button><button type="button" class="g" data-salir="1">Cerrar sesión</button></div></form></section>
+ </div></main>`;
+}
+function leadCard(l,demo){
+ const o=!demo&&st.open.includes(l.id),[tt,ss]=leadTxt(l),vv=vistos(l),full=vv>=MAXP&&!o;
+ return `<article class="c"><div class="row sp"><span class="m">${esc(l.z)}${l.loc?' · '+esc(l.loc):''} · ${esc(l.d)}</span>${l.c==='Lo antes posible'?'<span class="tag">Urgente</span>':''}</div>
+ <h3>${esc(tt)}</h3><span>${esc(ss)}</span><span class="m">Lo tomaron ${vv} de ${MAXP} profesionales</span>
+ <div class="lock">${o?`<b>${esc(l.n)}</b> · ${esc(l.tel)}`:esc(l.n)+' · +54 ••• •••-••••'}</div>
+ ${demo?'':o?'<span class="m" style="color:var(--ok)">Contacto desbloqueado</span>':full?'<span class="m">Completo: ya lo tomaron 3 profesionales.</span>':quedan()?`<button data-abrir="${l.id}">Ver contacto · usa 1 de ${quedan()}</button>`:'<span class="m">Sin contactos este mes. Subí de plan arriba.</span>'}</article>`;
+}
+
+function vMarmol(){
+ const q=st.mq,r=calcM(q),mine=PROS.filter(p=>p.z===st.q.z&&p.e==='Marmolería y colocación').sort((a,b)=>b.f-a.f||b.est-a.est);
+ return `<div class="sub band"><div class="in"><h1>${esc(st.land||'Mármol y granito para tu casa')}</h1><p>Elegí dónde va, el material y la medida. Te conectamos con marmolistas de tu zona.</p></div></div>
+ <main class="band"><div class="in"><div class="two"><div>
+  <div class="q"><b>¿Dónde va?</b>${segs('lug',LUG.map(x=>[x.id,x.n]),q.lug,'mq')}</div>
+  <div class="q"><b>Material</b>${segs('mat',PIED.map(id=>[id,MAT.find(x=>x.id===id).n]),q.mat,'mq')}</div>
+  <div class="q"><b>Medida</b><label>${esc(r.l.n)}: ${esc(r.l.u)}<input id="iC" type="number" inputmode="decimal" min="1" max="500" step="0.5" value="${q.cant}"></label></div>
+  <div class="q"><b>¿Dónde?</b><select id="iZ" aria-label="Zona">${ZONAS.map(z=>`<option${z===st.q.z?' selected':''}>${z}</option>`).join('')}</select></div>
+  <div class="q"><b>¿Cuándo?</b>${segs('c',CUANDO.map(x=>[x,x]),q.c,'mq')}</div>
+  <section style="margin-top:22px"><h2>${mine.length} marmolista${mine.length===1?'':'s'} en ${esc(st.q.z)}</h2><div class="grid">${mine.map(proCard).join('')}</div><p class="note">Profesionales de ejemplo.</p></section>
+ </div>
+ <aside class="res"><h2 style="margin:0">${esc(r.l.n)} en ${esc(MAT.find(x=>x.id===q.mat).n)}</h2>
+  <div class="big"><div><span class="m">Medida</span><strong>${num(+q.cant)} ${r.l.u==='m²'?'m²':r.l.u==='escalones'?'esc.':'m'}</strong></div><div><span class="m">Superficie</span><strong>${num(r.m2)} m²</strong></div><div><span class="m">Materiales (precio estimado)</span><strong>${fmt(r.tot)}</strong></div></div>
+  <div>${r.items.map(x=>`<div class="li"><span>${esc(x.m.n)} <span class="m">x ${x.q}</span></span><span>${fmt(x.m.p*x.q)}</span></div>`).join('')}</div>
+  <button data-pres="mq">Pedir presupuestos gratis</button><button class="g" data-kit="mq">Cotizar estos productos</button>
+  <p class="note" style="margin:0">Estimación orientativa con 10% de desperdicio. Corte, pulido y colocación los cotiza el marmolista. Precios de ejemplo.</p>
+ </aside></div></div></main>`;
+}
+function vPanel(){
+ const all=[...st.leads,...SEED],ven=all.reduce((a,l)=>a+vistos(l),0),subs=SUBS.map(([id,n])=>[planDe(id),n+(st.pro&&st.plan===id?1:0)]),
+  ing=subs.reduce((a,[p,n])=>a+p.p*n,0),nsub=subs.reduce((a,[,n])=>a+n,0),ori=['Pedido de materiales','WhatsApp','Formulario'].map(o=>[o,all.filter(l=>l.o===o).length]),mx=Math.max(1,...ori.map(x=>x[1]));
+ return `<div class="sub band"><div class="in"><div class="row sp"><div><h1>Tu panel</h1><p>Lo que ganás con PiletAR: paquetes de contactos de los profesionales y comisiones por ventas y trabajos.</p></div><button data-cargar="1">Cargar contacto</button></div></div></div>
+ <main class="band"><div class="in">
+ <section><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+  <div class="c"><span class="m">Pedidos de colocación</span><span class="price">${(st.col||[]).length}</span><span class="m">${(st.col||[]).filter(c=>c.est==='elegido').length} ya eligieron profesional</span></div>
+  <div class="c"><span class="m">Comisiones a cobrar</span><span class="price">${fmt(st.cot.filter(c=>c.est==='cerr').reduce((a,c)=>a+cotTot(c)*st.com/100,0)+(st.refs||[]).filter(r=>r.est==='cerr').reduce((a,r)=>a+r.monto*r.com/100,0))}</span><span class="m">Ventas de materiales y trabajos por comisión</span></div>
+  <div class="c"><span class="m">Profesionales suscriptos</span><span class="price">${nsub}</span><span class="m">${subs.map(([p,n])=>n+' '+p.n).join(' · ')}</span></div>
+  <div class="c f"><span class="m">Ingreso por suscripciones</span><span class="price">${fmt(ing)}</span><span class="m">por mes</span></div>
+ </div></section>
+ <section><h2>De dónde vienen los contactos</h2><div class="bars">${ori.map(([o,n])=>`<div><span>${o}</span><i style="width:${n/mx*100}%"></i><span>${n}</span></div>`).join('')}</div>
+ <p class="note">“Pedido de materiales”: clientes que, al pedir precio de materiales, marcaron que necesitan colocador. “WhatsApp”: los que cargás vos a mano. “Formulario”: los que piden presupuesto en la app.</p></section>
+ <section><h2>Todos los contactos</h2><div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Trabajo</th><th>Zona</th><th>Origen</th><th>Vendido</th></tr></thead><tbody>
+ ${all.map(l=>{const[tt]=leadTxt(l),v=vistos(l);return `<tr><td>${esc(l.n)}<br><span class="m">${esc(l.d)}</span></td><td>${esc(tt)}</td><td>${esc(l.z)}${l.loc?'<br><span class="m">'+esc(l.loc)+'</span>':''}</td><td>${esc(l.o||'Formulario')}</td><td><b>${v} de ${MAXP}</b>${v>=MAXP?' <span class="tag">Completo</span>':''}</td></tr>`}).join('')}
+ </tbody></table></div><p class="note">Contactos, suscriptores e ingresos son de ejemplo, salvo los que cargues vos.</p></section>
+ <section><h2>Clientes por comisión</h2><p class="m" style="margin-bottom:10px">Clientes que conseguís vos (por ejemplo, compradores de Anisa que necesitan colocador). Se los pasás a un profesional y él te paga una comisión por el trabajo. No le descuenta contactos de su paquete.</p>
+ ${(()=>{const C=st.refs.filter(r=>r.est==='cerr'),tc=C.reduce((a,r)=>a+r.monto*r.com/100,0);return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-bottom:12px"><div class="c"><span class="m">Clientes pasados</span><span class="price">${st.refs.length}</span></div><div class="c"><span class="m">Trabajos cerrados</span><span class="price">${C.length}</span></div><div class="c f"><span class="m">Comisiones de profesionales</span><span class="price">${fmt(tc)}</span></div>
+ <div class="c"><label>Comisión por trabajo (%)<input id="iComPro" type="number" min="0" max="50" step="0.5" value="${st.comPro}"></label><span class="m">La que acordás con el profesional. Podés cambiarla en cada cliente.</span></div></div>`})()}
+ ${st.refs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Trabajo</th><th>Profesional</th><th>Comisión</th><th></th></tr></thead><tbody>${st.refs.map(r=>`<tr><td><b>${esc(r.n)}</b><br><span class="m">${esc(r.tel)} · ${esc(r.z)}</span></td><td>${esc(RUB[r.r])}${r.det?'<br><span class="m">'+esc(r.det)+'</span>':''}</td><td>${esc(r.pn)}</td><td>${r.com}%${r.est==='cerr'?'<br><b>'+fmt(r.monto*r.com/100)+'</b> <span class="m">de '+fmt(r.monto)+'</span>':''}</td><td>${r.est==='cerr'?'<span class="tag o">Trabajo cerrado</span>':`<button data-refcerr="${r.id}">Trabajo cerrado</button>`}</td></tr>`).join('')}</tbody></table></div>`:''}
+ <form data-addref="1" class="c" style="margin-top:12px;gap:10px;background:var(--soft);border:0"><h3>Pasar un cliente a un profesional</h3>
+ <div class="row"><label style="flex:1 1 160px">Nombre del cliente<input name="n" required maxlength="40"></label><label style="flex:1 1 150px">WhatsApp<input name="tel" required inputmode="tel" maxlength="25"></label><label style="flex:1 1 150px">Zona<select name="z" id="rz">${ZONAS.map(z=>`<option${z===(st.rz||'CABA')?' selected':''}>${z}</option>`).join('')}</select></label></div>
+ <div class="row"><label style="flex:1 1 200px">Trabajo<select name="r" id="rr">${RUB.map((x,i)=>`<option value="${i}"${i===(st.rr||0)?' selected':''}>${x}</option>`).join('')}</select></label><label style="flex:2 1 220px">Detalle<input name="det" maxlength="100" placeholder="Ej.: 45 m² de símil Bali Maui, compró en Anisa"></label></div>
+ <div class="row" style="align-items:flex-end"><label style="flex:2 1 220px">Profesional<select name="pid">${proOpts(st.rz||'CABA',st.rr||0).map(x=>`<option value="${x.id}">${esc(x.n)}${x.id==='yo'?' (registrado)':' (de ejemplo)'}</option>`).join('')}</select></label><label style="flex:1 1 120px">Comisión (%)<input name="com" type="number" min="0" max="50" step="0.5" value="${st.comPro}"></label><button>Pasar cliente</button></div></form></section>
+ <section><h2>Pedidos de colocación por turnos</h2>${(st.col||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Trabajo</th><th>Profesionales que pasaron</th><th>Estado</th></tr></thead><tbody>${st.col.map(c=>{const o=c.est==='elegido'?c.ofs[c.eleg]:null;return `<tr><td><b>${esc(c.n)}</b><br><span class="m">${esc(c.tel)} · ${esc(c.z)}</span></td><td>${esc(RUB[c.r])}<br><span class="m">${num(colM2(c))} m²</span></td><td>${c.ofs.map(x=>esc(x.pn)+(x.est==='esp'?' (esperando)':x.tot?' ('+fmt(x.tot)+')':'')).join('<br>')}</td><td>${o?`<b style="color:var(--ok)">Eligió a ${esc(o.pn)}</b><br><span class="m">Ponelos en contacto por WhatsApp</span>`:c.est==='sin'?'Sin más profesionales':'Comparando'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Todavía no hay pedidos de colocación. Cada pedido va pasando de un profesional al siguiente hasta que el cliente elige uno.</p>'}</section>
+ <section><h2>Ventas de materiales</h2>${(()=>{const I=st.cot.filter(c=>c.est==='int'),V=st.cot.filter(c=>c.est==='cerr'),tot=V.reduce((a,c)=>a+cotTot(c),0),wa=(t,m)=>'https://wa.me/'+String(t||'').replace(/\D/g,'').replace(/^0?/,'549').replace(/^549549/,'549')+'?text='+encodeURIComponent(m);
+ return `<h3 style="margin-bottom:8px">Clientes que quieren avanzar</h3>${I.length?`<div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Casa de venta</th><th>Presupuesto</th><th>Contactar</th><th></th></tr></thead><tbody>${I.map(c=>{const e=empDe(c.eid);return `<tr><td><b>${esc(c.n)}</b><br><span class="m">${esc(c.tel)} · ${esc(c.z)}</span></td><td>${esc(e.n)}</td><td>${fmt(cotTot(c))}</td><td><div class="row" style="gap:6px"><a class="btn g" target="_blank" rel="noopener" href="${wa(c.tel,'¡Hola '+c.n+'! Te escribimos de PiletAR por tu presupuesto de '+e.n+' ('+fmt(cotTot(c))+'). Te pasamos con ellos para la seña.')}">Al cliente</a>${e.tel?`<a class="btn g" target="_blank" rel="noopener" href="${wa(e.tel,'¡Hola '+e.n+'! Te escribimos de PiletAR: '+c.n+' ('+c.tel+') quiere avanzar con tu presupuesto '+codigo(c)+' de '+fmt(cotTot(c))+'.')}">A ${esc(e.n)}</a>`:'<span class="m">Cargá el WhatsApp de la casa</span>'}</div></td><td><button data-cerrar="${c.id}">Venta cerrada</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="note" style="margin-bottom:12px">Todavía nadie eligió un presupuesto. Cuando un cliente toque “Me interesa”, aparece acá con su WhatsApp.</p>'}
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:14px"><div class="c"><span class="m">Ventas cerradas</span><span class="price">${V.length}</span></div><div class="c"><span class="m">Total vendido</span><span class="price">${fmt(tot)}</span></div><div class="c f"><span class="m">Tu comisión</span><span class="price">${fmt(tot*st.com/100)}</span></div>
+ <div class="c"><label>Comisión por venta (%)<input id="iCom" type="number" min="0" max="50" step="0.5" value="${st.com}"></label><span class="m">La seña y el pago van directo a la casa de venta; la comisión se la cobrás a ella.</span></div></div>
+ ${(()=>{const D=st.provs.map(e=>({e,v:V.filter(c=>c.eid===e.id).reduce((a,c)=>a+cotTot(c)*st.com/100,0)})).filter(x=>x.v);return D.length?`<h3 style="margin-top:14px">Comisiones a cobrar</h3><div class="scroll"><table class="stack"><thead><tr><th>Casa de venta</th><th>Te debe</th></tr></thead><tbody>${D.map(x=>`<tr><td>${esc(x.e.n)}</td><td><b>${fmt(x.v)}</b></td></tr>`).join('')}</tbody></table></div>`:''})()}`})()}</section>
+ <section><h2>Casas de venta asociadas</h2><p class="m" style="margin-bottom:10px">Solo las que dieron el OK aparecen como botón para el cliente. El WhatsApp es al que PiletAR les manda los pedidos y los clientes interesados.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Casa de venta</th><th>WhatsApp</th><th>Dio el OK</th><th></th></tr></thead><tbody>
+ ${st.provs.map(e=>`<tr><td><b>${esc(e.n)}</b></td><td><input id="pt_${e.id}" inputmode="tel" maxlength="25" value="${esc(e.tel||'')}" placeholder="Cargar número"></td><td><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="pk_${e.id}" ${e.ok?'checked':''} style="width:22px;min-height:22px">${e.ok?'Sí':'Todavía no'}</label></td><td><button class="g" data-delprov="${e.id}">Quitar</button></td></tr>`).join('')}
+ </tbody></table></div>
+ <form data-addprov="1" class="row" style="margin-top:12px;align-items:flex-end"><label style="flex:1 1 180px">Nueva casa de venta<input name="n" required maxlength="40"></label><label style="flex:1 1 160px">WhatsApp<input name="t" inputmode="tel" maxlength="25"></label><button>Agregar</button></form></section>
+ <section><h2>Fotos de los productos</h2><p class="m" style="margin-bottom:10px">Cada producto tiene sus colores o variantes. El cliente solo ve las que tienen foto grande. Las fotos quedan guardadas en este navegador.</p>
+ ${FAM.map(f=>{const V=MAT.filter(m=>m.fam===f.id&&!OCULTOS.includes(m.id));return `<h3 style="margin:18px 0 8px">${esc(f.n)} <span class="m" style="font-weight:400">· ${V.length?V.filter(fotoDe).length+' de '+V.length+' con foto':'sin variantes todavía: agregalas abajo'}</span></h3>${V.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))">${V.map(m=>`<div class="c">${pic(m)}<b>${esc(m.sn||m.n)}</b><label class="up">${fotoDe(m)?'Cambiar foto':'Cargar foto'}<input id="pf_${m.id}" type="file" accept="image/*"></label></div>`).join('')}</div>`:''}`}).join('')}
+ <form data-addprod="1" class="row" style="margin-top:12px;align-items:flex-end"><label style="flex:1 1 180px">Color o variante nueva<input name="n" required maxlength="50" placeholder="Ej.: Verde 10 x 10 cm"></label><label style="flex:1 1 140px">Se vende<input name="u" maxlength="40" placeholder="Por m²"></label><label style="flex:2 1 220px">Detalle<input name="d" maxlength="120" placeholder="Ej.: piedra natural, 10 x 10 cm"></label><label style="flex:1 1 160px">Producto<select name="f">${FAM.map(f=>`<option value="${f.id}">${f.n}</option>`).join('')}</select></label><button>Agregar producto</button></form></section>
+ </div></main>`;
+}
+const VIEWS={inicio:vInicio,construir:vConstruir,marmol:vMarmol,materiales:vMat,profesional:vPro,panel:vPanel,empresas:vEmp};
+// Enlaces de cada anuncio: llevan a la pantalla justa con las opciones ya elegidas
+const ALIAS={pileta:['construir',()=>{st.q.t='h';st.q.rev='v'},'Tu pileta desde cero'],
+ colocacion:['materiales',()=>{st.modo='col'},''],
+ cotizar:['materiales',()=>{st.modo='mat'},''],
+ piscina:['construir',()=>{st.q.t='h';st.q.rev='v'},'Construí tu pileta'],
+ bali:['construir',()=>{st.q.t='r';st.q.rev='b'},'Revestí tu pileta con piedra Bali original'],
+ 'simil-bali':['construir',()=>{st.q.t='r';st.q.rev='s'},'El look de la piedra Bali, a menor precio'],
+ mesada:['marmol',()=>{st.mq.lug='mes';st.mq.cant=3},'Tu mesada de mármol o granito'],
+ escalera:['marmol',()=>{st.mq.lug='esc';st.mq.cant=14;st.mq.mat='k1'},'Tu escalera en mármol']};
+function route(){const a=ALIAS[location.hash.slice(1)];if(a){a[1]();st.land=a[2]}else st.land=null;save();render()}
+function render(){
+ const h=location.hash.slice(1),k=ALIAS[h]?ALIAS[h][0]:VIEWS[h]?h:'inicio';
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+k));
+ $('view').innerHTML=proOn()&&['materiales','construir','marmol'].includes(k)?vBloq():VIEWS[k]();
+ $('lpro').textContent=proOn()?'Mi panel profesional':'Soy profesional';
+ if(k==='materiales')st.cot.forEach(c=>{if(c.est!=='env')c.vis=1});
+ $('nc').textContent=st.cot.filter(c=>c.est==='resp'&&!c.vis).length||'';
+}
+function vBloq(){return `<main class="band"><div class="in"><section><div class="empty" style="display:grid;gap:12px;justify-items:start"><h2 style="margin:0">Estás en tu cuenta de profesional</h2><p>Desde una cuenta de profesional no se pueden pedir presupuestos. Para pedir uno como cliente, cerrá tu sesión.</p><div class="row"><button data-go="profesional">Ir a mi panel</button><button class="g" data-salir="1">Cerrar sesión</button></div></div></section></div></main>`}
+function dialog(html,onOk){$('dform').innerHTML=html;$('dform').onsubmit=e=>{e.preventDefault();if(e.submitter?.value==='ok'){if(onOk()===false)return}$('dlg').close()};$('dlg').showModal()}
+const go=k=>{if(location.hash==='#'+k)route();else location.hash=k;scrollTo(0,0)};
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.closest('dialog'))return;
+ const d=b.dataset;
+ if(d.go)go(d.go);
+ if(d.k){const o=st[d.o];if(d.k==='med'){const[L,W]=d.v.split('x');o.L=+L;o.W=+W}else o[d.k]=d.v;if(d.k==='lug')o.cant=LUG.find(x=>x.id===d.v).d;st.land=null;save();render()}
+ if(d.mas){st.cart[d.mas]=(st.cart[d.mas]||0)+1;save();render()}
+ if(d.menos){st.cart[d.menos]=Math.max(0,(st.cart[d.menos]||0)-1);save();render()}
+ if('cat' in d){st.cat=d.cat;save();render()}
+ if(d.vaciar){st.cart={};save();render()}
+ if(d.kit){(d.kit==='mq'?calcM(st.mq):calc(st.q)).items.forEach(x=>st.cart[x.m.id]=Math.max(st.cart[x.m.id]||0,x.q));save();toast('Cargamos lo calculado en tu pedido. Elegí a qué casas de venta mandarlo.');go('materiales')}
+ if(d.pres){const q=st.q,M=d.pres==='mq',mq=st.mq,txt=M?calcM(mq).l.n+' en '+MAT.find(x=>x.id===mq.mat).n:desc(q)+' de '+num(+q.L)+' x '+num(+q.W)+' m';
+  dialog(`<h2>Pedir presupuestos</h2><p>${esc(txt)} en ${esc(q.z)}. Hasta 3 profesionales te van a contactar.</p>
+  <label>Localidad o barrio<input id="fl" maxlength="40" placeholder="Ej.: Villa Carlos Paz"></label><label>Tu nombre<input id="fn" required maxlength="40" autocomplete="name"></label><label>WhatsApp<input id="fp" required inputmode="tel" maxlength="25" autocomplete="tel"></label>
+  <div class="row"><button value="ok">Enviar pedido</button><button class="g" value="x" formnovalidate>Cancelar</button></div><p class="note" style="margin:0">Gratis y sin compromiso. Al enviar aceptás que compartamos tu nombre y WhatsApp con hasta ${MAXP} profesionales de tu zona. En el prototipo no se envía nada.</p>`,()=>{
+   const v=id=>$(id).value.trim();if(!v('fn')||!v('fp'))return false;
+   st.leads.unshift(M?{id:'u'+Date.now(),o:'Formulario',k:'mar',z:q.z,loc:v('fl'),lug:mq.lug,cant:mq.cant,mat:mq.mat,c:mq.c,n:v('fn'),tel:v('fp'),d:'recién'}:{id:'u'+Date.now(),o:'Formulario',z:q.z,loc:v('fl'),t:q.t,rev:revDe(q),L:q.L,W:q.W,c:q.c,n:v('fn'),tel:v('fp'),d:'recién'});save();
+   toast('¡Listo! Los profesionales de '+q.z+' ya ven tu pedido. Mientras tanto, podés armar tu pedido de materiales.')})}
+ if(d.sel){const P=provsOk().map(e=>e.id);if(d.sel==='todas')st.sel=st.sel.length===P.length?[]:P;else st.sel=st.sel.includes(d.sel)?st.sel.filter(x=>x!==d.sel):[...st.sel,d.sel];save();render()}
+ if(d.modo){st.modo=d.modo;save();render()}
+ if(d.todo){st.cart={};calc(st.q).items.forEach(x=>st.cart[x.m.id]=x.q);st.modo='ambos';save();go('materiales');toast('Cargamos todo lo de tu pileta. Elegí a quién pedirle presupuesto.')}
+ if(d.pick){st.pick=d.pick;save();render();document.querySelector('.fam.f input[id^=q_]')?.focus()}
+ if(d.idea){st.modo='mat';st.pick='simil';st.vsel={...(st.vsel||{}),simil:d.idea};save();go('materiales');setTimeout(()=>{const c=document.querySelector('.fam.f');c?.scrollIntoView({block:'start'});$('q_'+d.idea)?.focus({preventScroll:true})},60)}
+ if(d.var){const[f,id]=d.var.split(':');st.vsel={...(st.vsel||{}),[f]:id};st.pick=f;save();render();$('q_'+id)?.focus()}
+ if(d.quitar){delete st.cart[d.quitar];save();render()}
+ if(d.enviar){const M=st.modo||'mat',it=cartItems(),z=st.q.z,es=M==='col'?[]:st.sel.map(empDe).filter(e=>e&&e.ok),cl=st.cli||{},loc=cl.loc||'',det=st.det||'';if(!it.length||(M!=='col'&&!es.length))return;
+  dialog(`<h2>${M==='col'?'Pedir presupuesto de colocación':'Pedir presupuesto a '+es.map(e=>esc(e.n)).join(', ')}</h2>${es.length?`<span class="m">Así le llega a cada una por WhatsApp:</span>${burbuja(waMsg(es[0].n,it,z,loc,det,'XXXXX'))}`:`<div>${resumen(it,z,loc)}</div>`}
+  <div class="row"><label style="flex:1 1 160px">Tu nombre<input id="cn" required maxlength="40" value="${esc(cl.n||'')}"></label><label style="flex:1 1 160px">Tu WhatsApp<input id="cp" required inputmode="tel" maxlength="25" value="${esc(cl.tel||'')}"></label></div>
+  ${es.length?'<span class="m">Tus datos no se comparten con las casas de venta: el presupuesto, el pago y la entrega se manejan dentro de PiletAR.</span>':''}
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;background:var(--soft);padding:10px;border-radius:8px"><input type="checkbox" id="oc" ${M==='mat'?'':'required'} style="width:22px;min-height:22px;flex:none;margin-top:2px"><span><b>${M==='mat'?'También necesito quien me lo coloque.':'Quiero presupuesto de mano de obra.'}</b> Acepto que PiletAR pase mi pedido a profesionales de mi zona, de a uno, y les dé mi WhatsApp cuando elija a uno.</span></label>
+  <div class="row"><button value="ok">Enviar</button><button class="g" value="x" formnovalidate>Cancelar</button></div><p class="note" style="margin:0">Prototipo: no se manda ningún WhatsApp de verdad.</p>`,()=>{
+   const v=id=>$(id).value.trim();if(!v('cn')||!v('cp')||(M!=='mat'&&!$('oc').checked))return false;const dt=new Date(),g='g'+Date.now();st.cli={n:v('cn'),tel:v('cp'),loc};
+   es.forEach((e,i)=>st.cot.unshift({id:g+'-'+e.id,g,eid:e.id,items:it.map(x=>({id:x.m.id,q:x.q})),z,loc,det,n:v('cn'),tel:v('cp'),f:dt.getDate()+'/'+(dt.getMonth()+1),t:Date.now()+i*1500,est:'env'}));
+   if($('oc').checked){const cc={id:'c'+Date.now(),f:dt.getDate()+'/'+(dt.getMonth()+1),z,loc,det,n:v('cn'),tel:v('cp'),r:rubroDe(it,M),items:it.map(x=>({id:x.m.id,q:x.q})),ofs:[],i:0,est:'abierto'};asignar(cc);st.col.unshift(cc)}
+   if($('oc').checked){const ids=it.map(x=>x.m.id),has=a=>a.some(i=>ids.includes(i));
+    const job=M==='ambos'&&st.q.t==='h'?JOBS[2]:has(['s2'])?JOBS[0]:has(['s1'])?JOBS[1]:has(['r1'])?'Colocación de venecitas':has(['r4'])?'Pintura de pileta':has(['c1','c4'])?JOBS[2]:has(['e1','e2','e3','e4','e5','e6'])?JOBS[3]:'Mano de obra para pileta';
+    st.leads.unshift({id:'u'+Date.now(),o:M==='mat'?'Pedido de materiales':'Formulario',k:'man',job,det:it.slice(0,3).map(x=>x.m.n+' '+num(x.q)+' '+un(x.m)).join(', '),z,loc,c:'Lo antes posible',n:v('cn'),tel:v('cp'),d:'recién'})}
+   st.cart={};st.det='';save();render();scrollTo(0,0);toast(M==='col'?'¡Listo! Un profesional de '+z+' te manda su presupuesto acá.':'¡Enviado! Los presupuestos te llegan acá.')})}
+ if(d.delprov){st.provs=st.provs.filter(e=>e.id!==d.delprov);st.sel=st.sel.filter(x=>x!==d.delprov);save();render()}
+ if(d.acep){const c=st.cot.find(x=>x.id===d.acep),e=empDe(c.eid);
+  dialog(`<h2>¡Buena elección!</h2><p>Te ponemos en contacto con <b>${esc(e.n)}</b> por WhatsApp para que señes y terminen la compra.</p><div class="c" style="background:var(--soft);border:0;gap:4px"><span class="m">Te escribimos a</span><b>${esc(c.n||'tu WhatsApp')} · ${esc(c.tel||'')}</b></div>
+  <div class="row"><button value="ok">Sí, quiero avanzar</button><button class="g" value="x" formnovalidate>Todavía no</button></div>`,()=>{c.est='int';c.fi=new Date().toLocaleDateString('es-AR');save();render();toast('¡Listo! Te contactamos por WhatsApp con '+e.n+'.')})}
+ if(d.cerrar){const c=st.cot.find(x=>x.id===d.cerrar);c.est='cerr';save();render();toast('Venta cerrada. Se suma a tus comisiones.')}
+ if(d.cobro){const c=st.cot.find(x=>x.id===d.cobro);c.est='pag';save();render();toast('Pago confirmado. El cliente ya lo ve.')}
+ if(d.copiar){navigator.clipboard?.writeText(d.copiar).then(()=>toast('Copiado'),()=>toast(d.copiar))}
+ if(d.desp){const c=st.cot.find(x=>x.id===d.desp);c.est='desp';save();render();toast('Marcado como enviado. Le avisamos al cliente.')}
+ if(d.recibi){const c=st.cot.find(x=>x.id===d.recibi);c.est='fin';save();render();toast(esTrf(c)?'¡Gracias! Compra cerrada.':'¡Gracias! Le liberamos el pago a '+empDe(c.eid).n+'.')}
+ if(d.cargar){
+  dialog(`<h2>Cargar contacto</h2><p class="m">Para clientes que te escriben por WhatsApp o te compran por fuera de la app y quieren mano de obra.</p>
+  <div class="row"><label style="flex:1 1 160px">Nombre<input id="mn" required maxlength="40"></label><label style="flex:1 1 160px">WhatsApp<input id="mp" required inputmode="tel" maxlength="25"></label></div>
+  <label>Trabajo<select id="mj">${JOBS.map(j=>`<option>${j}</option>`).join('')}</select></label>
+  <label>Detalle<input id="md" maxlength="80" placeholder="Ej.: pileta de 7 x 3,5, ya compró la piedra"></label>
+  <div class="row"><label style="flex:1 1 160px">Zona<select id="mz">${ZONAS.map(z=>`<option>${z}</option>`).join('')}</select></label><label style="flex:1 1 160px">Localidad<input id="ml" maxlength="40"></label><label style="flex:1 1 160px">Cuándo<select id="mc">${CUANDO.map(c=>`<option>${c}</option>`).join('')}</select></label></div>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" id="mk" required style="width:22px;min-height:22px;flex:none;margin-top:2px"><span>El cliente aceptó que pase sus datos a profesionales.</span></label>
+  <div class="row"><button value="ok">Guardar y publicar</button><button class="g" value="x" formnovalidate>Cancelar</button></div>`,()=>{
+   const v=id=>$(id).value.trim();if(!v('mn')||!v('mp')||!$('mk').checked)return false;
+   st.leads.unshift({id:'u'+Date.now(),o:'WhatsApp',k:'man',job:v('mj'),det:v('md'),z:v('mz'),loc:v('ml'),c:v('mc'),n:v('mn'),tel:v('mp'),d:'recién'});save();render();toast('Contacto publicado. Los profesionales de '+v('mz')+' ya lo ven.')})}
+ if(d.alta){const p=planDe(d.alta);
+  dialog(`<h2>Registrarme · Plan ${p.n}</h2><p>${fmt(p.p)} por mes · ${p.k} contactos.</p>
+  <label>Nombre o empresa<input id="an" required maxlength="40"></label>
+  <label>WhatsApp<input id="ap" required inputmode="tel" maxlength="25"></label>
+  <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend style="font-weight:700;margin-bottom:6px">¿Qué hacés?</legend>${RUB.map((r,i)=>`<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="ar" value="${i}" ${i?'':'checked'} style="width:22px;min-height:22px">${r}</label>`).join('')}</fieldset>
+  <label>Zona donde trabajás<select id="az">${ZONAS.map(z=>`<option>${z}</option>`).join('')}</select></label>
+  <div class="row"><button value="ok">Suscribirme</button><button class="g" value="x" formnovalidate>Cancelar</button></div><p class="note" style="margin:0">Cobro simulado. En la versión real: débito automático mensual por Mercado Pago.</p>`,()=>{
+   const v=id=>$(id).value.trim(),rs=[...document.querySelectorAll('[name=ar]:checked')].map(x=>+x.value);if(!v('an')||!v('ap')||!rs.length)return false;
+   st.pro={n:v('an'),e:RUB[rs[0]],z:v('az'),zs:[v('az')],rs,tel:v('ap'),desc:''};st.proOn=true;st.plan=p.id;st.usados=0;st.open=[];save();render();toast('Bienvenido. Tenés '+p.k+' contactos este mes.')})}
+ if(d.abrir){const l=[...st.leads,...SEED].find(x=>x.id===d.abrir);if(!quedan()||vistos(l)>=MAXP)return;st.usados++;st.open.push(d.abrir);save();render();toast('Usaste 1 contacto. Ya podés escribirle a '+l.n.replace(/\.$/,'')+'.')}
+ if(d.baja){st.pro=null;st.proOn=false;save();render()}
+ if(d.refcerr){const r=st.refs.find(x=>x.id===d.refcerr);dialog(`<h2>Trabajo cerrado</h2><p>${esc(r.pn)} con ${esc(r.n)} · comisión ${r.com}%</p><label>Monto final del trabajo ($)<input id="rm" type="number" min="1" required inputmode="numeric"></label><div class="row"><button value="ok">Guardar</button><button class="g" value="x" formnovalidate>Cancelar</button></div>`,()=>{const m=+$('rm').value;if(!(m>0))return false;r.monto=m;r.est='cerr';save();render();toast('Comisión a cobrar: '+fmt(m*r.com/100))})}
+ if(d.salir){st.proOn=false;save();go('inicio');toast('Cerraste tu sesión de profesional.')}
+ if(d.login){dialog(`<h2>Ingresar como profesional</h2><label>Tu WhatsApp<input id="lt" required inputmode="tel" maxlength="25"></label><div class="row"><button value="ok">Ingresar</button><button class="g" value="x" formnovalidate>Cancelar</button></div><p class="note" style="margin:0">Prototipo: en la app real te llega un código por WhatsApp.</p>`,()=>{const t=$('lt').value.replace(/\D/g,'');if(!t)return false;
+  if(st.pro&&(!st.pro.tel||st.pro.tel.replace(/\D/g,'')===t)){st.proOn=true;save();render();toast('Hola, '+st.pro.n.split(' ')[0]+'.')}else toast('No encontramos una cuenta con ese número. Registrate eligiendo un plan.')})}
+ if(d.cotro){const c=st.col.find(x=>x.id===d.cotro);const l=c.ofs[c.ofs.length-1];if(l&&l.est==='resp')l.est='paso';asignar(c);save();render();toast(c.est==='sin'?'No hay más profesionales disponibles en tu zona por ahora.':'Le pasamos tu pedido a '+c.ofs[c.ofs.length-1].pn+'.')}
+ if(d.cquedo){const[id,k]=d.cquedo.split('|'),c=st.col.find(x=>x.id===id),o=c.ofs[+k];
+  dialog(`<h2>¿Te quedás con ${esc(o.pn)}?</h2><p>Presupuesto de ${fmt(o.tot)}. Te contactamos por WhatsApp con ${esc(o.pn)} para coordinar la seña y el trabajo. Ya no te vamos a mostrar más profesionales para este pedido.</p><div class="row"><button value="ok">Sí, me quedo con este</button><button class="g" value="x" formnovalidate>Todavía no</button></div>`,()=>{
+   c.est='elegido';c.eleg=+k;c.ofs.forEach((x,i)=>{if(i!==+k&&x.est==='esp')x.est='paso'});o.est='elegido';save();render();toast('¡Listo! Te contactamos con '+o.pn+'.')})}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='iL'||t.id==='iW'){const v=Math.min(25,Math.max(2,+t.value||0));st.q[t.id==='iL'?'L':'W']=v;save();render();$(t.id)?.focus()}
+ if(t.id==='iZ'){st.q.z=t.value;save();render()}
+ if(t.id==='iC'){st.mq.cant=Math.min(500,Math.max(1,+t.value||1));save();render();$('iC')?.focus()}
+ if(t.id==='iCom'){st.com=Math.min(50,Math.max(0,+t.value||0));save();render()}
+ if(t.id==='iE'){st.emp=t.value;save();render()}
+ if(t.id.startsWith('q_')){const id=t.id.slice(2),v=Math.max(0,+t.value||0);if(v)st.cart[id]=v;else delete st.cart[id];save();render()}
+ if(t.id==='iLoc'){st.cli={...(st.cli||{}),loc:t.value.trim()};save()}
+ if(t.id==='iDet'){st.det=t.value.trim();save()}
+ if(t.id.startsWith('pt_')){empDe(t.id.slice(3)).tel=t.value.trim();save()}
+ if(t.id.startsWith('pc_')){const v=t.value.replace(/\D/g,'');if(v&&v.length!==22){toast('El CBU tiene 22 números');return}empDe(t.id.slice(3)).cbu=v;save()}
+ if(t.id.startsWith('pa_')){empDe(t.id.slice(3)).alias=t.value.trim();save()}
+ if(t.id.startsWith('pk_')){const e=empDe(t.id.slice(3));e.ok=t.checked?1:0;if(!e.ok)st.sel=st.sel.filter(x=>x!==e.id);save();render()}
+ if(t.id.startsWith('pf_')&&t.files[0]){const id=t.id.slice(3),r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  st.fotos[id]=cv.toDataURL('image/jpeg',.8);try{localStorage.setItem(KEY,JSON.stringify(st));toast('Foto cargada.')}catch(e){delete st.fotos[id];toast('No hay más lugar para fotos en este navegador.')}render()};im.src=r.result};r.readAsDataURL(t.files[0])}
+ if(t.id==='rz'||t.id==='rr'){st[t.id]=t.id==='rr'?+t.value:t.value;save();const sp=document.querySelector('form[data-addref] [name=pid]');if(sp)sp.innerHTML=proOpts(st.rz||'CABA',st.rr||0).map(x=>`<option value="${x.id}">${esc(x.n)}${x.id==='yo'?' (registrado)':' (de ejemplo)'}</option>`).join('')}
+ if(t.id==='iComPro'){st.comPro=Math.max(0,Math.min(50,+t.value||0));save()}
+ if(t.id==='iPZ'){st.pro.z=t.value;save();render()}
+ if(t.id==='iPlan'){st.plan=t.value;st.usados=Math.min(st.usados,planDe(t.value).k);save();render();toast('Cambiaste al plan '+planDe(t.value).n+'.')}
+});
+document.addEventListener('submit',e=>{
+ const fr=e.target.closest('form[data-addref]');if(fr){e.preventDefault();const fd=new FormData(fr),g=k=>String(fd.get(k)||'').trim(),z=g('z'),r=+g('r'),pr=proOpts(z,r).find(x=>x.id===g('pid'));if(!g('n')||!g('tel')||!pr)return;const dt=new Date();
+  st.refs.unshift({id:'r'+Date.now(),f:dt.getDate()+'/'+(dt.getMonth()+1),n:g('n'),tel:g('tel'),z,r,det:g('det'),pid:pr.id,pn:pr.n,com:+g('com')||0,est:'env'});save();render();toast('Le pasamos el cliente a '+pr.n+'.');return}
+ const fc=e.target.closest('form[data-cresp]');if(fc){e.preventDefault();const c=st.col.find(x=>x.id===fc.dataset.cresp),o=c.ofs.find(x=>x.pid==='yo'),fd=new FormData(fc),pm=+fd.get('pm2');if(!(pm>0))return;
+  o.pm2=pm;o.tot=pm*colM2(c);o.dias=+fd.get('dias')||0;o.nota=String(fd.get('nota')||'');if(o.est==='esp')o.est='resp';save();render();toast('Presupuesto enviado. El cliente lo ve en la app.');return}
+ const fp=e.target.closest('form[data-prodatos]');if(fp){e.preventDefault();const fd=new FormData(fp),rs=fd.getAll('rs').map(Number),zs=fd.getAll('zs');
+  if(!rs.length||!zs.length){toast('Elegí al menos un rubro y una zona.');return}Object.assign(st.pro,{n:String(fd.get('n')).trim()||st.pro.n,tel:String(fd.get('tel')).trim(),rs,zs,z:zs[0],e:RUB[rs[0]],desc:String(fd.get('desc')||'').trim()});save();render();toast('Guardamos tus datos.');return}const fa=e.target.closest('form[data-addprov],form[data-addprod]');if(fa){e.preventDefault();const fd=new FormData(fa),n=String(fd.get('n')).trim();if(!n)return;
+ if(fa.dataset.addprov){st.provs.push({id:'p'+Date.now(),n,tel:String(fd.get('t')||'').trim(),cbu:'',alias:'',ok:0});toast('Agregada. Marcá “Dio el OK” cuando acepte participar.')}
+ else{const F=FAM.find(x=>x.id===fd.get('f'))||FAM[0],m={id:'x'+Date.now(),fam:F.id,sn:n,n:F.n+' '+n,u:String(fd.get('u')||'Por m²').trim()||'Por m²',c:'Piedras y mármol',p:0,d:String(fd.get('d')||'').trim()};st.prods.push(m);MAT.push(m);toast('Variante agregada a '+F.n+'. Cargale una foto grande para que aparezca.')}save();render();return}
+ const f=e.target.closest('form[data-resp]');if(!f)return;e.preventDefault();const c=st.cot.find(x=>x.id===f.dataset.resp),fd=new FormData(f),pr={};
+ for(const[k,v]of fd)if(k.startsWith('p_')&&+v>0)pr[k.slice(2)]=+v;c.resp={pr,env:+fd.get('env')||0,val:+fd.get('val')||7,nota:fd.get('nota')};c.est='resp';save();render();toast('Cotización enviada. El cliente la ve en la app.')});
+addEventListener('hashchange',route);
+route();autoResp();autoCol();setInterval(()=>{if(st.cot.some(c=>c.est==='env'&&empDe(c.eid)?.auto))autoResp();if(st.col.some(c=>c.ofs.some(o=>o.est==='esp'&&o.demo)))autoCol()},1500);
+}
+</script>
+</body>
+</html>
