@@ -154,6 +154,55 @@ footer .logo{display:block;font-size:24px;margin-bottom:6px}
 @media(max-width:600px){header .in{flex-wrap:nowrap;gap:6px}header nav{flex-wrap:nowrap;gap:0}header nav a{padding:8px 8px;font-size:14px;white-space:nowrap}.logo{font-size:18px;gap:6px}.logo svg{width:26px;height:26px}}
 @media(max-width:700px){.hero::before{background:linear-gradient(180deg,#062e3466 0%,#062e34cc 45%,#062e34f5 100%)}.hero .in{min-height:0;padding-top:clamp(120px,40vw,220px)}.hcap{top:12px;bottom:auto;right:0}}
 @media(prefers-reduced-motion:reduce){button,.idea img{transition:none}button:hover{transform:none}}
+
+#toast:not(.on){visibility:hidden;transition:transform .25s,visibility 0s .25s}
+.eyebrow{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.02em;color:#d9fbf1;background:#ffffff1f;border:1px solid #ffffff38;padding:6px 14px;border-radius:999px;backdrop-filter:blur(6px);margin-bottom:10px}
+.trust{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:600;font-size:15px;color:#e3f3f6}
+.trust li{display:flex;align-items:center;gap:6px}.trust svg{color:var(--yel);flex:none}
+.htx>*{animation:subir .6s both}.htx>:nth-child(2){animation-delay:.06s}.htx>:nth-child(3){animation-delay:.12s}.htx>:nth-child(4){animation-delay:.18s}.htx>:nth-child(5){animation-delay:.24s}.htx>:nth-child(6){animation-delay:.3s}
+@keyframes subir{from{opacity:0;transform:translateY(14px)}}
+.hero .hbg{animation:zoom 18s ease-out both}@keyframes zoom{from{transform:scale(1.08)}}
+.shead{margin-bottom:18px}.shead h2{margin:2px 0 4px}.shead .m{margin:0}
+.kick{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0e8a7a}
+.fams{margin-top:8px}
+.famg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.famb{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;border-radius:18px;overflow:hidden;aspect-ratio:4/3.2;box-shadow:0 14px 30px -18px #0b4d57aa;isolation:isolate}
+.famb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s;z-index:-1}
+.famb::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0000 30%,#041f24e6)}
+.famb>span{position:absolute;left:0;right:0;bottom:0;padding:18px 20px;color:#fff;display:grid;gap:2px}
+.famb b{font-size:21px;line-height:1.2}.famb small{font-size:15px;color:#d6eef2}
+.famb em{font-style:normal;font-weight:700;font-size:15px;color:var(--yel);display:flex;align-items:center;gap:2px;margin-top:6px}.famb em .fl{width:18px;height:18px}
+.famb:hover img{transform:scale(1.06)}.famb:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:6px 16px;display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}.dot.verde{background:#3fae94}.dot.azul{background:#2f7fd0}.dot.claro{background:#c9c3b4}
+.ideas{grid-auto-flow:dense}.ideas .idea{position:absolute;inset:0}.ideas .idea img{position:absolute;inset:0;width:100%;height:100%}
+.ideas[data-t=""] figure.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.ideas[data-t=verde] figure:not(.verde),.ideas[data-t=azul] figure:not(.azul),.ideas[data-t=claro] figure:not(.claro){display:none}
+.ideas[data-t=""][data-all="0"] figure:nth-child(n+13){display:none}
+.ideas figure{animation:subir .4s both}
+.big figcaption{font-size:20px}
+.mas{text-align:center;margin-top:18px}.mas button{background:#fff;padding-inline:24px}
+.steps{counter-reset:p}.steps div{position:relative;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px -18px #0b4d5799;padding:24px}
+.steps small{display:block;font-weight:800;color:#0e8a7a;text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin-bottom:2px}
+.si{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,var(--yel),var(--aq));color:var(--deep);margin-bottom:14px}
+.casas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--soft);border-radius:22px;padding:clamp(20px,3vw,36px)}
+.casg{display:grid;gap:12px}
+.casa{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 8px 22px -16px #0b4d5799;font-size:18px}
+.casa .av{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--deep);color:#fff;font-weight:800;flex:none}
+.casa .rec{margin-left:auto;background:#d6f7ec;color:#0b5e50;font-size:13px;font-weight:700}
+.procta{position:relative;overflow:hidden;isolation:isolate;padding:clamp(24px,4vw,44px)}
+.procta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.procta::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#062e34f5 0%,#062e34d9 50%,#062e3466 100%)}
+.procta .kick{color:var(--yel)}.procta h3{font-size:clamp(24px,3vw,34px)}
+.procta>button{display:inline-flex;align-items:center;gap:6px;font-size:18px;padding:12px 18px 12px 22px;border-radius:12px}
+.fam{transition:transform .2s,box-shadow .2s}.fam:not(.f):hover{transform:translateY(-3px);box-shadow:0 16px 32px -16px #0b4d5799}
+.fam .pic img{transition:transform .4s}.fam:not(.f):hover .pic img{transform:scale(1.05)}
+.fam .pic{overflow:hidden}
+@media(max-width:800px){.casas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ideas[data-t=""] figure.big{grid-column:span 1;grid-row:span 1;aspect-ratio:4/3}.ideas{grid-template-columns:1fr 1fr;gap:10px}.ideas figcaption{font-size:13px;left:10px;bottom:8px}.ideas[data-t=""][data-all="0"] figure:nth-child(n+9){display:none}.eyebrow{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.htx>*,.hero .hbg,.ideas figure{animation:none}.famb img,.fam,.fam .pic img{transition:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -304,24 +353,41 @@ const HERO=()=>`<div class="gal">${['a12','a20','a23'].map(id=>fotoIdea(id)).joi
 
 
 const flecha='<svg class="fl" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TONO={verde:['a01','a03','a12','a14','a17','a18','a21','a23'],azul:['a02','a05','a08','a09','a10','a11','a20','a22'],claro:['a04','a06','a07','a13','a15','a16','a19','a24']};
+const tonoDe=id=>Object.keys(TONO).find(k=>TONO[k].includes(id))||'';
+const ic={
+ ok:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ foto:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
+ sobre:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>',
+ mano:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>'};
 function vInicio(){
+ const fams=[['simil','img/p12.jpg','Cerámico con look de piedra. 24 colores.'],['travn','img/t7.jpg','Piedra natural para bordes y solados.'],['travi','img/t1.jpg','Bordes, pulidos y rústicos importados.']];
  return `<div class="hero band"><img class="hbg" src="img/p12.jpg" alt=""><div class="in"><div class="htx">
+ <span class="eyebrow">Revestimientos y colocación · Todo el país</span>
  <h1 class="marca">Pilet<span>AR</span></h1>
  <p class="lema">Todo para tu pileta, en un solo lugar</p>
  <p>Pedí precios a varias casas de venta, conseguí quien te coloque el revestimiento o armá tu pileta desde cero.</p>
  <div class="cta"><button data-go="cotizar"><b>Pedir presupuesto de materiales</b><span>Elegí los productos y mandalos a las casas de venta</span>${flecha}</button>
  <button data-go="colocacion"><b>Presupuesto de colocación</b><span>Bali, símil Bali, travertino y placas</span>${flecha}</button>
- <button class="s" data-go="pileta"><b>Mi pileta desde cero</b><span>Materiales y mano de obra en un solo pedido</span>${flecha}</button></div></div>
+ <button class="s" data-go="pileta"><b>Mi pileta desde cero</b><span>Materiales y mano de obra en un solo pedido</span>${flecha}</button></div>
+ <ul class="trust"><li>${ic.ok}Gratis para vos</li><li>${ic.ok}Varias casas de venta</li><li>${ic.ok}Profesionales de tu zona</li></ul></div>
  <span class="hcap">En la foto: Símil Bali Algarve</span></div></div>
  <main class="band"><div class="in">
- <section><h2>Ideas para tu pileta</h2><p class="m" style="margin:-4px 0 16px">Así queda cada color ya colocado. Tocá el que te guste para pedir presupuesto.</p>
- <div class="ideas">${MAT.filter(m=>/^a\d\d$/.test(m.id)).map(m=>fotoIdea(m.id)).join('')}</div></section>
- <section><h2>Cómo funciona</h2><div class="steps">
-  <div><b>Elegís el producto</b>Mirás las fotos, elegís el color y cargás los m² aproximados.</div>
-  <div><b>Te llegan los presupuestos</b>Las casas de venta y los profesionales de tu zona te mandan su precio acá.</div>
-  <div><b>Te quedás con el que te guste</b>Te ponemos en contacto por WhatsApp para señar y cerrar.</div>
+ <section class="fams"><div class="shead"><span class="kick">Productos</span><h2>¿Qué revestimiento buscás?</h2></div>
+ <div class="famg">${fams.map(([id,img,t])=>{const F=FAM.find(x=>x.id===id);return `<button class="famb" data-famgo="${id}"><img src="${img}" alt="" loading="lazy"><span><b>${esc(F.n)}</b><small>${t}</small><em>Ver colores y pedir precio ${flecha}</em></span></button>`}).join('')}</div></section>
+ <section><div class="shead"><span class="kick">Inspiración</span><h2>Ideas para tu pileta</h2><p class="m">Así queda cada color ya colocado. Tocá el que te guste para pedir presupuesto.</p></div>
+ <div class="chips" role="group" aria-label="Filtrar por tono">${[['','Todos'],['verde','Verdes'],['azul','Azules'],['claro','Claros y grises']].map(([k,n])=>`<button class="chip" data-tono="${k}" aria-pressed="${k===''}">${k?`<i class="dot ${k}"></i>`:''}${n}</button>`).join('')}</div>
+ <div class="ideas" data-t="" data-all="0">${MAT.filter(m=>/^a\d\d$/.test(m.id)).sort((x,y)=>(y.id==='a12')-(x.id==='a12')).map(m=>fotoIdea(m.id,` class="${tonoDe(m.id)}${m.id==='a12'?' big':''}"`)).join('')}</div>
+ <div class="mas"><button class="g" data-vermas>Ver todos los colores</button></div></section>
+ <section><div class="shead"><span class="kick">Simple</span><h2>Cómo funciona</h2></div><div class="steps">
+  <div><i class="si">${ic.foto}</i><small>Paso 1</small><b>Elegís el producto</b>Mirás las fotos, elegís el color y cargás los m² aproximados.</div>
+  <div><i class="si">${ic.sobre}</i><small>Paso 2</small><b>Te llegan los presupuestos</b>Las casas de venta y los profesionales de tu zona te mandan su precio acá.</div>
+  <div><i class="si">${ic.mano}</i><small>Paso 3</small><b>Te quedás con el que te guste</b>Te ponemos en contacto por WhatsApp para señar y cerrar.</div>
  </div></section>
- <section class="procta"><div><h3>¿Sos colocador o constructor de piletas?</h3><p>Recibí pedidos de clientes de tu zona, por turnos, desde tu propio panel.</p></div><button data-go="profesional">Soy profesional</button></section>
+ <section class="casas"><div><span class="kick">Casas de venta</span><h2>Precios de quienes saben de piletas</h2><p class="m">Cada casa de venta tiene su precio. Pedís una vez y te responden todas acá.</p></div>
+ <div class="casg">${st.provs.filter(e=>e.ok!==0||e.rec).map(e=>`<div class="casa"><span class="av">${esc(e.n.split(' ').map(w=>w[0]).join('').slice(0,2))}</span><b>${esc(e.n)}</b>${e.rec?'<span class="tag rec">Recomendada</span>':''}</div>`).join('')}</div></section>
+ <section class="procta"><img src="img/p19.jpg" alt="" loading="lazy"><div><span class="kick">Para profesionales</span><h3>¿Sos colocador o constructor de piletas?</h3><p>Recibí pedidos de clientes de tu zona, por turnos, desde tu propio panel.</p>
+ <ul class="trust"><li>${ic.ok}Pedidos de tu zona</li><li>${ic.ok}Planes desde 5 contactos</li></ul></div><button data-go="profesional">Soy profesional ${flecha}</button></section>
  </div></main>`;
 }
 
@@ -573,6 +639,9 @@ document.addEventListener('click',e=>{
  if(d.modo){st.modo=d.modo;save();render()}
  if(d.todo){st.cart={};calc(st.q).items.forEach(x=>st.cart[x.m.id]=x.q);st.modo='ambos';save();go('materiales');toast('Cargamos todo lo de tu pileta. Elegí a quién pedirle presupuesto.')}
  if(d.pick){st.pick=d.pick;save();render();document.querySelector('.fam.f input[id^=q_]')?.focus()}
+ if(d.famgo){st.modo='mat';st.pick=d.famgo;save();go('materiales');setTimeout(()=>document.querySelector('.fam.f')?.scrollIntoView({block:'start'}),60)}
+ if(d.tono!==undefined){const g=document.querySelector('.ideas');g.dataset.t=d.tono;document.querySelectorAll('[data-tono]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tono===d.tono))}
+ if(d.vermas!==undefined){document.querySelector('.ideas').dataset.all='1';e.target.closest('.mas').remove()}
  if(d.idea){st.modo='mat';st.pick='simil';st.vsel={...(st.vsel||{}),simil:d.idea};save();go('materiales');setTimeout(()=>{const c=document.querySelector('.fam.f');c?.scrollIntoView({block:'start'});$('q_'+d.idea)?.focus({preventScroll:true})},60)}
  if(d.var){const[f,id]=d.var.split(':');st.vsel={...(st.vsel||{}),[f]:id};st.pick=f;save();render();$('q_'+id)?.focus()}
  if(d.quitar){delete st.cart[d.quitar];save();render()}
