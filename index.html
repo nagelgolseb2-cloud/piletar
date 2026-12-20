@@ -707,11 +707,12 @@ function cbuBox(e,t){return `<div class="c" style="background:var(--soft);border
 function vMat(){
  const conFoto=m=>!OCULTOS.includes(m.id)&&!!(st.fotos[m.id]||m.img),CV=Object.keys(CATS).filter(c=>MAT.some(m=>m.c===c&&conFoto(m)));if(st.cat&&!CV.includes(st.cat))st.cat='';
  const L=MAT.filter(m=>conFoto(m)&&(!st.cat||m.c===st.cat)),it=cartItems(),P=provsOk(),sel=st.sel.filter(id=>P.some(e=>e.id===id));
- const M=st.modo||'mat',T={mat:['Pedir presupuesto de materiales','Elegí el producto, cargá cuántos m² necesitás y elegí a qué casas de venta pedirle precio.'],col:['Presupuesto de colocación','Elegí el producto y cuántos m² hay que colocar. Te pasamos con profesionales de tu zona, de a uno, hasta que elijas.'],ambos:['Tu pileta desde cero','Materiales y mano de obra en un solo pedido: precio de las casas de venta y presupuesto de los profesionales.']}[M];
- return `<div class="sub band"><div class="in"><h1>${T[0]}</h1><p>${T[1]}</p>
- <div class="seg modo" style="margin-top:14px">${[['mat','Materiales'],['col','Colocación'],['ambos','Materiales y colocación']].map(([k,l])=>`<button data-modo="${k}" aria-pressed="${M===k}">${l}</button>`).join('')}</div></div></div>
- <main class="band"><div class="in">${vAviso()}${vCots()}${vCols()}
- <section class="paso" style="margin-top:${st.cot.length||st.col.length?'40px':'0'}"><h2><i>1</i>Elegí el producto</h2>${M!=='col'?'<p class="leyenda"><span><b>Cada empresa y local de venta tiene sus propios precios.</b> Por eso pedí el presupuesto y esperá: todos te van a llegar a este lugar. Volvé a ingresar para ver tus presupuestos.</span></p>':''}
+ const M=st.modo||'mat',hay=st.cot.length||(st.col||[]).some(c=>c.r!==RPORC),form=!hay||st.nuevo,T={mat:['Pedir presupuesto de materiales','Elegí el producto, cargá cuántos m² necesitás y elegí a qué casas de venta pedirle precio.'],col:['Presupuesto de colocación','Elegí el producto y cuántos m² hay que colocar. Te pasamos con profesionales de tu zona, de a uno, hasta que elijas.'],ambos:['Tu pileta desde cero','Materiales y mano de obra en un solo pedido: precio de las casas de venta y presupuesto de los profesionales.']}[M];
+ return `<div class="sub band"><div class="in"><h1>${form?T[0]:'Tus presupuestos'}</h1><p>${form?T[1]:'Acá te van llegando los precios de lo que pediste. Compará, pedí mejor precio y elegí.'}</p>
+ ${form?`<div class="seg modo" style="margin-top:14px">${[['mat','Materiales'],['col','Colocación'],['ambos','Materiales y colocación']].map(([k,l])=>`<button data-modo="${k}" aria-pressed="${M===k}">${l}</button>`).join('')}</div>`:''}</div></div>
+ <main class="band"><div class="in">${form&&hay?`<div class="c" style="background:var(--soft);border:0;gap:8px;margin-bottom:24px"><div class="row sp"><h2 style="margin:0">Pedido nuevo</h2><button class="g" data-nuevo="0">Volver a mis presupuestos</button></div><span class="m">Tus presupuestos anteriores siguen guardados.</span></div>`:`${vAviso()}${vCots()}${vCols()}`}
+ ${!form?`<section class="c" style="margin-top:32px;gap:10px;background:var(--soft);border:0"><h2 style="margin:0">¿Necesitás pedir otra cosa?</h2><span class="m">Otro producto, más m² o la colocación: armás un pedido nuevo y te llegan los precios acá mismo.</span><button data-nuevo="1" style="justify-self:start">Hacer un pedido nuevo</button></section>`:`
+ <section class="paso"><h2><i>1</i>Elegí el producto</h2>${M!=='col'?'<p class="leyenda"><span><b>Cada empresa y local de venta tiene sus propios precios.</b> Por eso pedí el presupuesto y esperá: todos te van a llegar a este lugar. Volvé a ingresar para ver tus presupuestos.</span></p>':''}
  <div class="grid">${FAM.filter(f=>famVars(f).length).map(famCard).join('')}</div><button type="button" class="porque chico" data-go="consejos"><span class="pq-i">💡</span><span><b>¿No sabés cuál elegir?</b><small>El porqué de cada producto y consejos</small></span><span class="pq-f">Ver ${flecha}</span></button>
  <p class="note">¿Ya calculaste tu pileta? <button class="g" data-kit="q" style="min-height:36px;padding:4px 10px">Cargar lo calculado</button></p></section>
  <section class="paso"><h2><i>2</i>Tu pedido</h2>
@@ -723,7 +724,7 @@ function vMat(){
  <div class="row"><button data-enviar="1" style="min-width:240px">Pedir presupuesto de colocación</button></div></div></section>`:''}
  ${it.length&&M!=='col'?`<section class="paso"><h2><i>3</i>¿A quién le pedís presupuesto${M==='ambos'?' de los materiales':''}?</h2>
  <div class="seg big2">${[...P].sort((a,b)=>(b.rec||0)-(a.rec||0)).map(e=>`<button data-sel="${e.id}" aria-pressed="${sel.includes(e.id)}">${esc(aliasDe(e))}${e.rec?'<small class="rec">Recomendada</small>':''}</button>`).join('')}${P.length>1?`<button data-sel="todas" aria-pressed="${sel.length===P.length}">Todas</button>`:''}</div>
- <div class="row" style="margin-top:14px"><button data-enviar="1" ${sel.length?'':'disabled'} style="min-width:240px">Pedir presupuesto${sel.length>1?' a '+sel.length:''}</button><span class="m">${sel.length?'Les llega tu pedido por WhatsApp y te responden acá.':'Elegí una o varias.'}${M==='ambos'?' Además, te pasamos con un profesional de tu zona para la mano de obra.':''}</span></div></section>`:''}
+ <div class="row" style="margin-top:14px"><button data-enviar="1" ${sel.length?'':'disabled'} style="min-width:240px">Pedir presupuesto${sel.length>1?' a '+sel.length:''}</button><span class="m">${sel.length?'Les llega tu pedido por WhatsApp y te responden acá.':'Elegí una o varias.'}${M==='ambos'?' Además, te pasamos con un profesional de tu zona para la mano de obra.':''}</span></div></section>`:''}`}
  </div></main>`;
 }
 function vEmp(){
@@ -957,6 +958,7 @@ document.addEventListener('click',e=>{
   <label>Firmá con tu nombre y apellido<input id="fn" required maxlength="60" value="${esc(st.pro?.n||'')}"></label>
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" required style="width:22px;min-height:22px;flex:none;margin-top:2px"><span>Leí y acepto este compromiso para este trabajo.</span></label>
   <div class="row"><button value="ok">Firmar y hablar con el cliente</button><button class="g" value="x" formnovalidate>Ahora no</button></div>`,()=>{const n=$('fn').value.trim();if(!n)return false;o.firma={n,f:new Date().toLocaleString('es-AR'),pc};save();render();toast('Compromiso firmado. Ya podés hablar con el cliente.')});return}
+ if(d.nuevo!==undefined){st.nuevo=d.nuevo==='1'?1:0;save();render();scrollTo(0,0);return}
  if(d.reb){const[t,id,k]=d.reb.split('|'),c=(t==='col'?st.col:st.cot).find(x=>x.id===id);if(!c)return;const x=t==='col'?c.ofs[+k]:c,quien=t==='col'?x.pn:aliasDe(empDe(c.eid));
   dialog(`<h2>Pedir mejor precio</h2><p class="m" style="margin:0">Contale a ${esc(quien)} qué le ofrecés a cambio. Elegí una o varias:</p>
   <div style="display:grid;gap:8px">${Object.entries(MOT).filter(([k])=>t==='cot'||k!=='todo').map(([k,n])=>`<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" name="mot" value="${k}" style="width:22px;min-height:22px">${n}</label>`).join('')}</div>
@@ -1009,7 +1011,7 @@ document.addEventListener('click',e=>{
    if($('oc').checked){const ids=it.map(x=>x.m.id),has=a=>a.some(i=>ids.includes(i));
     const job=M==='ambos'&&st.q.t==='h'?JOBS[2]:has(['s2'])?JOBS[0]:has(['s1'])?JOBS[1]:has(['r1'])?'Colocación de venecitas':has(['r4'])?'Pintura de pileta':has(['c1','c4'])?JOBS[2]:has(['e1','e2','e3','e4','e5','e6'])?JOBS[3]:'Mano de obra para pileta';
     st.leads.unshift({id:'u'+Date.now(),src:srcDe(),o:M==='mat'?'Pedido de materiales':'Formulario',k:'man',job,det:it.slice(0,3).map(x=>x.m.n+' '+num(x.q)+' '+un(x.m)).join(', '),z,loc,c:'Lo antes posible',n:v('cn'),tel:v('cp'),d:'recién'})}
-   st.cart={};st.det='';save();render();scrollTo(0,0);toast(M==='col'?'¡Listo! Un profesional de '+z+' te manda su presupuesto acá.':'¡Enviado! Los presupuestos te llegan acá.');
+   st.cart={};st.det='';st.nuevo=0;save();render();scrollTo(0,0);toast(M==='col'?'¡Listo! Un profesional de '+z+' te manda su presupuesto acá.':'¡Enviado! Los presupuestos te llegan acá.');
    avisoPedido('Hola PiletAR, quiero presupuesto'+(M==='col'?' de colocación':M==='ambos'?' de materiales y colocación':' de materiales')+'.\n'+it.map(x=>'• '+x.m.n+': '+num(x.q)+' '+un(x.m)).join('\n')+'\nZona: '+z+(loc?' ('+loc+')':'')+(es.length?'\nCasas: '+es.map(e=>e.n).join(', '):'')+(det?'\nDetalle: '+det:'')+'\nNombre: '+v('cn'))})}
  if(d.pver){go('porcelanatos-catalogo')}
  if(d.pfil!==undefined){st.pf=d.pfil;save();render();document.getElementById('pcat')?.scrollIntoView()}
