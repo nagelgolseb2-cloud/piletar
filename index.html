@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PiletAR</title>
+<title>PiletAR · Revestimientos y colocación de piletas</title>
+<meta name="description" content="Pedí presupuesto de revestimientos para tu pileta (símil Bali, travertino, placas) y de colocación, gratis y sin compromiso. Casas de venta y profesionales de tu zona.">
+<meta name="theme-color" content="#0b4d57">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PiletAR">
+<meta property="og:title" content="PiletAR · Tu pileta, con presupuesto gratis">
+<meta property="og:description" content="Elegí el revestimiento, pedí precio a casas de venta y a colocadores de tu zona, y señá desde la app.">
+<meta property="og:url" content="https://nagelgolseb2-cloud.github.io/piletar/">
+<meta property="og:image" content="https://nagelgolseb2-cloud.github.io/piletar/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="PiletAR: app de piletas. Los clientes eligen revestimientos (símil Bali, travertino), piden presupuestos a casas de venta y a colocadores de su zona por turnos, y hablan con ellos por un chat que oculta los datos de contacto. Los profesionales se registran gratis y pagan un porcentaje por trabajo cerrado; el dueño cobra comisiones por ventas y trabajos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -224,6 +235,8 @@ footer .logo{display:block;font-size:24px;margin-bottom:6px}
 .urg.x{color:var(--mute);background:var(--soft)}
 @keyframes late{50%{box-shadow:0 0 0 4px light-dark(#ffb59e66,#ff8a6640)}}
 .kp{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.lnk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.lnk code{flex:1 1 260px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px;word-break:break-all}
+.atiende{background:var(--yel);color:#0a2f33;font-weight:700;text-align:center;padding:8px 14px;font-size:15px}
 .cmp{font-size:15px;font-weight:700;border-radius:10px;padding:8px 12px;background:var(--soft)}.cmp.ca{color:light-dark(#8e2a10,#ffb59c);background:light-dark(#ffe9e1,#3f2219)}.cmp.ba{color:#0b5e50;background:light-dark(#dff7ef,#173f3a)}
 .cmpbox{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:20px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.cmpbox>div:first-child{display:flex;flex-direction:column;gap:6px}
 .cmpbig{font-size:30px;line-height:1.1}.cmpbig.ca{color:light-dark(#b23a14,#ff9c7a)}.cmpbig.ba{color:light-dark(#0b6b5a,#6fd9bd)}
@@ -252,7 +265,7 @@ footer .logo{display:block;font-size:24px;margin-bottom:6px}
 </div></header>
 
 <div id="view"></div>
-<footer class="band"><div class="in"><div><span class="logo">Pilet<b style="color:var(--yel)">AR</b></span><p>Todo para tu pileta, en un solo lugar. Clientes de todo el país.</p></div><nav class="fnav"><a href="#cotizar">Materiales</a><a href="#colocacion">Colocación</a><a href="#empresas">Casas de venta</a><a href="#pileta">Mi pileta desde cero</a><a href="#profesional">Soy profesional</a></nav></div></footer>
+<footer class="band"><div class="in"><div><span class="logo">Pilet<b style="color:var(--yel)">AR</b></span><p>Todo para tu pileta, en un solo lugar. Clientes de todo el país.</p></div><nav class="fnav"><a href="#cotizar">Materiales</a><a href="#colocacion">Colocación</a><a href="#empresas">Casas de venta</a><a href="#pileta">Mi pileta desde cero</a><a href="#profesional">Soy profesional</a><a href="#privacidad">Privacidad</a></nav></div></footer>
 
 <dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
 <dialog id="chat" aria-labelledby="chtit"><div class="chh"><div><b id="chtit"></b><span class="m" id="chsub"></span></div><button type="button" class="g x" data-chcerrar aria-label="Cerrar chat">✕</button></div><div class="chm" id="chm" aria-live="polite"></div><form id="chf" class="chf"><input id="chi" autocomplete="off" maxlength="400" placeholder="Escribí tu mensaje…" aria-label="Mensaje"><button>Enviar</button></form><p class="chaviso" id="chav"></p></dialog>
@@ -373,6 +386,26 @@ const SEED=[
  {id:'l9',o:'Pedido de materiales',ab:0,k:'man',job:'Colocación de símil Bali',det:'Compró símil Bali y pegamento flexible',z:'Santa Fe',loc:'Rosario',c:'En 1 a 3 meses',n:'Martina G.',tel:'+54 341 555-2290',d:'hoy'},
  {id:'l10',o:'WhatsApp',ab:1,k:'man',job:'Colocación de piedra Bali original',det:'Pileta de 8 x 4',z:'Mendoza',loc:'Godoy Cruz',c:'Lo antes posible',n:'Sergio A.',tel:'+54 261 555-7184',d:'ayer'},
  {id:'l5',o:'Formulario',ab:1,z:'Córdoba',loc:'Villa Carlos Paz',t:'h',L:10,W:5,c:'Estoy averiguando',n:'Ignacio L.',tel:'+54 351 555-0182',d:'hoy'}];
+/* ===== Configuración para salir con publicidad ===== */
+const CFG={
+ wa:'',    // WhatsApp de PiletAR que recibe los pedidos, con código de área. Ej.: '11 2345 6789'. Vacío = modo demo.
+ pixel:'', // ID del píxel de Meta (Facebook/Instagram). Vacío = sin píxel.
+ base:'https://nagelgolseb2-cloud.github.io/piletar/'};
+const FUENTES={instagram:'Instagram',facebook:'Facebook',personal:'Atención personal',whatsapp:'WhatsApp',google:'Google',directo:'Directo'};
+const srcTxt=x=>x?(FUENTES[x.s]||x.s)+(x.a?' · '+x.a:'')+(x.c?' · '+x.c:''):'Directo';
+function origen(){const u=new URLSearchParams(location.search),ua=navigator.userAgent;
+ let s=(u.get('utm_source')||u.get('src')||'').toLowerCase().trim(),a=(u.get('a')||'').trim().slice(0,30),c=(u.get('utm_campaign')||u.get('c')||'').trim().slice(0,40);
+ if(a&&!s)s='personal';if(/^(ig|insta)/.test(s))s='instagram';if(/^(fb|face)/.test(s))s='facebook';
+ if(!s&&u.get('fbclid'))s=/Instagram/i.test(ua)?'instagram':'facebook';
+ if(!s&&/Instagram/i.test(ua))s='instagram';if(!s&&/FBAN|FBAV|FB_IAB/i.test(ua))s='facebook';
+ if(s){st.src={s,a,c,t:Date.now()};save()}}
+const srcDe=()=>st.src?{...st.src}:{s:'directo',a:'',c:'',t:Date.now()};
+function px(ev,d){try{window.fbq&&fbq('track',ev,d||{})}catch(e){}}
+function pixelInit(){if(!CFG.pixel)return;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',CFG.pixel);fbq('track','PageView')}
+const waAdmin=m=>CFG.wa?waCli(CFG.wa,m):'';
+function avisoPedido(txt){px('Lead');if(!CFG.wa)return;const s=st.src;const m=txt+(s?'\nVengo de: '+srcTxt(s):'');
+ setTimeout(()=>dialog(`<h2>¡Último paso!</h2><p>Mandanos tu pedido por WhatsApp para que lo recibamos y te respondamos.</p>${burbuja(m)}
+ <a class="btn" href="${esc(waAdmin(m))}" target="_blank" rel="noopener" onclick="setTimeout(()=>$('dlg').close(),400)" style="justify-content:center;background:#1f9d55;color:#fff;min-height:52px;font-size:17px">Enviar por WhatsApp</a><button class="g" value="x" formnovalidate>Después</button>`,()=>{}),80)}
 const KEY='obracerca-piscinas-v1';
 let st={com:8,modo:'mat',pick:null,provs:[{id:'e1',n:'Grupo A',tel:'',ok:1,auto:1,rec:1},{id:'e2',n:'Anisa Revestimientos',tel:'',ok:1,rec:1}],sel:[],det:'',fotos:{},prods:[],cot:[],cli:null,emp:'e2',q:{t:'h',L:8,W:4,z:'CABA',c:'En 1 a 3 meses',rev:'v'},mq:{lug:'mes',cant:3,mat:'k3',c:'En 1 a 3 meses'},land:null,cart:{},ord:[],cat:'',leads:[],pro:null,plan:'b',usados:1,open:['l3']};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -690,6 +723,7 @@ function vPanel(){
   <div class="c"><span class="m">Trabajos cerrados por profesionales</span><span class="price">${(st.col||[]).filter(c=>c.cerr).length+(st.refs||[]).filter(r=>r.est==='cerr').length}</span><span class="m">Pedidos por turnos y clientes que pasaste</span></div>
   <div class="c f"><label>Comisión de profesionales (%)<input id="iComPro" type="number" min="0" max="50" step="0.5" value="${st.comPro}"></label><span class="m">La que acordás con ellos, por trabajo cerrado.</span></div>
  </div></section>
+ ${vLinks()}
  <section><h2>Clientes por comisión</h2><p class="m" style="margin-bottom:10px">Clientes que conseguís vos (por ejemplo, compradores de Anisa que necesitan colocador). Se los pasás a un profesional y él te paga una comisión por el trabajo.</p>
  ${(()=>{const C=st.refs.filter(r=>r.est==='cerr'),tc=C.reduce((a,r)=>a+r.monto*r.com/100,0);return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-bottom:12px"><div class="c"><span class="m">Clientes pasados</span><span class="price">${st.refs.length}</span></div><div class="c"><span class="m">Trabajos cerrados</span><span class="price">${C.length}</span></div><div class="c f"><span class="m">Comisiones de profesionales</span><span class="price">${fmt(tc)}</span></div>
  </div>`})()}
@@ -717,7 +751,29 @@ function vPanel(){
  <form data-addprod="1" class="row" style="margin-top:12px;align-items:flex-end"><label style="flex:1 1 180px">Color o variante nueva<input name="n" required maxlength="50" placeholder="Ej.: Verde 10 x 10 cm"></label><label style="flex:1 1 140px">Se vende<input name="u" maxlength="40" placeholder="Por m²"></label><label style="flex:2 1 220px">Detalle<input name="d" maxlength="120" placeholder="Ej.: piedra natural, 10 x 10 cm"></label><label style="flex:1 1 160px">Producto<select name="f">${FAM.map(f=>`<option value="${f.id}">${f.n}</option>`).join('')}</select></label><button>Agregar producto</button></form></section>
  </div></main>`;
 }
-const VIEWS={inicio:vInicio,construir:vConstruir,marmol:vMarmol,materiales:vMat,profesional:vPro,panel:vPanel,empresas:vEmp};
+function vPriv(){return `<div class="sub band"><div class="in"><h1>Privacidad</h1><p>Qué hacemos con tus datos.</p></div></div><main class="band"><div class="in"><section class="c" style="gap:12px;max-width:780px">
+<p><b>Qué datos pedimos.</b> Tu nombre, tu WhatsApp, tu zona y lo que necesitás para tu pileta (productos, m², detalles).</p>
+<p><b>Para qué.</b> Para pasarle tu pedido a las casas de venta y a los profesionales de tu zona, y para que te manden su presupuesto. Tu teléfono no se comparte con un profesional hasta que lo elegís.</p>
+<p><b>De dónde venís.</b> Si entraste por un anuncio o por un link que te pasamos, guardamos de dónde viniste para saber qué anuncios funcionan.${CFG.pixel?' Usamos el píxel de Meta para medir los anuncios de Facebook e Instagram.':''}</p>
+<p><b>Tus derechos.</b> Podés pedir ver, corregir o borrar tus datos escribiéndonos${CFG.wa?` por <a href="${esc(waCli(CFG.wa,'Hola, quiero consultar por mis datos en PiletAR'))}" target="_blank" rel="noopener">WhatsApp</a>`:''}. Ley 25.326 de Protección de Datos Personales.</p>
+<p class="m">Responsable: [Nombre o razón social] · [CUIT] · [Domicilio] · [Correo de contacto].</p></section></div></main>`}
+function vLinks(){const D=[['','Inicio'],['cotizar','Pedir materiales'],['colocacion','Pedir colocación'],['pileta','Pileta desde cero']],L=st.lk||{t:'instagram',c:'',a:'',d:''};
+ const q=L.t==='personal'?'?a='+encodeURIComponent(L.a||'')+(L.c?'&c='+encodeURIComponent(L.c):''):'?utm_source='+L.t+'&utm_medium=anuncio'+(L.c?'&utm_campaign='+encodeURIComponent(L.c):''),url=CFG.base+q+(L.d?'#'+L.d:'');
+ const P=[...st.cot.filter((c,i,a)=>a.findIndex(x=>x.g===c.g)===i).map(c=>({src:c.src,v:['cerr','pag','desp','fin'].includes(c.est)})),...(st.col||[]).map(c=>({src:c.src,v:!!c.cerr})),...st.leads.filter(l=>l.src&&l.o==='Formulario'&&l.k!=='man').map(l=>({src:l.src,v:0}))],G={};
+ P.forEach(x=>{const k=srcTxt(x.src);G[k]=G[k]||{n:0,v:0,s:x.src?.s||'directo'};G[k].n++;if(x.v)G[k].v++});const R=Object.entries(G).sort((a,b)=>b[1].n-a[1].n);
+ return `<section><h2>Clientes y publicidad</h2>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:12px">
+ <div class="c ${CFG.wa?'f':''}"><span class="m">Pedidos por WhatsApp</span><b>${CFG.wa?'Activado: '+esc(CFG.wa):'Falta tu número'}</b><span class="m">${CFG.wa?'Cada pedido te llega también a tu WhatsApp.':'Sin esto, los pedidos de clientes reales quedan solo en su teléfono.'}</span></div>
+ <div class="c ${CFG.pixel?'f':''}"><span class="m">Píxel de Meta</span><b>${CFG.pixel?'Activado':'Sin configurar'}</b><span class="m">Opcional. Mide qué anuncios traen pedidos.</span></div></div>
+ <form class="c" data-lk="1" onsubmit="return false" style="gap:10px;background:var(--soft);border:0"><h3 style="margin:0">Armar un link de ingreso</h3>
+ <div class="row"><label style="flex:1 1 170px">Para<select name="t">${[['instagram','Anuncio en Instagram'],['facebook','Anuncio en Facebook'],['personal','Cliente que atiendo yo']].map(([k,n])=>`<option value="${k}"${L.t===k?' selected':''}>${n}</option>`).join('')}</select></label>
+ ${L.t==='personal'?`<label style="flex:1 1 170px">Lo atiende<input name="a" maxlength="30" value="${esc(L.a||'')}" placeholder="Tu nombre"></label>`:''}
+ <label style="flex:1 1 170px">${L.t==='personal'?'Nota (opcional)':'Nombre de la campaña'}<input name="c" maxlength="40" value="${esc(L.c||'')}" placeholder="${L.t==='personal'?'Ej.: local Anisa':'Ej.: verano-bali'}"></label>
+ <label style="flex:1 1 170px">Abre en<select name="d">${D.map(([k,n])=>`<option value="${k}"${L.d===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
+ <div class="lnk"><code>${esc(url)}</code><button type="button" data-copiar="${esc(url)}">Copiar link</button></div>
+ <span class="m">${L.t==='personal'?'Al entrar, el cliente ve quién lo atiende, y sus pedidos quedan marcados como “Atención personal”.':'Pegalo como enlace del anuncio. Cada pedido queda marcado con la red y la campaña.'}</span></form>
+ <h3 style="margin:18px 0 8px">De dónde vienen los pedidos</h3>${R.length?`<div class="scroll"><table class="stack"><thead><tr><th>Origen</th><th>Pedidos</th><th>Ventas cerradas</th></tr></thead><tbody>${R.map(([k,x])=>`<tr><td><b>${esc(k)}</b></td><td>${x.n}</td><td>${x.v}${x.n?` <span class="m">(${Math.round(x.v/x.n*100)}%)</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Todavía no hay pedidos. Cuando lleguen, vas a ver cuántos vienen de Instagram, de Facebook y de tus links personales.</p>'}</section>`}
+const VIEWS={inicio:vInicio,construir:vConstruir,marmol:vMarmol,materiales:vMat,profesional:vPro,panel:vPanel,empresas:vEmp,privacidad:vPriv};
 // Enlaces de cada anuncio: llevan a la pantalla justa con las opciones ya elegidas
 const ALIAS={pileta:['construir',()=>{st.q.t='h';st.q.rev='v'},'Tu pileta desde cero'],
  colocacion:['materiales',()=>{st.modo='col'},''],
@@ -731,7 +787,7 @@ function route(){const a=ALIAS[location.hash.slice(1)];if(a){a[1]();st.land=a[2]
 function render(){
  const h=location.hash.slice(1),k=ALIAS[h]?ALIAS[h][0]:VIEWS[h]?h:'inicio';
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+k));
- $('view').innerHTML=proOn()&&['materiales','construir','marmol'].includes(k)?vBloq():VIEWS[k]();
+ $('view').innerHTML=(st.src?.s==='personal'&&st.src.a&&!['panel','profesional','empresas'].includes(k)?`<div class="atiende">👋 Te atiende ${esc(st.src.a)}. Pedí tu presupuesto acá y te respondemos.</div>`:'')+(proOn()&&['materiales','construir','marmol'].includes(k)?vBloq():VIEWS[k]());
  $('lpro').textContent=proOn()?'Mi panel profesional':'Soy profesional';
  if(k==='materiales')st.cot.forEach(c=>{if(c.est!=='env')c.vis=1});
  $('nc').textContent=st.cot.filter(c=>c.est==='resp'&&!c.vis).length||'';
@@ -755,10 +811,10 @@ document.addEventListener('click',e=>{
  if(d.pres){const q=st.q,M=d.pres==='mq',mq=st.mq,txt=M?calcM(mq).l.n+' en '+MAT.find(x=>x.id===mq.mat).n:desc(q)+' de '+num(+q.L)+' x '+num(+q.W)+' m';
   dialog(`<h2>Pedir presupuestos</h2><p>${esc(txt)} en ${esc(q.z)}. Hasta 3 profesionales te van a contactar.</p>
   <label>Localidad o barrio<input id="fl" maxlength="40" placeholder="Ej.: Villa Carlos Paz"></label><label>Tu nombre<input id="fn" required maxlength="40" autocomplete="name"></label><label>WhatsApp<input id="fp" required inputmode="tel" maxlength="25" autocomplete="tel"></label>
-  <div class="row"><button value="ok">Enviar pedido</button><button class="g" value="x" formnovalidate>Cancelar</button></div><p class="note" style="margin:0">Gratis y sin compromiso. Al enviar aceptás que compartamos tu nombre y WhatsApp con hasta ${MAXP} profesionales de tu zona. En el prototipo no se envía nada.</p>`,()=>{
+  <div class="row"><button value="ok">Enviar pedido</button><button class="g" value="x" formnovalidate>Cancelar</button></div><p class="note" style="margin:0">Gratis y sin compromiso. Al enviar aceptás que compartamos tu nombre y WhatsApp con hasta ${MAXP} profesionales de tu zona. ${CFG.wa?'Al enviar, te abrimos WhatsApp para que nos llegue tu pedido.':'En el prototipo no se envía nada.'} <a href="#privacidad">Privacidad</a></p>`,()=>{
    const v=id=>$(id).value.trim();if(!v('fn')||!v('fp'))return false;
-   st.leads.unshift(M?{id:'u'+Date.now(),o:'Formulario',k:'mar',z:q.z,loc:v('fl'),lug:mq.lug,cant:mq.cant,mat:mq.mat,c:mq.c,n:v('fn'),tel:v('fp'),d:'recién'}:{id:'u'+Date.now(),o:'Formulario',z:q.z,loc:v('fl'),t:q.t,rev:revDe(q),L:q.L,W:q.W,c:q.c,n:v('fn'),tel:v('fp'),d:'recién'});save();
-   toast('¡Listo! Los profesionales de '+q.z+' ya ven tu pedido. Mientras tanto, podés armar tu pedido de materiales.')})}
+   st.leads.unshift(M?{id:'u'+Date.now(),src:srcDe(),o:'Formulario',k:'mar',z:q.z,loc:v('fl'),lug:mq.lug,cant:mq.cant,mat:mq.mat,c:mq.c,n:v('fn'),tel:v('fp'),d:'recién'}:{id:'u'+Date.now(),src:srcDe(),o:'Formulario',z:q.z,loc:v('fl'),t:q.t,rev:revDe(q),L:q.L,W:q.W,c:q.c,n:v('fn'),tel:v('fp'),d:'recién'});save();
+   toast('¡Listo! Los profesionales de '+q.z+' ya ven tu pedido. Mientras tanto, podés armar tu pedido de materiales.');avisoPedido('Hola PiletAR, quiero presupuesto: '+txt+'.\nZona: '+q.z+(v('fl')?' ('+v('fl')+')':'')+'\nNombre: '+v('fn'))})}
  if(d.sel){const P=provsOk().map(e=>e.id);if(d.sel==='todas')st.sel=st.sel.length===P.length?[]:P;else st.sel=st.sel.includes(d.sel)?st.sel.filter(x=>x!==d.sel):[...st.sel,d.sel];save();render()}
  if(d.modo){st.modo=d.modo;save();render()}
  if(d.todo){st.cart={};calc(st.q).items.forEach(x=>st.cart[x.m.id]=x.q);st.modo='ambos';save();go('materiales');toast('Cargamos todo lo de tu pileta. Elegí a quién pedirle presupuesto.')}
@@ -774,14 +830,15 @@ document.addEventListener('click',e=>{
   <div class="row"><label style="flex:1 1 160px">Tu nombre<input id="cn" required maxlength="40" value="${esc(cl.n||'')}"></label><label style="flex:1 1 160px">Tu WhatsApp<input id="cp" required inputmode="tel" maxlength="25" value="${esc(cl.tel||'')}"></label></div>
   ${es.length?'<span class="m">Tus datos no se comparten con las casas de venta: el presupuesto, el pago y la entrega se manejan dentro de PiletAR.</span>':''}
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;background:var(--soft);padding:10px;border-radius:8px"><input type="checkbox" id="oc" ${M==='mat'?'':'required'} style="width:22px;min-height:22px;flex:none;margin-top:2px"><span><b>${M==='mat'?'También necesito quien me lo coloque.':'Quiero presupuesto de mano de obra.'}</b> Acepto que PiletAR pase mi pedido a profesionales de mi zona, de a uno, y les dé mi WhatsApp cuando elija a uno.</span></label>
-  <div class="row"><button value="ok">Enviar</button><button class="g" value="x" formnovalidate>Cancelar</button></div><p class="note" style="margin:0">Prototipo: no se manda ningún WhatsApp de verdad.</p>`,()=>{
+  <div class="row"><button value="ok">Enviar</button><button class="g" value="x" formnovalidate>Cancelar</button></div><p class="note" style="margin:0">${CFG.wa?'Al enviar, te abrimos WhatsApp para que nos llegue tu pedido.':'Prototipo: no se manda ningún WhatsApp de verdad.'} <a href="#privacidad">Privacidad</a></p>`,()=>{
    const v=id=>$(id).value.trim();if(!v('cn')||!v('cp')||(M!=='mat'&&!$('oc').checked))return false;const dt=new Date(),g='g'+Date.now();st.cli={n:v('cn'),tel:v('cp'),loc};
-   es.forEach((e,i)=>st.cot.unshift({id:g+'-'+e.id,g,eid:e.id,items:it.map(x=>({id:x.m.id,q:x.q})),z,loc,det,n:v('cn'),tel:v('cp'),f:dt.getDate()+'/'+(dt.getMonth()+1),t:Date.now()+i*1500,est:'env'}));
-   if($('oc').checked){const cc={id:'c'+Date.now(),f:dt.getDate()+'/'+(dt.getMonth()+1),z,loc,det,n:v('cn'),tel:v('cp'),r:rubroDe(it,M),items:it.map(x=>({id:x.m.id,q:x.q})),ofs:[],i:0,est:'abierto'};asignar(cc);st.col.unshift(cc)}
+   es.forEach((e,i)=>st.cot.unshift({id:g+'-'+e.id,g,eid:e.id,src:srcDe(),items:it.map(x=>({id:x.m.id,q:x.q})),z,loc,det,n:v('cn'),tel:v('cp'),f:dt.getDate()+'/'+(dt.getMonth()+1),t:Date.now()+i*1500,est:'env'}));
+   if($('oc').checked){const cc={id:'c'+Date.now(),src:srcDe(),f:dt.getDate()+'/'+(dt.getMonth()+1),z,loc,det,n:v('cn'),tel:v('cp'),r:rubroDe(it,M),items:it.map(x=>({id:x.m.id,q:x.q})),ofs:[],i:0,est:'abierto'};asignar(cc);st.col.unshift(cc)}
    if($('oc').checked){const ids=it.map(x=>x.m.id),has=a=>a.some(i=>ids.includes(i));
     const job=M==='ambos'&&st.q.t==='h'?JOBS[2]:has(['s2'])?JOBS[0]:has(['s1'])?JOBS[1]:has(['r1'])?'Colocación de venecitas':has(['r4'])?'Pintura de pileta':has(['c1','c4'])?JOBS[2]:has(['e1','e2','e3','e4','e5','e6'])?JOBS[3]:'Mano de obra para pileta';
-    st.leads.unshift({id:'u'+Date.now(),o:M==='mat'?'Pedido de materiales':'Formulario',k:'man',job,det:it.slice(0,3).map(x=>x.m.n+' '+num(x.q)+' '+un(x.m)).join(', '),z,loc,c:'Lo antes posible',n:v('cn'),tel:v('cp'),d:'recién'})}
-   st.cart={};st.det='';save();render();scrollTo(0,0);toast(M==='col'?'¡Listo! Un profesional de '+z+' te manda su presupuesto acá.':'¡Enviado! Los presupuestos te llegan acá.')})}
+    st.leads.unshift({id:'u'+Date.now(),src:srcDe(),o:M==='mat'?'Pedido de materiales':'Formulario',k:'man',job,det:it.slice(0,3).map(x=>x.m.n+' '+num(x.q)+' '+un(x.m)).join(', '),z,loc,c:'Lo antes posible',n:v('cn'),tel:v('cp'),d:'recién'})}
+   st.cart={};st.det='';save();render();scrollTo(0,0);toast(M==='col'?'¡Listo! Un profesional de '+z+' te manda su presupuesto acá.':'¡Enviado! Los presupuestos te llegan acá.');
+   avisoPedido('Hola PiletAR, quiero presupuesto'+(M==='col'?' de colocación':M==='ambos'?' de materiales y colocación':' de materiales')+'.\n'+it.map(x=>'• '+x.m.n+': '+num(x.q)+' '+un(x.m)).join('\n')+'\nZona: '+z+(loc?' ('+loc+')':'')+(es.length?'\nCasas: '+es.map(e=>e.n).join(', '):'')+(det?'\nDetalle: '+det:'')+'\nNombre: '+v('cn'))})}
  if(d.delprov){st.provs=st.provs.filter(e=>e.id!==d.delprov);st.sel=st.sel.filter(x=>x!==d.delprov);save();render()}
  if(d.acep){const c=st.cot.find(x=>x.id===d.acep),e=empDe(c.eid);
   dialog(`<h2>¡Buena elección!</h2><p>Te ponemos en contacto con <b>${esc(e.n)}</b> por WhatsApp para que señes y terminen la compra.</p><div class="c" style="background:var(--soft);border:0;gap:4px"><span class="m">Te escribimos a</span><b>${esc(c.n||'tu WhatsApp')} · ${esc(c.tel||'')}</b></div>
@@ -809,7 +866,7 @@ document.addEventListener('click',e=>{
   <label>Zona donde trabajás<select id="az">${ZONAS.map(z=>`<option>${z}</option>`).join('')}</select></label>
   <div class="row"><button value="ok">Registrarme</button><button class="g" value="x" formnovalidate>Cancelar</button></div>`,()=>{
    const v=id=>$(id).value.trim(),rs=[...document.querySelectorAll('[name=ar]:checked')].map(x=>+x.value);if(!v('an')||!v('ap')||!rs.length)return false;
-   st.pro={n:v('an'),e:RUB[rs[0]],z:v('az'),zs:[v('az')],rs,tel:v('ap'),desc:''};st.pro.com=st.comPro;st.proOn=true;st.open=[];save();render();toast('¡Bienvenido! Ya podés recibir pedidos de tu zona.')})}
+   st.pro={n:v('an'),e:RUB[rs[0]],z:v('az'),zs:[v('az')],rs,tel:v('ap'),desc:'',src:srcDe()};px('CompleteRegistration');st.pro.com=st.comPro;st.proOn=true;st.open=[];save();render();toast('¡Bienvenido! Ya podés recibir pedidos de tu zona.')})}
  if(d.abrir){const l=[...st.leads,...SEED].find(x=>x.id===d.abrir);if(!quedan()||vistos(l)>=MAXP)return;st.usados++;st.open.push(d.abrir);save();render();toast('Usaste 1 contacto. Ya podés escribirle a '+l.n.replace(/\.$/,'')+'.')}
  if(d.baja){st.pro=null;st.proOn=false;save();render()}
  if(d.renov){const c=st.cot.find(x=>x.id===d.renov);delete c.resp;c.est='env';c.t=Date.now();save();render();toast('Le pedimos a '+empDe(c.eid).n+' que te actualice el precio.')}
@@ -846,6 +903,7 @@ document.addEventListener('change',e=>{
  if(t.id==='rz'||t.id==='rr'){st[t.id]=t.id==='rr'?+t.value:t.value;save();const sp=document.querySelector('form[data-addref] [name=pid]');if(sp)sp.innerHTML=proOpts(st.rz||'CABA',st.rr||0).map(x=>`<option value="${x.id}">${esc(x.n)}${x.id==='yo'?' (registrado)':' (de ejemplo)'}</option>`).join('')}
  if(t.id==='iComPro'){st.comPro=Math.max(0,Math.min(50,+t.value||0));save()}
  if(t.id==='iPZ'){st.pro.z=t.value;save();render()}
+ if(t.closest&&t.closest('form[data-lk]')){const f=t.closest('form[data-lk]'),fd=new FormData(f);st.lk={t:fd.get('t'),c:String(fd.get('c')||'').trim(),a:String(fd.get('a')||(st.lk||{}).a||'').trim(),d:fd.get('d')||''};save();render();return}
  if(t.id==='iPlan'){st.plan=t.value;st.usados=Math.min(st.usados,planDe(t.value).k);save();render();toast('Cambiaste al plan '+planDe(t.value).n+'.')}
 });
 document.addEventListener('submit',e=>{
@@ -860,7 +918,7 @@ document.addEventListener('submit',e=>{
  const f=e.target.closest('form[data-resp]');if(!f)return;e.preventDefault();const c=st.cot.find(x=>x.id===f.dataset.resp),fd=new FormData(f),pr={};
  for(const[k,v]of fd)if(k.startsWith('p_')&&+v>0)pr[k.slice(2)]=+v;c.resp={pr,env:+fd.get('env')||0,val:+fd.get('val')||7,t:Date.now(),bono:Math.max(0,Math.min(40,+fd.get('bono')||0)),nota:fd.get('nota')};c.est='resp';save();render();toast('Cotización enviada. El cliente la ve en la app.')});
 addEventListener('hashchange',route);
-route();autoResp();autoCol();$('chf').addEventListener('submit',e=>{e.preventDefault();enviarChat($('chi').value);$('chi').value='';$('chi').focus()});
+origen();pixelInit();route();autoResp();autoCol();$('chf').addEventListener('submit',e=>{e.preventDefault();enviarChat($('chi').value);$('chi').value='';$('chi').focus()});
 $('chat').addEventListener('close',()=>{st.chatAt=null;save();render()});
 setInterval(()=>{autoChat();if(st.cot.some(c=>c.est==='env'&&empDe(c.eid)?.auto))autoResp();if(st.col.some(c=>c.ofs.some(o=>o.est==='esp'&&o.demo)))autoCol()},1500);
 }
