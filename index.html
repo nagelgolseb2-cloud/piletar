@@ -252,6 +252,7 @@ footer .logo{display:block;font-size:24px;margin-bottom:6px}
 .pcat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}.pcat article{padding:0;overflow:hidden;gap:0}.pcat img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.pcat .b{padding:12px;display:grid;gap:6px}
 .pprev{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:var(--soft)}
 .pq{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:start}.pq img,.pq .ph{width:96px;height:96px;border-radius:10px;object-fit:cover;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:34px}
+.guia{margin-top:28px}.gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}.gc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:6px;align-content:start}.gc h3{margin:0;font-size:19px}.gc p{margin:0}.gi{font-size:30px;line-height:1}.gc:nth-child(1){border-top:4px solid #45c4e6}.gc:nth-child(2){border-top:4px solid #e0a04f}.gc:nth-child(3){border-top:4px solid #d9614a}.guia.chica h2{font-size:22px}.gdet{margin-top:16px}.gdet summary{cursor:pointer;font-weight:700;color:var(--ink);padding:12px 14px;background:var(--soft);border-radius:12px}
 .cmp{font-size:15px;font-weight:700;border-radius:10px;padding:8px 12px;background:var(--soft)}.cmp.ca{color:light-dark(#8e2a10,#ffb59c);background:light-dark(#ffe9e1,#3f2219)}.cmp.ba{color:#0b5e50;background:light-dark(#dff7ef,#173f3a)}
 .cmpbox{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:20px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.cmpbox>div:first-child{display:flex;flex-direction:column;gap:6px}
 .cmpbig{font-size:30px;line-height:1.1}.cmpbig.ca{color:light-dark(#b23a14,#ff9c7a)}.cmpbig.ba{color:light-dark(#0b6b5a,#6fd9bd)}
@@ -480,6 +481,12 @@ const ic={
  foto:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
  sobre:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>',
  mano:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>'};
+function guia(chico){const C=[['💧','Adentro de la pileta','Paredes y piso, bajo el agua','<b>Liso: apomazado o pulido.</b> Es suave al tacto, no raspa ni lastima los pies y se limpia fácil.'],
+ ['☀️','Afuera de la pileta','Bordes, solárium y alrededores','<b>Rústico o avejentado</b>, el que tiene poros o “agujeritos”. Agarra mejor con los pies mojados (antideslizante) y se calienta menos al sol (atérmico), sobre todo en tonos claros.'],
+ ['⚠️','Lo que conviene evitar','','<b>Piedra pulida afuera:</b> mojada resbala. Si dudás, el apomazado es un punto medio. Y pedí que la sellen, para que no absorba manchas ni cloro.']];
+ return `<section class="guia${chico?' chica':''}"><div class="shead"><span class="kick">Guía rápida</span><h2>¿Qué mármol va en cada lugar?</h2>${chico?'':'<p class="m">Si no sabés cuál elegir, esto es lo básico para el travertino y la piedra natural.</p>'}</div>
+ <div class="gg">${C.map(([i,t,s2,d])=>`<div class="gc"><span class="gi">${i}</span><h3>${t}</h3>${s2?`<span class="m">${s2}</span>`:''}<p>${d}</p></div>`).join('')}</div>
+ <p class="m" style="margin-top:10px">Ante la duda, consultá con la casa de venta o el colocador cuál conviene para tu pileta.</p></section>`}
 function vInicio(){
  const fams=[['simil','img/p12.jpg','Cerámico con look de piedra. 24 colores.'],['travn','img/t7.jpg','Piedra natural para bordes y solados.'],['travi','img/t1.jpg','Bordes, pulidos y rústicos importados.']];
  return `<div class="hero band"><img class="hbg" src="img/p12.jpg" alt=""><div class="in"><div class="htx">
@@ -495,6 +502,7 @@ function vInicio(){
  <main class="band"><div class="in">
  <section class="fams"><div class="shead"><span class="kick">Productos</span><h2>¿Qué revestimiento buscás?</h2></div>
  <div class="famg">${fams.map(([id,img,t])=>{const F=FAM.find(x=>x.id===id);return `<button class="famb" data-famgo="${id}"><img src="${img}" alt="" loading="lazy"><span><b>${esc(F.n)}</b><small>${t}</small><em>Ver colores y pedir precio ${flecha}</em></span></button>`}).join('')}</div></section>
+ ${guia()}
  <section><div class="shead"><span class="kick">Inspiración</span><h2>Ideas para tu pileta</h2><p class="m">Así queda cada color ya colocado. Tocá el que te guste para pedir presupuesto.</p></div>
  <div class="chips" role="group" aria-label="Filtrar por tono">${[['','Todos'],['verde','Verdes'],['azul','Azules'],['claro','Claros y grises']].map(([k,n])=>`<button class="chip" data-tono="${k}" aria-pressed="${k===''}">${k?`<i class="dot ${k}"></i>`:''}${n}</button>`).join('')}</div>
  <div class="ideas" data-t="" data-all="0">${MAT.filter(m=>/^a\d\d$/.test(m.id)).sort((x,y)=>(y.id==='a12')-(x.id==='a12')).map(m=>fotoIdea(m.id,` class="${tonoDe(m.id)}${m.id==='a12'?' big':''}"`)).join('')}</div>
@@ -638,7 +646,7 @@ function vMat(){
  <div class="seg modo" style="margin-top:14px">${[['mat','Materiales'],['col','Colocación'],['ambos','Materiales y colocación']].map(([k,l])=>`<button data-modo="${k}" aria-pressed="${M===k}">${l}</button>`).join('')}</div></div></div>
  <main class="band"><div class="in">${vAviso()}${vCots()}${vCols()}
  <section class="paso" style="margin-top:${st.cot.length||st.col.length?'40px':'0'}"><h2><i>1</i>Elegí el producto</h2>${M!=='col'?'<p class="leyenda"><span><b>Cada empresa y local de venta tiene sus propios precios.</b> Por eso pedí el presupuesto y esperá: todos te van a llegar a este lugar. Volvé a ingresar para ver tus presupuestos.</span></p>':''}
- <div class="grid">${FAM.filter(f=>famVars(f).length).map(famCard).join('')}</div>
+ <div class="grid">${FAM.filter(f=>famVars(f).length).map(famCard).join('')}</div>${/^trav/.test(st.pick||'')?guia(1):`<details class="gdet"><summary>¿No sabés qué mármol va en cada lugar? Mirá la guía</summary>${guia(1)}</details>`}
  <p class="note">¿Ya calculaste tu pileta? <button class="g" data-kit="q" style="min-height:36px;padding:4px 10px">Cargar lo calculado</button></p></section>
  <section class="paso"><h2><i>2</i>Tu pedido</h2>
  ${it.length?`<div class="c">${it.map(x=>`<div class="li"><span>${esc(x.m.n)}</span><span class="row"><b>${num(x.q)} ${un(x.m)}</b><button class="g" data-quitar="${x.m.id}" style="min-height:36px;padding:4px 10px">Quitar</button></span></div>`).join('')}
