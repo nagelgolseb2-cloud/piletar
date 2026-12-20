@@ -1,8 +1,16 @@
-# PiletAR
+# Tu Obra
 
-Todo para tu pileta, en un solo lugar.
+Todo para tu obra, en un solo lugar.
 
-Prototipo web de PiletAR: el cliente elige productos (símil Bali, travertino y más), carga los m² aproximados y pide presupuesto a casas de venta y a profesionales de su zona. Los profesionales tienen su propio panel con paquetes de contactos que reciben pedidos por turnos.
+Prototipo web de Tu Obra (antes PiletAR). La app se organiza en solapas y va a ir sumando más rubros de la construcción:
+
+- **Tu Pileta**: revestimientos (símil Bali, travertino, venecitas), colocación y pileta desde cero.
+- **Tu Cocina**: mesadas de mármol y granito.
+- **Tu Casa**: pisos y porcelanatos.
+- **Tu Baño**: vanitory, piso y paredes.
+- **Tu Patio**: pisos exteriores y bordes en piedra.
+
+El cliente elige los productos, carga las medidas y pide presupuesto a casas de venta y a profesionales de su zona. Los profesionales tienen su propio panel con paquetes de contactos que reciben pedidos por turnos.
 
 ## Cómo verla
 
