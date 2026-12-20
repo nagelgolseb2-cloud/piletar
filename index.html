@@ -279,7 +279,7 @@ footer .logo{display:block;font-size:24px;margin-bottom:6px}
 .bono .tot{margin:0;flex-wrap:wrap;gap:2px 12px;font-size:clamp(18px,5vw,22px)}.bono .tot span:last-child{white-space:nowrap;margin-left:auto}.bono .tot span:last-child{color:light-dark(#0b4d57,#9ff0d6)}
 .bonoex{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;background:var(--soft);border-radius:22px;padding:clamp(18px,3vw,30px);margin-bottom:28px}
 @media(max-width:800px){.bonoex{grid-template-columns:minmax(0,1fr)}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+.hero.sol .in{min-height:min(62vh,520px)}@media(max-width:600px){.hero.sol .in{min-height:0}}</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="band"><div class="in">
@@ -790,9 +790,22 @@ function leadCard(l,demo){
  ${demo?'':o?'<span class="m" style="color:var(--ok)">Contacto desbloqueado</span>':full?'<span class="m">Completo: ya lo tomaron 3 profesionales.</span>':quedan()?`<button data-abrir="${l.id}">Ver contacto · usa 1 de ${quedan()}</button>`:'<span class="m">Sin contactos este mes. Subí de plan arriba.</span>'}</article>`;
 }
 
+// Fotos de portada de cada solapa (Unsplash, uso libre)
+const UNS=(id,w=1600)=>`https://images.unsplash.com/${id}?w=${w}&q=70&auto=format&fit=crop`;
+const PORTADAS={
+ cocina:{n:'Cocina',img:UNS('photo-1588854337236-6889d631faa8'),pos:'60% 50%',eye:'Mesadas y revestimientos · Todo el país',lema:'Todo para tu cocina, en un solo lugar',txt:'Mesadas de mármol y granito, a medida. Pedí precio a marmolistas de tu zona y elegí con quién trabajar.'},
+ bano:{n:'Baño',img:UNS('photo-1750036015902-c6f5ebca924e'),pos:'50% 40%',eye:'Vanitory, pisos y paredes · Todo el país',lema:'Todo para tu baño, en un solo lugar',txt:'Vanitory, piso y paredes en mármol o granito. Pedí precio a profesionales de tu zona y elegí con quién trabajar.'},
+ patio:{n:'Patio',img:UNS('photo-1786654026766-8c6422fcbb84'),pos:'50% 55%',eye:'Pisos exteriores y bordes · Todo el país',lema:'Todo para tu patio, en un solo lugar',txt:'Pisos de travertino y piedra para el exterior. Pedí precio a colocadores de tu zona y elegí con quién trabajar.'}};
 function vMarmol(){
  const q=st.mq,r=calcM(q),mine=PROS.filter(p=>p.z===st.q.z&&p.e==='Marmolería y colocación').sort((a,b)=>b.f-a.f||b.est-a.est);
- return `<div class="sub band"><div class="in"><h1>${esc(st.land||'Mármol y granito para tu casa')}</h1><p>Elegí dónde va, el material y la medida. Te conectamos con marmolistas de tu zona.</p></div></div>
+ const P=PORTADAS[st.sol];
+ return (P?`<div class="hero band sol"><img class="hbg" src="${P.img}" alt="" style="object-position:${P.pos}"><div class="in"><div class="htx">
+ <span class="eyebrow">${P.eye}</span>
+ <h1 class="marca">Tu <span>${P.n}</span></h1>
+ <p class="lema">${P.lema}</p>
+ <p>${P.txt}</p>
+ <div class="cta"><button type="button" onclick="document.querySelector('.two').scrollIntoView({behavior:'smooth'})"><b>Armar mi presupuesto</b><span>Elegí dónde va, el material y la medida</span>${flecha}</button></div>
+ </div></div></div>`:`<div class="sub band"><div class="in"><h1>${esc(st.land||'Mármol y granito para tu casa')}</h1><p>Elegí dónde va, el material y la medida. Te conectamos con marmolistas de tu zona.</p></div></div>`)+`
  <main class="band"><div class="in"><div class="two"><div>
   <div class="q"><b>¿Dónde va?</b>${segs('lug',LUG.map(x=>[x.id,x.n]),q.lug,'mq')}</div>
   <div class="q"><b>Material</b>${segs('mat',PIED.map(id=>[id,MAT.find(x=>x.id===id).n]),q.mat,'mq')}</div>
