@@ -290,7 +290,7 @@ footer .logo{display:block;font-size:24px;margin-bottom:6px}
 </div></header>
 
 <div id="view"></div>
-<footer class="band"><div class="in"><div><span class="logo">Tu<b style="color:var(--yel)">Obra</b></span><p>Todo para tu obra, en un solo lugar. Clientes de todo el país.</p></div><nav class="fnav"><a href="#inicio">Tu Pileta</a><a href="#tu-cocina">Tu Cocina</a><a href="#tu-casa">Tu Casa</a><a href="#tu-bano">Tu Baño</a><a href="#tu-patio">Tu Patio</a><a href="#cotizar">Materiales</a><a href="#colocacion">Colocación</a><a href="#empresas">Casas de venta</a><a href="#pileta">Mi pileta desde cero</a><a href="#profesional">Soy profesional</a><a href="#privacidad">Privacidad</a></nav></div></footer>
+<footer class="band"><div class="in"><div><span class="logo">Tu<b style="color:var(--yel)">Obra</b></span><p>Todo para tu obra, en un solo lugar. Clientes de todo el país.</p></div><nav class="fnav"><a href="#inicio">Tu Pileta</a><a href="#tu-cocina">Tu Cocina</a><a href="#tu-bano">Tu Baño</a><a href="#tu-patio">Tu Patio</a><a href="#tu-casa">Tu Casa</a><a href="#cotizar">Materiales</a><a href="#colocacion">Colocación</a><a href="#empresas">Casas de venta</a><a href="#pileta">Mi pileta desde cero</a><a href="#profesional">Soy profesional</a><a href="#privacidad">Privacidad</a></nav></div></footer>
 
 <dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
 <dialog id="chat" aria-labelledby="chtit"><div class="chh"><div><b id="chtit"></b><span class="m" id="chsub"></span></div><button type="button" class="g x" data-chcerrar aria-label="Cerrar chat">✕</button></div><div class="chm" id="chm" aria-live="polite"></div><form id="chf" class="chf"><input id="chi" autocomplete="off" maxlength="400" placeholder="Escribí tu mensaje…" aria-label="Mensaje"><button>Enviar</button></form><p class="chaviso" id="chav"></p></dialog>
@@ -950,7 +950,7 @@ const ALIAS={pileta:['construir',()=>{st.q.t='h';st.q.rev='v'},'Tu pileta desde 
  'tu-patio':['marmol',()=>{st.mq.lug='pis';st.mq.cant=30;st.mq.mat='k1';st.sol='patio'},'Tu patio: pisos y bordes en piedra'],
  escalera:['marmol',()=>{st.mq.lug='esc';st.mq.cant=14;st.mq.mat='k1';st.sol='casa'},'Tu escalera en mármol']};
 // Solapas de Tu Obra: se suman más a medida que crece la app
-const SOLAS=[['pileta','#inicio','Pileta','Piletas'],['cocina','#tu-cocina','Cocina','Mesadas'],['casa','#tu-casa','Casa','Pisos y porcelanatos'],['bano','#tu-bano','Baño','Vanitory y revestimientos'],['patio','#tu-patio','Patio','Pisos exteriores']];
+const SOLAS=[['pileta','#inicio','Pileta','Piletas'],['cocina','#tu-cocina','Cocina','Mesadas'],['bano','#tu-bano','Baño','Vanitory y revestimientos'],['patio','#tu-patio','Patio','Pisos exteriores'],['casa','#tu-casa','Casa','Pisos y porcelanatos']];
 const SOLN={pileta:'Tu Pileta',cocina:'Tu Cocina',casa:'Tu Casa',bano:'Tu Baño',patio:'Tu Patio'};
 const solDe=k=>['porcelanatos','porcelanatos-catalogo'].includes(k)?'casa':k==='marmol'?(st.sol&&st.sol!=='pileta'?st.sol:'cocina'):'pileta';
 const CLI=['inicio','consejos','porcelanatos','porcelanatos-catalogo','construir','marmol','materiales'];
