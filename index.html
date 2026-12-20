@@ -115,6 +115,13 @@ dialog form{padding:20px;display:grid;gap:12px}
 #toast{position:fixed;inset-inline:16px;bottom:16px;margin-inline:auto;max-width:440px;background:var(--deep);color:#fff;padding:12px 16px;border-radius:8px;border-inline-start:6px solid var(--yel);transform:translateY(160%);transition:transform .25s;z-index:9}
 #toast.on{transform:none}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.pbx{margin:8px 0 34px}.pbs{position:relative;aspect-ratio:4/3;max-width:860px;width:100%;border-radius:18px;overflow:hidden;background:#141414}
+.pbs figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .8s ease}.pbs figure.on{opacity:1}
+.pbs img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform 5s linear}.pbs figure.on img{transform:scale(1.09)}
+.pbs figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px 20px 46px;background:linear-gradient(transparent,#000c);color:#fff;display:grid;gap:4px}
+.pbs figcaption span{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#d9c39a}.pbs figcaption b{font-size:clamp(22px,5vw,32px);line-height:1.1}.pbs figcaption small{font-size:15px;color:#eee}
+.pbd{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:4px}.pbd button{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center}.pbd button::after{content:"";width:9px;height:9px;border-radius:50%;background:#fff7}.pbd button[aria-current=true]::after{background:#fff;width:22px;border-radius:5px}.pbd button:focus-visible{outline:2px solid #fff;border-radius:8px}
+@media(prefers-reduced-motion:reduce){.pbs figure,.pbs img{transition:none}.pbs figure.on img{transform:scale(1.02)}}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:600}
 .bars div{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px}.bars i{display:block;height:20px;background:var(--aq);border-radius:3px}.bars span:last-child{font-weight:700;text-align:end}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.bars div{grid-template-columns:110px minmax(0,1fr) auto}}
@@ -507,6 +514,15 @@ function guia(chico){const C=[['💧','Adentro de la pileta','Paredes y piso, ba
  return `<section class="guia${chico?' chica':''}"><div class="shead"><span class="kick">Guía rápida</span><h2>¿Qué mármol va en cada lugar?</h2>${chico?'':'<p class="m">Si no sabés cuál elegir, esto es lo básico para el travertino y la piedra natural.</p>'}</div>
  <div class="gg">${C.map(([i,t,s2,d])=>`<div class="gc"><span class="gi">${i}</span><h3>${t}</h3>${s2?`<span class="m">${s2}</span>`:''}<p>${d}</p></div>`).join('')}</div>
  <p class="m" style="margin-top:10px">Ante la duda, consultá con la casa de venta o el colocador cuál conviene para tu pileta.</p></section>`}
+/* ===== Novedad: Piedra Black (fotos de Grupo A, recortadas) ===== */
+const PB=[['img/pb1.jpg','Piedra volcánica natural','Textura única','Elegancia natural para tu pileta y tu casa.'],['img/pb2.jpg','Pensada para el agua','Baja absorción de agua','Ideal para exteriores, bordes y zonas húmedas.'],['img/pb3.jpg','Para piletas','Resiste el cloro y los químicos','Los productos de mantenimiento no la dañan.'],['img/pb4.jpg','Un solo material','Bordes, paredes y piletas','Piedra natural para revestir por dentro y por fuera.']];
+let pbI=0;
+const vPB=()=>`<section class="pbx"><div class="shead"><span class="kick">Novedad</span><h2>Piedra Black volcánica</h2><p class="m">Piedra natural de origen volcánico, oscura y con textura. Mirá por qué conviene.</p></div>
+ <div class="pbs" data-pbs aria-roledescription="carrusel" aria-label="Piedra Black">${PB.map(([img,k,t,d],i)=>`<figure class="${i===pbI?'on':''}" aria-hidden="${i!==pbI}"><img src="${img}" alt="Piedra Black: ${esc(t)}" loading="lazy"><figcaption><span>${k}</span><b>${t}</b><small>${d}</small></figcaption></figure>`).join('')}
+ <div class="pbd">${PB.map((x,i)=>`<button type="button" data-pbi="${i}" aria-label="Foto ${i+1} de ${PB.length}" aria-current="${i===pbI}"></button>`).join('')}</div></div>
+ <div class="row" style="margin-top:12px"><button data-pbq="1">Pedir presupuesto de Piedra Black</button><span class="m">Te llegan precios de varias casas de venta.</span></div></section>`;
+function pbGo(i){const W=document.querySelector('[data-pbs]');if(!W)return;pbI=(i+PB.length)%PB.length;W.querySelectorAll('figure').forEach((f,k)=>{f.classList.toggle('on',k===pbI);f.setAttribute('aria-hidden',k!==pbI)});W.querySelectorAll('[data-pbi]').forEach((b,k)=>b.setAttribute('aria-current',k===pbI))}
+let pbT=Date.now();setInterval(()=>{const W=document.querySelector('[data-pbs]');if(!W||matchMedia('(prefers-reduced-motion: reduce)').matches||W.matches(':hover')||Date.now()-pbT<4200)return;pbT=Date.now();pbGo(pbI+1)},500);
 function vInicio(){
  const fams=[['simil','img/p12.jpg','Cerámico con look de piedra. 24 colores.'],['travn','img/t7.jpg','Piedra natural para bordes y solados.'],['travi','img/t1.jpg','Bordes, pulidos y rústicos importados.'],['vene','https://http2.mlstatic.com/D_Q_NP_2X_940987-MLA91985519662_092025-AB.webp','Vidrio en 4 líneas, más guardas y guardacantos.']];
  return `<div class="hero band"><img class="hbg" src="img/p12.jpg" alt=""><div class="in"><div class="htx">
@@ -524,6 +540,7 @@ function vInicio(){
  <section class="fams"><div class="shead"><span class="kick">Productos</span><h2>¿Qué revestimiento buscás?</h2></div>
  <div class="famg">${fams.map(([id,img,t])=>{const F=FAM.find(x=>x.id===id);return `<button class="famb" data-famgo="${id}"><img src="${img}" alt="" loading="lazy"><span><b>${esc(F.n)}</b><small>${t}</small><em>Ver colores y pedir precio ${flecha}</em></span></button>`}).join('')}</div></section>
  <button type="button" class="porque" data-go="consejos"><span class="pq-i">💡</span><span><b>¿Por qué cada producto?</b><small>Cuál va adentro y cuál afuera, símil o natural, y cómo cambia el color bajo el agua</small></span><span class="pq-f">Ver consejos ${flecha}</span></button>
+ ${vPB()}
  <section><div class="shead"><span class="kick">Inspiración</span><h2>Ideas para tu pileta</h2><p class="m">Así queda cada color ya colocado. Tocá el que te guste para pedir presupuesto.</p></div>
  <div class="chips" role="group" aria-label="Filtrar por tono">${[['','Todos'],['verde','Verdes'],['azul','Azules'],['claro','Claros y grises']].map(([k,n])=>`<button class="chip" data-tono="${k}" aria-pressed="${k===''}">${k?`<i class="dot ${k}"></i>`:''}${n}</button>`).join('')}</div>
  <div class="ideas" data-t="" data-all="0">${MAT.filter(m=>/^a\d\d$/.test(m.id)).sort((x,y)=>(y.id==='a12')-(x.id==='a12')).map(m=>fotoIdea(m.id,` class="${tonoDe(m.id)}${m.id==='a12'?' big':''}"`)).join('')}</div>
@@ -981,6 +998,8 @@ document.addEventListener('click',e=>{
   <label>Firmá con tu nombre y apellido<input id="fn" required maxlength="60" value="${esc(st.pro?.n||'')}"></label>
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" required style="width:22px;min-height:22px;flex:none;margin-top:2px"><span>Leí y acepto este compromiso para este trabajo.</span></label>
   <div class="row"><button value="ok">Firmar y hablar con el cliente</button><button class="g" value="x" formnovalidate>Ahora no</button></div>`,()=>{const n=$('fn').value.trim();if(!n)return false;o.firma={n,f:new Date().toLocaleString('es-AR'),pc};save();render();toast('Compromiso firmado. Ya podés hablar con el cliente.')});return}
+ if(d.pbi!==undefined){pbT=Date.now();pbGo(+d.pbi);return}
+ if(d.pbq){st.det=(st.det?st.det+' ':'')+'Me interesa la Piedra Black (piedra volcánica natural).';st.modo='mat';st.nuevo=1;save();go('cotizar');toast('Anotamos la Piedra Black en tu pedido. Elegí los m² y a qué casas pedirle precio.');return}
  if(d.nuevo!==undefined){st.nuevo=d.nuevo==='1'?1:0;save();render();scrollTo(0,0);return}
  if(d.reb){const[t,id,k]=d.reb.split('|'),c=(t==='col'?st.col:st.cot).find(x=>x.id===id);if(!c)return;const x=t==='col'?c.ofs[+k]:c,quien=t==='col'?x.pn:aliasDe(empDe(c.eid));
   dialog(`<h2>Pedir mejor precio</h2><p class="m" style="margin:0">Contale a ${esc(quien)} qué le ofrecés a cambio. Elegí una o varias:</p>
