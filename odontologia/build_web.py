@@ -49,6 +49,7 @@ s = re.sub(r'<h2>Cómo probarla con otra persona</h2><div class="note sm">.*?</d
            lambda m: '<h2>Invitar pacientes</h2><div class="card"><p class="sm mute" style="margin-top:0">Pasale este enlace al paciente por WhatsApp o mostrale el código QR en el consultorio. Entra con su DNI y una contraseña que elige la primera vez.</p>'
            '<p style="word-break:break-all"><b>${esc(window.__supa.url())}</b></p><div id="qrbox" class="qrbox">${qrSvg(window.__supa.url())}</div>'
            '<div class="row" style="margin-top:10px"><button class="btn s" data-a="qrpng">Descargar QR para imprimir</button><a class="btn s alt" href="${esc(waLink(\'\',\'Hola! Este es el enlace del consultorio para sacar turnos y ver tus tratamientos: \'+window.__supa.url()))}" target="_blank" rel="noopener">Mandar por WhatsApp</a><button class="btn s line" data-a="copiarurl">Copiar enlace</button></div></div>'
+           '<h2>Avisos en este celular</h2><div class="card">${avisosCard()}</div>'
            '<h2>Tu sesión</h2><div class="card"><button class="btn line" data-a="salir">Cerrar sesión</button></div>`;', s, count=1, flags=re.S)
 if 'Invitar pacientes' not in s:
     sys.exit('No encontré el bloque "Cómo probarla con otra persona"')
@@ -59,7 +60,7 @@ rep("Con tu acceso actual solo podés mirar. Pedile al consultorio que te invite
 
 # 5. cerrar sesión para el paciente y DNI precargado
 rep("function vPacFicha(){return `<h1>Mi ficha</h1>${S.me?'':'<p class=\"mute\">Completala una sola vez. La odontóloga la ve antes de atenderte.</p>'}`+fichaForm(S.me)}",
-    "function vPacFicha(){return `<h1>Mi ficha</h1>${S.me?'':'<p class=\"mute\">Completala una sola vez. La odontóloga la ve antes de atenderte.</p>'}`+fichaForm(S.me)+`<h2>Tu sesión</h2><div class=\"card\"><p class=\"sm mute\" style=\"margin-top:0\">Para agregar la app a la pantalla de inicio: en Android tocá ⋮ y \"Instalar app\"; en iPhone tocá Compartir y \"Agregar a inicio\".</p><button class=\"btn line\" data-a=\"salir\">Cerrar sesión</button></div>`}")
+    "function vPacFicha(){return `<h1>Mi ficha</h1>${S.me?'':'<p class=\"mute\">Completala una sola vez. La odontóloga la ve antes de atenderte.</p>'}`+fichaForm(S.me)+`<h2>Avisos en este celular</h2><div class=\"card\">${avisosCard()}</div><h2>Tu sesión</h2><div class=\"card\"><p class=\"sm mute\" style=\"margin-top:0\">Para agregar la app a la pantalla de inicio: en Android tocá ⋮ y \"Instalar app\"; en iPhone tocá Compartir y \"Agregar a inicio\".</p><button class=\"btn line\" data-a=\"salir\">Cerrar sesión</button></div>`}")
 rep("""<input id="fd" name="dni" required inputmode="numeric" value="${v('dni')}">""",
     """<input id="fd" name="dni" required inputmode="numeric" value="${v('dni',window.__supa.dni())}">""")
 
@@ -67,9 +68,17 @@ rep("""<input id="fd" name="dni" required inputmode="numeric" value="${v('dni')}
 rep(" mcond:()=>mCond(),",
     """ mcond:()=>mCond(),
  salir:el=>{if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo para salir';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='Cerrar sesión'}},3500);return}window.__supa.salir()},
+ pushon:async()=>{let r='err';try{r=await window.__supa.push.activar()}catch(e){}toast(r==='granted'?'Avisos activados ✅':r==='denied'?'Los avisos quedaron bloqueados':'No se pudieron activar los avisos');render()},
+ pushtest:async()=>{try{const n=await window.__supa.push.probar();toast(n?'Aviso enviado: te llega en unos segundos':'Este celular no está anotado: activá los avisos')}catch(e){toast('No se pudo mandar el aviso')}},
  copiarurl:async()=>{try{await navigator.clipboard.writeText(window.__supa.url());toast('Enlace copiado')}catch(e){toast(window.__supa.url())}},
  qrpng:async()=>{const b=await qrPng(window.__supa.url());if(b&&await bajar('qr-consultorio.png',b))toast('QR listo para imprimir')},""")
-rep("function mCons(){", """function qrSvg(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return ''}}
+rep("function mCons(){", """function avisosCard(){const e=window.__supa.push.estado(),p='<p class="sm" style="margin-top:0">';
+ return e==='granted'?p+'✅ Los avisos están activados: te llega una notificación con sonido aunque la app esté cerrada.</p><button class="btn s line" data-a="pushtest">Mandar un aviso de prueba</button>'
+ :e==='denied'?p+'🔕 Los avisos están bloqueados en este celular. Para activarlos: tocá el candado 🔒 al lado de la dirección, después <b>Permisos</b> → <b>Notificaciones</b> → <b>Permitir</b>.</p>'
+ :e==='ios'?p+'En iPhone, primero agregá la app a la pantalla de inicio (Compartir → "Agregar a inicio") y abrila desde ese ícono.</p>'
+ :e==='no'?p+'Este navegador no permite avisos. Abrí la app con Chrome.</p>'
+ :p+'Recibí una notificación con sonido aunque la app esté cerrada: turnos, mensajes y novedades.</p><button class="btn s" data-a="pushon">🔔 Activar avisos</button>'}
+function qrSvg(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return ''}}
 async function qrPng(u){const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),W=1200,cv=document.createElement('canvas');cv.width=W;cv.height=1500;const x=cv.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,W,1500);x.fillStyle='#3b3fd8';x.fillRect(0,0,W,230);x.fillStyle='#fff';x.textAlign='center';x.font='800 74px Figtree,sans-serif';x.fillText(cfg().nombre||'Consultorio',W/2,140);
  const m=Math.floor(900/(n+4)),o=(W-m*n)/2,top=300;x.fillStyle='#111';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(o+c*m,top+r*m,m,m);
@@ -85,11 +94,13 @@ rep("</style>", """#login{position:fixed;inset:0;z-index:100;background:var(--bg
 .lgs button[aria-selected=true]{background:var(--br);color:#fff}.lg label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}.lg input{width:100%;font-size:18px}
 .lgb{display:block;width:100%;margin-top:14px;min-height:54px;border:0;border-radius:14px;background:var(--br);color:#fff;font:800 18px Figtree,sans-serif;cursor:pointer}.lgb.alt{background:var(--soft);color:var(--ink)}.lgb:disabled{opacity:.6}
 .lgm{background:light-dark(#fff0ec,#3a1d16);color:light-dark(#9a2a12,#ffb4a3);border-radius:12px;padding:10px 12px;margin:14px 0 0;font-size:15px}.lgn{font-size:13px;color:var(--mute);margin-top:16px}
+#pushc{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:90;max-width:520px;margin:0 auto;background:light-dark(#fff,#24203a);color:var(--ink);border:2px solid var(--br);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#pushc p{margin:0 0 10px;font-size:15px;line-height:1.35}#pushc b{display:block;font-size:17px;margin-bottom:2px}#pushc div{display:flex;gap:8px}#pushc button{flex:1;min-height:46px;border:0;border-radius:12px;font:800 15px Figtree,sans-serif;cursor:pointer;background:var(--br);color:#fff}#pushc button[data-k=no]{background:var(--soft);color:var(--ink)}
 .qrbox{width:220px;max-width:100%;background:#fff;padding:8px;border-radius:12px}.qrbox svg{display:block;width:100%;height:auto}
 </style>""")
 
 WEB = s  # versión web con los datos de Natalia
-COMUNES = ['supa.js', 'supabase.js', 'qrcode.js', 'sw.js', 'supabase.sql', 'titular.sql']
+COMUNES = ['supa.js', 'supabase.js', 'qrcode.js', 'sw.js', 'supabase.sql', 'titular.sql', 'push.sql', 'avisar.ts']
 
 def generar(c):
     """c: datos del cliente (ver clientes/ejemplo.json)."""
