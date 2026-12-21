@@ -48,6 +48,7 @@ header{background:var(--br);color:#fff;position:sticky;top:0;z-index:20}
 .chip.mot{display:inline-flex;align-items:center;gap:4px;font-size:15px;padding:6px 6px 6px 12px}.chip.mot button{border:0;background:rgba(0,0,0,.08);color:inherit;border-radius:50%;width:28px;height:28px;font-size:18px;cursor:pointer;line-height:1}
 .agw{margin:6px 0 18px}.agb{width:100%;display:flex;align-items:center;gap:12px;border:0;cursor:pointer;text-align:left;color:#fff;font:inherit;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,#5b5ff0,#3b3fd8);box-shadow:0 6px 0 #2a2da3,0 10px 18px rgba(40,40,120,.3);position:relative}
 .agb:active{transform:translateY(4px);box-shadow:0 2px 0 #2a2da3}.agb .b3t{flex:1}.agb .b3t b{display:block;font-size:20px}.agb .b3t small{opacity:.9;font-size:14px}.agb .b3i{width:44px;height:44px;border-radius:12px;background:rgb(255 255 255/.18);display:grid;place-items:center}.agb .b3i svg{width:26px;height:26px}.agb .b3c{font-size:20px}
+.agb.ab{background:linear-gradient(180deg,#ff8a6e,#ff6a4d);box-shadow:0 6px 0 #c94a30,0 10px 18px rgba(160,60,30,.3)}.agb.ab:active{box-shadow:0 2px 0 #c94a30}
 .agn{font-style:normal;background:var(--acc);color:#fff;border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:14px}
 .agp{border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:12px;margin-top:-8px;padding-top:20px;background:var(--card)}
 .cond{white-space:pre-wrap;line-height:1.55;font-size:16px}
@@ -707,7 +708,8 @@ function vAbrir(){
  const ag=vAgenda().replace(/^<h1>Agenda<\/h1>/,''),pend=turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).reduce((a,p)=>a+(p.sol||[]).filter(x=>x.estado==='pendiente').length+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0)+Object.values(S.perfiles).filter(msgPend).length;
  const hoyN=turnosArr().filter(t=>t.fecha===today()&&activo(t)).length;
  return `<h1>Turnos</h1><div class="agw"><button class="agb ${pend?'pend':''}" data-a="agtog" aria-expanded="${!!S.agOpen}"><span class="b3i">${svg('agenda')}</span><span class="b3t"><b>Agenda</b><small>${hoyN} turno${hoyN===1?'':'s'} hoy${pend?` · ${pend} pendiente${pend>1?'s':''}`:''}</small></span>${pend?`<i class="agn">${pend}</i>`:''}<span class="b3c" aria-hidden="true">${S.agOpen?'▴':'▾'}</span></button>${S.agOpen?`<div class="agp">${ag}</div>`:''}</div>
- <h2>Abrir turnos</h2><p class="mute">Elegí el día y tocá los horarios en que podés atender. Los pacientes los ven al instante y toman el que quieren.</p>
+ <div class="agw"><button class="agb ab" data-a="abtog" aria-expanded="${!!S.abOpen}"><span class="b3i">${svg('abrir')}</span><span class="b3t"><b>Abrir turnos</b><small>${esc(f===today()?'Hoy':fLarga(f))} · ${libres} libre${libres===1?'':'s'}${ocup?` · ${ocup} tomado${ocup>1?'s':''}`:''}</small></span><span class="b3c" aria-hidden="true">${S.abOpen?'▴':'▾'}</span></button>${S.abOpen?`<div class="agp">
+ <p class="mute" style="margin-top:0">Elegí el día y tocá los horarios en que podés atender. Los pacientes los ven al instante y toman el que quieren.</p>
  <div class="days" role="group" aria-label="Día">${dias.map(x=>{const z=at(x.f);return `<button data-a="oday" data-f="${x.f}" aria-pressed="${x.f===f}">${x.f===today()?'hoy':DIAS[z.getDay()].slice(0,3)}<b>${z.getDate()}</b>${x.n?x.n+' abiertos':'cerrado'}</button>`}).join('')}</div>
  <div class="hero" style="padding:18px">${TOOTH}<div class="row"><div class="grow"><p class="mute" style="margin:0">${esc(fLarga(f))}</p><div class="big" style="font-size:34px">${libres} libre${libres===1?'':'s'}${ocup?` · ${ocup} tomado${ocup>1?'s':''}`:''}</div></div></div>
  <div class="row" style="position:relative;margin-top:8px"><button class="btn w s" data-a="waimg">Imagen para el estado</button><button class="btn ghost s" data-a="wacopy">Copiar texto</button>${libres?`<a class="btn ghost s" href="${esc('https://wa.me/?text='+encodeURIComponent(textoEstado()))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}</div></div>
@@ -715,7 +717,7 @@ function vAbrir(){
  <div class="slots ob">${grid.map(h=>{const t=S.turnos[idTurno(f,h)],on=set.has(h),past=at(f,h)<Date.now();
   if(t)return `<button disabled class="tk" title="Tomado">${h}<small>${esc(nombre(t.p).split(' ')[0])}</small></button>`;
   return `<button data-a="otog" data-h="${h}" aria-pressed="${on}" ${past?'disabled':''}>${h}<small>${on?'abierto':'cerrado'}</small></button>`}).join('')}</div>
- <p class="sm mute" style="margin-top:10px">Azul: abierto para reservar. Naranja: ya lo tomó un paciente. Tocá de nuevo para cerrar un horario.</p>`;
+ <p class="sm mute" style="margin-top:10px">Azul: abierto para reservar. Naranja: ya lo tomó un paciente. Tocá de nuevo para cerrar un horario.</p></div>`:''}</div>`;
 }
 
 /* ---------- presupuestos ---------- */
@@ -937,6 +939,7 @@ const A={
  mcond:()=>mCond(),
  chat:el=>{S.chat=el.dataset.p;S.tab='consultas';close();render()},
  agtog:()=>{S.agOpen=!S.agOpen;render()},
+ abtog:()=>{S.abOpen=!S.abOpen;render()},
  chatback:()=>{S.chat=null;render();scrollTo(0,0)},
  motadd:async()=>{const i=$('#motnew'),v=String(i?.value||'').trim().replace(/\s+/g,' ');if(!v)return toast('Escribí el motivo.');const ms=motivos();if(ms.some(m=>m.toLowerCase()===v.toLowerCase()))return toast('Ese motivo ya está.');i.value='';i.blur();await guardarMot([...ms,v],'Motivo agregado')},
  motdel:async el=>{const ms=motivos().filter((m,i)=>i!==+el.dataset.i);if(!ms.length)return toast('Tiene que quedar al menos un motivo.');await guardarMot(ms,'Motivo quitado')},
