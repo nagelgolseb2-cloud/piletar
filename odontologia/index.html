@@ -512,6 +512,7 @@ function fichaForm(d,od){
  <div class="f2">${ENF.map((e,i)=>`<label class="chk" for="enf${i}"><input type="checkbox" id="enf${i}" name="enf" value="${esc(e)}" ${en.includes(e)?'checked':''}> ${esc(e)}</label>`).join('')}</div>
  <label for="fot">Otras enfermedades u operaciones</label><input id="fot" name="otras" value="${v('otras')}">
  <label for="fmo">¿Qué te gustaría resolver?</label><textarea id="fmo" name="motivo">${v('motivo')}</textarea>
+ ${od?'':`<label class="chk" for="fcons" style="margin-top:14px"><input type="checkbox" id="fcons" name="consent" required ${d?.consent?'checked':''}> Acepto que el consultorio guarde mis datos personales y de salud para mi atención, turnos y pagos (leyes 25.326 y 26.529). Puedo pedir verlos, corregirlos o borrarlos cuando quiera.</label>`}
  <div class="row" style="margin-top:16px"><button class="btn" type="submit">Guardar ficha</button>${od?'':`<span class="sm mute">Solo la ven vos y el consultorio.</span>`}</div></form>`;
 }
 function vPacFicha(){return `<h1>Mi ficha</h1>${S.me?'':'<p class="mute">Completala una sola vez. La odontóloga la ve antes de atenderte.</p>'}`+fichaForm(S.me)}
@@ -1058,7 +1059,7 @@ const F={
   if(!S.me)return toast('Primero completá tu ficha.');
   const x={id:uid8(),fecha:f,hora:h,motivo:String(fd.get('motivo')||''),nota:String(fd.get('nota')||'').trim(),estado:'pendiente',creado:Date.now()};
   if(await guardar(()=>db.doc('pacientes/'+S.uid).update({sol:[...(S.me.sol||[]),x]}),'Pedido enviado. Te avisamos cuando responda.')){delete S.draft.sol;document.activeElement?.blur();render()}},
- ficha:async fm=>{const fd=new FormData(fm),d={};for(const k of['nom','ape','dni','nac','alergias','medic','otras','motivo'])d[k]=String(fd.get(k)||'').trim();d.nombre=(d.nom+' '+d.ape).trim();d.enf=fd.getAll('enf');
+ ficha:async fm=>{const fd=new FormData(fm),d={};for(const k of['nom','ape','dni','nac','alergias','medic','otras','motivo'])d[k]=String(fd.get(k)||'').trim();d.nombre=(d.nom+' '+d.ape).trim();d.enf=fd.getAll('enf');if(fd.get('consent'))d.consent=S.me?.consent||Date.now();
   const ref=db.doc('pacientes/'+S.uid);
   const ok=await guardar(async()=>{if(S.me){const b={...S.me};delete b.tel;delete b.mail;await ref.set({...b,...d,editado:Date.now()})}else await ref.set({...d,avisos:[],creado:Date.now()})},'Ficha guardada');
   if(ok){delete S.draft.ficha;document.activeElement?.blur();if(!proximo()&&role()==='pac')S.tab='turno';render()}},

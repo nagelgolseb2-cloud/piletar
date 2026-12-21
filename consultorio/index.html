@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b3fd8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Consultorio">
+<title>Od. Natalia Sanesi · Turnos y tratamientos</title>
+<meta name="claude:search" content="App de consultorio odontológico con dos vistas: el paciente saca turno, manda la seña con el comprobante, ve su historial de tratamientos con fotos, sus cuotas y su próximo turno, y recibe avisos sonoros; la odontóloga confirma señas y asistencia, carga tratamientos con fotos y piezas dentales, registra pagos en cuotas y ve todo en una planilla. Agenda de turnos, historia clínica y plan de pagos en un solo lugar.">
+<meta name="theme-color" content="#3b3fd8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13111c);--ink:light-dark(#1b1830,#f1effa);--mute:light-dark(#5d5872,#aaa4c2);--line:light-dark(#e4e1ee,#2e2a42);--soft:light-dark(#f3f1fb,#1d1a2b);--card:light-dark(#fff,#191626);--br:#3b3fd8;--br2:light-dark(#2b2fb8,#7d80ff);--acc:#ff6a4d;--acc2:light-dark(#c8391d,#ff8f78);--ok:light-dark(#13795b,#5fd3a8);--warn:light-dark(#9a5600,#ffbf6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+pre,.scroll{overflow-x:auto}
+header{background:var(--br);color:#fff;position:sticky;top:0;z-index:20}
+.osb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff6d6;color:#5a4500;border:2px solid #ffd34d;border-radius:18px 18px 18px 4px;padding:6px 12px;font-weight:700;font-size:14px;line-height:1.2;box-shadow:0 3px 0 #e6b300;margin-left:auto;max-width:100%}
+.osb .osi{font-size:18px;animation:osb 2.4s ease-in-out infinite}.osb b{background:#3b3fd8;color:#fff;border-radius:10px;padding:2px 8px;font-size:13px}.osb b:empty{display:none}
+.wa{--wbg:light-dark(#efeae2,#0b141a);--wme:light-dark(#d9fdd3,#005c4b);--wthem:light-dark(#ffffff,#202c33);--wauto:light-dark(#fff3c4,#3b3416);--wink:light-dark(#111b21,#e9edef)}
+.wa-top{display:flex;align-items:center;gap:10px;padding:10px 4px 12px;border-bottom:1px solid var(--line)}.wa-back{border:0;background:none;color:var(--ink);font-size:34px;line-height:1;cursor:pointer;padding:0 6px;min-height:44px}
+.wa-av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--br);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.wa-mid{flex:1;min-width:0;text-align:left}.wa-mid b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wa-mid small{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa-body{background:var(--wbg);border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;gap:6px;min-height:50vh;margin-top:10px}
+.wa-m .wa-body{min-height:0;max-height:46vh;overflow:auto;margin:0 0 12px}
+.wa-day{text-align:center;margin:6px 0}.wa-day span{background:var(--wthem);color:var(--wink);font-size:12px;padding:3px 10px;border-radius:8px;opacity:.85}
+.msg{max-width:84%;padding:7px 10px 18px;border-radius:10px;position:relative;color:var(--wink);box-shadow:0 1px 1px rgba(0,0,0,.15);min-width:80px}
+.msg p{margin:0;white-space:pre-wrap;font-size:16px;line-height:1.35;color:var(--wink)}
+.msg.me{align-self:flex-end;background:var(--wme);border-top-right-radius:2px}.msg.them{align-self:flex-start;background:var(--wthem);border-top-left-radius:2px}
+.msg.auto{background:var(--wauto);border:1px dashed #c9a400}.wa-who{display:block;font-size:12px;font-weight:700;color:light-dark(#8a6d00,#ffd34d);margin-bottom:2px}
+.wa-t{position:absolute;right:8px;bottom:3px;font-size:11px;color:var(--wink);opacity:.6}
+.wa-send{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;padding:8px 0;background:var(--bg)}
+.wa-send textarea{flex:1;border-radius:22px;min-height:46px;max-height:140px;padding:11px 16px;resize:none;font-size:16px}.wa-send button{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:#00a884;color:#fff;font-size:20px;cursor:pointer}
+.wa-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.wa-it{display:flex;align-items:center;gap:12px;padding:12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left;min-height:68px}.wa-it:last-child{border-bottom:0}
+.wa-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.wa-r small{font-size:12px;color:var(--mute)}.wa-it.pend .wa-r small{color:#00a884;font-weight:700}.wa-r b{background:#00a884;color:#fff;border-radius:99px;font-size:12px;min-width:22px;height:22px;display:grid;place-items:center}
+.wa-it.pend .wa-mid small{color:var(--ink);font-weight:600}
+.folds{display:none;flex-direction:column;gap:10px}
+.fold{background:var(--card,#fff);border:1px solid var(--line);border-left:6px solid var(--br);border-radius:14px;box-shadow:0 2px 6px rgba(20,20,60,.08)}
+.fold.bad{border-left-color:var(--acc2)}.fold.good{border-left-color:#2f9e5b}.fold.warn{border-left-color:#e6b300}
+.fold summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;cursor:pointer;min-height:56px}.fold summary::-webkit-details-marker{display:none}
+.fold .fs{flex:1;min-width:0}.fold .fs b{display:block;font-size:16px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fold .fs small{display:block;font-size:13px;opacity:.75;margin-top:2px}
+.fold .fr{text-align:right;flex:none}.fold .fr b{display:block;font-size:16px}.fold .fr small{font-size:12px;opacity:.7}.fold.bad .fr b{color:var(--acc2)}.okc{color:#2f9e5b}
+.fold .fc{font-size:22px;opacity:.5;transition:transform .2s;flex:none}.fold[open] .fc{transform:rotate(90deg)}
+.fold dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;padding:10px 14px 4px;border-top:1px solid var(--line);font-size:15px}.fold dt{opacity:.7}.fold dd{margin:0;text-align:right}.fold>.row{padding:0 14px 12px}
+@media(max-width:600px){.folds{display:flex}.wide{display:none}}
+.chip.mot{display:inline-flex;align-items:center;gap:4px;font-size:15px;padding:6px 6px 6px 12px}.chip.mot button{border:0;background:rgba(0,0,0,.08);color:inherit;border-radius:50%;width:28px;height:28px;font-size:18px;cursor:pointer;line-height:1}
+.agw{margin:6px 0 18px}.agb{width:100%;display:flex;align-items:center;gap:12px;border:0;cursor:pointer;text-align:left;color:#fff;font:inherit;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,#5b5ff0,#3b3fd8);box-shadow:0 6px 0 #2a2da3,0 10px 18px rgba(40,40,120,.3);position:relative}
+.agb:active{transform:translateY(4px);box-shadow:0 2px 0 #2a2da3}.agb .b3t{flex:1}.agb .b3t b{display:block;font-size:20px}.agb .b3t small{opacity:.9;font-size:14px}.agb .b3i{width:44px;height:44px;border-radius:12px;background:rgb(255 255 255/.18);display:grid;place-items:center}.agb .b3i svg{width:26px;height:26px}.agb .b3c{font-size:20px}
+.agb.ab{background:linear-gradient(180deg,#ff8a6e,#ff6a4d);box-shadow:0 6px 0 #c94a30,0 10px 18px rgba(160,60,30,.3)}.agb.ab:active{box-shadow:0 2px 0 #c94a30}
+.agn{font-style:normal;background:var(--acc);color:#fff;border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:14px}
+.agp{border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:12px;margin-top:-8px;padding-top:20px;background:var(--card)}
+.cond{white-space:pre-wrap;line-height:1.55;font-size:16px}
+@keyframes osb{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.osb .osi{animation:none}}
+@media(max-width:600px){.osb{margin-left:0;width:100%;justify-content:center;flex-wrap:nowrap;padding:5px 10px;font-size:13px}.osb b{white-space:nowrap}.top{padding:8px 12px;gap:8px}}
+html.big header{position:static}
+.top{max-width:1000px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;line-height:1.1}
+.logo small{display:block;font-weight:500;font-size:13px;opacity:.85}
+.logo svg{flex:none}
+.gear{order:5;flex:none;width:46px;height:46px;border-radius:50%;border:0;background:rgb(255 255 255/.16);color:#fff;display:grid;place-items:center;cursor:pointer}.gear svg{width:26px;height:26px}.gear[aria-current=page]{background:#fff;color:var(--br)}.gear[hidden]{display:none}
+@media(max-width:600px){.gear{order:-1;margin-left:auto;width:44px;height:44px}.logo{order:-2;flex:1 1 0;min-width:0}.logo span#cname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logo small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logo>div{min-width:0}}
+.sw{margin-inline-start:auto;display:flex;background:rgb(255 255 255/.14);border-radius:999px;padding:3px}
+.sw button{background:none;border:0;color:#fff;font:600 14px Figtree,sans-serif;padding:8px 14px;border-radius:999px;min-height:38px;cursor:pointer}
+.sw button[aria-pressed=true]{background:#fff;color:var(--br)}
+main{max-width:1000px;margin:auto;padding:16px}
+nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;min-height:60px;position:relative}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current]{color:var(--br2)}
+nav.tabs a b{position:absolute;top:5px;inset-inline-start:calc(50% + 6px);background:var(--acc);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;line-height:18px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:6px 0 14px;font-weight:800}
+h2{font-size:22px;line-height:1.15;margin:26px 0 10px;font-weight:800}
+h3{font-size:17px;margin:0 0 4px;font-weight:700}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+.sm{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.hero{background:var(--br);color:#fff;border-radius:22px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero .big{font-size:clamp(30px,8vw,46px);font-weight:800;line-height:1.02;margin:4px 0 6px}
+.hero .mute{color:#d9daff}
+.hero svg.deco{position:absolute;inset-inline-end:-30px;bottom:-40px;width:200px;opacity:.16}
+.hero .row{position:relative}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:10px 16px;min-height:44px;font:700 15px Figtree,sans-serif;cursor:pointer;background:var(--br);color:#fff;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.line{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.btn.w{background:#fff;color:var(--br)}
+.btn.ghost{background:rgb(255 255 255/.16);color:#fff}
+.btn.del{background:none;color:var(--acc2);border:1.5px solid currentColor}
+.btn.del[data-armed]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.s{min-height:38px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin:14px 0 6px}.seg button{flex:1;border:0;background:none;color:var(--ink);font:700 16px Figtree,sans-serif;min-height:48px;border-radius:11px;cursor:pointer}.seg button[aria-selected=true]{background:var(--br);color:#fff}.seg b{background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px}
+:root{--k:1}
+.b3w{display:grid;gap:calc(18px*var(--k));margin:8px 0 22px}
+.b3d{position:relative;display:flex;align-items:center;gap:calc(14px*var(--k));width:100%;text-align:start;border:0;border-radius:calc(20px*var(--k));padding:calc(14px*var(--k)) calc(16px*var(--k));min-height:calc(76px*var(--k));cursor:pointer;color:#fff;font:inherit;transform:translateY(0);transition:transform .08s,box-shadow .08s;background:linear-gradient(180deg,var(--t1),var(--t2));box-shadow:inset 0 2px 0 rgb(255 255 255/.35),inset 0 -4px 0 rgb(0 0 0/.15),0 10px 0 var(--t3),0 18px 26px rgb(10 8 30/.35)}
+.b3d:active,.b3d[aria-expanded=true]{transform:translateY(8px);box-shadow:inset 0 2px 0 rgb(255 255 255/.25),inset 0 -2px 0 rgb(0 0 0/.15),0 2px 0 var(--t3),0 6px 12px rgb(10 8 30/.3)}
+.b3d .b3i{flex:none;width:calc(48px*var(--k));height:calc(48px*var(--k));border-radius:calc(14px*var(--k));background:rgb(255 255 255/.2);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 0 rgb(255 255 255/.3)}
+.b3d .b3i svg{width:calc(28px*var(--k));height:calc(28px*var(--k))}
+.b3t b{display:block;font-size:calc(20px*var(--k));font-weight:800;line-height:1.1;text-shadow:0 2px 0 rgb(0 0 0/.18)}
+.b3t small{display:block;font-size:calc(14px*var(--k));font-weight:600;opacity:.92;margin-top:4px}
+.b3a{position:absolute;top:-8px;inset-inline-end:-6px;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--acc2);font:800 18px/30px Figtree,sans-serif;text-align:center;font-style:normal;box-shadow:0 3px 0 rgb(0 0 0/.25)}
+.b3c{margin-inline-start:auto;font-size:calc(30px*var(--k));font-weight:800;line-height:1;transition:transform .2s;opacity:.9}.b3d[aria-expanded=true] .b3c{transform:rotate(90deg)}
+.b3p{margin-top:18px}.b3p>.hero:first-child,.b3p>.card:first-child{margin-top:0}
+@media(prefers-reduced-motion:no-preference){.b3p{animation:b3in .22s ease-out}@keyframes b3in{from{opacity:0;transform:translateY(-10px)}}}
+.b3-turno{--t1:#5a5ef0;--t2:#3b3fd8;--t3:#23269a}
+.b3-saldo{--t1:#ff8a70;--t2:#ff6a4d;--t3:#b83a1f}
+.b3-nuevo{--t1:#4a3d78;--t2:#2e2552;--t3:#160f2e}
+@media(prefers-reduced-motion:reduce){.b3d{transition:none}}
+@media(max-width:360px){.b3d .b3i{display:none}.b3w{gap:14px}}
+html.big h1{font-size:calc(34px*var(--k))}html.big .hero .big{font-size:calc(36px*var(--k))}html.big .hero{padding:calc(16px*var(--k))}
+html.big .b3t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.chip.reservado{background:light-dark(#fff1d6,#3a2a0c);color:var(--warn)}
+.chip.sena{background:light-dark(#ffe4dd,#3d1e17);color:var(--acc2)}
+.chip.confirmado{background:light-dark(#e3e4ff,#25265a);color:var(--br2)}
+.chip.atendido{background:light-dark(#dcf3ea,#123328);color:var(--ok)}
+.chip.ausente{background:var(--soft);color:var(--mute)}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px Figtree,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:46px}
+textarea{min-height:84px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--br)}
+.chk{display:flex;align-items:center;gap:10px;font-weight:500;margin:8px 0}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 12px}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.days button{flex:none;scroll-snap-align:start;width:74px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 4px;cursor:pointer;font:600 13px Figtree,sans-serif;text-align:center;line-height:1.2}
+.days button b{display:block;font-size:24px;font-weight:800}
+.days button[aria-pressed=true]{background:var(--br);border-color:var(--br);color:#fff}
+.days button:disabled{opacity:.4}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.slots button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:46px;font:700 16px Figtree,sans-serif;cursor:pointer}
+.slots button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.ob button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;line-height:1.1}.ob button small{font-size:11px;font-weight:600;opacity:.8}
+.ob button[aria-pressed=true]{background:var(--br);border-color:var(--br);color:#fff}.ob button.tk:disabled{background:var(--acc);border-color:var(--acc);color:#fff;opacity:1;text-decoration:none}
+.slots button:disabled{text-decoration:line-through;opacity:.4}
+.list .it{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0}
+.tm{font-weight:800;font-size:20px;min-width:62px}
+.grow{flex:1}
+.tl{border-inline-start:3px solid var(--br);padding-inline-start:16px;margin-inline-start:6px}
+.tl .card{position:relative}
+.tl .card::before{content:"";position:absolute;inset-inline-start:-25px;top:20px;width:13px;height:13px;border-radius:50%;background:var(--br);border:3px solid var(--bg)}
+.ph{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:10px}
+.ph button{flex:none;border:0;padding:0;background:none;cursor:pointer;scroll-snap-align:start;border-radius:12px;overflow:hidden}
+.ph img{display:block;height:110px;width:auto;max-width:220px;object-fit:cover;border-radius:12px}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:12px}
+.kpi div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mute);font-weight:600}
+.alert{background:light-dark(#ffe9e3,#3d1e17);color:var(--acc2);border-radius:12px;padding:10px 12px;font-weight:600;margin:8px 0}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;margin:8px 0}
+.teeth{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin:6px 0}
+.teeth label{margin:0;display:block}
+.teeth input{position:absolute;opacity:0;width:1px;height:1px}
+.teeth span{display:flex;align-items:center;justify-content:center;height:38px;border:1.5px solid var(--line);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.teeth input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.teeth input:focus-visible+span{outline:3px solid var(--br);outline-offset:1px}
+.og span{cursor:default}.og span.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.teeth .gap{grid-column:span 16;height:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700;white-space:nowrap}
+td.n,th.n{text-align:end;white-space:nowrap}
+tfoot td{font-weight:800}
+.ov{position:fixed;inset:0;background:rgb(10 8 30/.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.md{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px 28px}
+@media(min-width:700px){.ov{align-items:center}.md{border-radius:22px}}
+.md .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.md .hd h2{margin:0;flex:1}
+.x{background:var(--soft);border:0;border-radius:99px;width:40px;height:40px;font-size:22px;cursor:pointer;color:var(--ink)}
+.toast{position:fixed;inset-inline:12px;top:12px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast div{background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:600;max-width:520px;box-shadow:0 8px 30px rgb(0 0 0/.25);pointer-events:auto}
+.toast div.ring{background:var(--acc);color:#fff}
+.empty{text-align:center;padding:26px 10px;color:var(--mute)}
+.bigimg{width:100%;height:auto;border-radius:14px;display:block}
+.pend{border:2px solid var(--acc)}
+a{color:var(--br2)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}.stack tfoot{display:none}}
+@media(prefers-reduced-motion:no-preference){.toast div{animation:in .25s ease-out}@keyframes in{from{transform:translateY(-12px);opacity:0}}}
+#login{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto}#login[hidden]{display:none}
+.lg{max-width:440px;margin:0 auto;padding:0 18px 40px}.lgh{display:flex;align-items:center;gap:12px;background:var(--br);color:#fff;margin:0 -18px 22px;padding:28px 22px;border-radius:0 0 26px 26px}
+.lgh b{display:block;font-size:22px}.lgh small{opacity:.85}.lgs{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:14px}.lgs button{flex:1;border:0;background:none;color:var(--ink);font:700 15px Figtree,sans-serif;min-height:46px;border-radius:11px;cursor:pointer}
+.lgs button[aria-selected=true]{background:var(--br);color:#fff}.lg label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}.lg input{width:100%;font-size:18px}
+.lgb{display:block;width:100%;margin-top:14px;min-height:54px;border:0;border-radius:14px;background:var(--br);color:#fff;font:800 18px Figtree,sans-serif;cursor:pointer}.lgb.alt{background:var(--soft);color:var(--ink)}.lgb:disabled{opacity:.6}
+.lgm{background:light-dark(#fff0ec,#3a1d16);color:light-dark(#9a2a12,#ffb4a3);border-radius:12px;padding:10px 12px;margin:14px 0 0;font-size:15px}.lgn{font-size:13px;color:var(--mute);margin-top:16px}
+.qrbox{width:220px;max-width:100%;background:#fff;padding:8px;border-radius:12px}.qrbox svg{display:block;width:100%;height:auto}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="top">
+<div class="logo"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M32 12c-6-5-17-5-21 3-4 8 0 15 2 22 2 6 2 15 7 15 4 0 5-7 7-12 1-3 3-4 5-4s4 1 5 4c2 5 3 12 7 12 5 0 5-9 7-15 2-7 6-14 2-22-4-8-15-8-21-3z"/><path fill="none" stroke="#ff6a4d" stroke-width="3" stroke-linecap="round" d="M22 22c3-2 7-2 10 0"/></svg>
+<div><span id="cname">Od. Natalia Sanesi</span><small>Odontóloga · Turnos, tratamientos y pagos</small></div></div>
+<div class="osb" id="osb" data-a="mcond" role="button" tabindex="0" title="Ver condiciones de atención" style="cursor:pointer"><span class="osi" aria-hidden="true">💡</span><span id="ostx">No atiendo por obras sociales</span><b id="osc"></b></div>
+<button class="gear" id="gear" data-a="tab" data-t="ajustes" hidden aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+<div class="sw" id="sw" hidden><button data-a="role" data-r="od" aria-pressed="true">Odontóloga</button><button data-a="role" data-r="pac" aria-pressed="false">Paciente</button></div>
+</div></header>
+<main id="app"><p class="empty">Cargando el consultorio…</p></main>
+<nav class="tabs" id="nav"></nav>
+<div class="toast" id="toast" aria-live="polite"></div>
+<div id="modal"></div>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="qrcode.js"></script>
+<script src="supa.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+function ajustarLetra(){try{const p=document.createElement('span');p.style.cssText='position:absolute;visibility:hidden;font-size:16px;line-height:1';p.textContent='M';document.body.append(p);const fs=parseFloat(getComputedStyle(p).fontSize)||16,h=p.getBoundingClientRect().height||16;p.remove();
+ const sc=Math.max(fs/16,h/16,(innerWidth&&innerWidth<330)?1.25:1);const r=document.documentElement;if(sc>1.12){r.classList.add('big');r.style.setProperty("--k",Math.max(.6,1/Math.sqrt(sc)).toFixed(3))}else{r.classList.remove('big');r.style.setProperty('--k','1')}}catch(e){}}
+ajustarLetra();addEventListener('resize',()=>{clearTimeout(ajustarLetra.t);ajustarLetra.t=setTimeout(ajustarLetra,200)});
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const at=(f,h)=>{const[y,m,d]=String(f).split('-').map(Number);const[hh,mm]=String(h||'00:00').split(':').map(Number);return new Date(y,(m||1)-1,d||1,hh||0,mm||0)};
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fLarga=f=>{const d=at(f);return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`};
+const fCorta=f=>{if(!f)return '';const d=at(f);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)}`};
+const money=n=>'$ '+Math.round(Number(n)||0).toLocaleString('es-AR');
+const num=v=>{const n=Number(String(v??'').trim().replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:0};
+const uid8=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fx=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+const blob=id=>window.__blob(id);
+const today=()=>ymd(new Date());
+const ESTADOS={reservado:'Falta la seña',sena:'Seña enviada',confirmado:'Confirmado',atendido:'Atendido',ausente:'No vino'};
+const MOTIVOS=['Primera consulta','Control','Limpieza','Dolor o urgencia','Arreglo','Ortodoncia','Continuar tratamiento','Otro'];
+const motivos=()=>{const m=S.cfg?.motivos;return Array.isArray(m)&&m.length?m:MOTIVOS};
+const TRATS=['Consulta y diagnóstico','Limpieza','Arreglo (restauración)','Tratamiento de conducto','Extracción','Ortodoncia','Implante','Prótesis','Blanqueamiento','Control','Otro'];
+const MEDIOS=['Transferencia','Efectivo','Mercado Pago','Tarjeta de débito','Tarjeta de crédito'];
+const ENF=['Diabetes','Hipertensión','Problemas cardíacos','Toma anticoagulantes','Asma','Embarazo','Fuma','Sangrado al cepillarse'];
+const DEFD={on:1,a:'09:00',b:'13:00',c:'15:00',d:'19:00'};
+const LINK='https://claude.ai/artifact/GCbFX2RSdWwtstmn3nNobg';
+const DEF={interes:1,antic:10,semanal:0,desde:'08:00',hasta:'21:00',nombre:'Od. Natalia Sanesi',dir:'',tel:'',dur:30,sena:5000,alias:'',titular:'Natalia Sanesi',nota:'',staff:[],dias:{0:{...DEFD,on:0},1:DEFD,2:DEFD,3:DEFD,4:DEFD,5:DEFD,6:{on:0,a:'09:00',b:'13:00',c:'',d:''}}};
+const ICON={
+ inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+ turno:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ trat:'<path d="M12 5c-2.5-2-7-2-8.5 1.5S4 12 5 15s1 6 3 6 2-4 3-5.5c.5-1 1.5-1 2 0 1 1.5 1 5.5 3 5.5s2-3 3-6 2-5.5.5-8.5S14.5 3 12 5z"/>',
+ pagos:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M7 15h4"/>',
+ ficha:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+ agenda:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/>',
+ pacientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2 .7 3.3 2.7 3.5 6"/>',
+ planilla:'<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M3.5 14h17M9.5 4v16"/>',
+ abrir:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
+ consultas:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+ ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const TOOTH='<svg class="deco" viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M32 12c-6-5-17-5-21 3-4 8 0 15 2 22 2 6 2 15 7 15 4 0 5-7 7-12 1-3 3-4 5-4s4 1 5 4c2 5 3 12 7 12 5 0 5-9 7-15 2-7 6-14 2-22-4-8-15-8-21-3z"/></svg>';
+
+const S={ppres:[],mypres:[],dias:{},oday:'',tab:'',role:'',draft:{},turnos:{},me:null,myTrat:[],myPagos:[],perfiles:{},pid:null,ptrat:[],ppagos:[],plan:null,pick:{},aday:'',got:{},q:''};
+let db=null,user=null,assets=null,downloads=null,unsubP=[],subPerf=null;
+
+const cfg=()=>{const c=S.cfg||{};return {...DEF,...c,dias:{...DEF.dias,...(c.dias||{})},staff:c.staff||[]}};
+const ROLES={odontologo:'Odontóloga/o',asistente:'Asistente',admin:'Administración'};
+const PERM={titular:['clin','agenda','planilla','ajustes','audit'],odontologo:['clin','agenda','planilla'],asistente:['agenda'],admin:['agenda','planilla','ajustes','audit']};
+const rolDe=u=>{if(!u)return null;if(u===S.uid&&S.owner)return 'titular';const c=cfg();return (c.roles||{})[u]||(c.staff.includes(u)?'odontologo':null)};
+const miRol=()=>rolDe(S.uid);
+const puede=a=>(PERM[miRol()]||[]).includes(a);
+const isStaff=()=>!!miRol();
+const waNum=t=>{let d=String(t||'').replace(/\D/g,'').replace(/^0/,'');if(!d)return '';if(!d.startsWith('54'))d='549'+d;return d};
+const waLink=(t,msg)=>'https://wa.me/'+waNum(t)+(msg?'?text='+encodeURIComponent(msg):'');
+const okUrl=u=>/^https:\/\/\S+$/i.test(String(u||''));
+const role=()=>isStaff()&&S.role!=='pac'?'od':'pac';
+const turnosArr=()=>Object.entries(S.turnos).map(([id,t])=>({id,...t})).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+const tStart=t=>at(t.fecha,t.hora);
+const activo=t=>['reservado','sena','confirmado'].includes(t.estado);
+const myTurnos=()=>turnosArr().filter(t=>t.p===S.uid);
+const proximo=()=>myTurnos().find(t=>activo(t)&&tStart(t)>Date.now()-60*60e3);
+const MAXT=2,misActivos=()=>myTurnos().filter(t=>activo(t)&&tStart(t)>Date.now()-60*60e3);
+const nombre=pid=>S.perfiles[pid]?.nombre||(pid===S.uid&&S.me?.nombre)||'Paciente sin ficha';
+
+/* ---------- toast + sonido ---------- */
+let ac=null;
+addEventListener('pointerdown',()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}},true);
+function ding(n=2){try{if(!ac)return;const t0=ac.currentTime;for(let i=0;i<n;i++){[880,1320].forEach((f,j)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;const s=t0+i*.55+j*.16;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.28,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.5);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.55)})}}catch(e){}}
+/* aviso fuerte de turno: melodía de ~8 segundos, volumen alto, con vibración */
+function sirena(){try{if(navigator.vibrate)navigator.vibrate([600,200,600,200,600,200,900])}catch(e){}try{if(!ac)return;const t0=ac.currentTime+.05,comp=ac.createDynamicsCompressor(),out=ac.createGain();comp.threshold.value=-10;comp.ratio.value=4;out.gain.value=1;comp.connect(out).connect(ac.destination);
+ const mel=[988,1319,1568,1319];
+ for(let r=0;r<4;r++)mel.forEach((f,j)=>{const s=t0+r*2+j*.3;[['square',f,.32],['triangle',f/2,.5]].forEach(([ty,fr,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=fr;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.02);g.gain.setValueAtTime(v,s+.22);g.gain.exponentialRampToValueAtTime(.001,s+.29);o.connect(g).connect(comp);o.start(s);o.stop(s+.3)})})}catch(e){}}
+function toast(msg,ring){const d=document.createElement('div');d.textContent=msg;if(ring)d.className='ring';const w=$('#toast');w.append(d);while(w.children.length>2)w.firstElementChild.remove();setTimeout(()=>d.remove(),ring?9000:3500)}
+function alarma(titulo,cuerpo,fuerte){fuerte?sirena():ding(3);toast(titulo+' · '+cuerpo,true);try{if(window.Notification&&Notification.permission==='granted')new Notification(titulo,{body:cuerpo,requireInteraction:!!fuerte,vibrate:[600,200,600,200,900]})}catch(e){}}
+const RESP_DEF='¡Hola! La consulta para evaluación, diagnóstico y tratamiento se realiza de manera presencial para poder dar un presupuesto acorde a cada caso clínico.';
+const COND_DEF='• La consulta para evaluación, diagnóstico y tratamiento se realiza de manera presencial, para poder dar un presupuesto acorde a cada caso clínico.\n• No atiendo por obras sociales: la atención es solo particular.\n• Valor de la consulta: {consulta}.\n• Para reservar el turno se paga una seña de {sena}. Si no venís sin avisar, la seña no se devuelve.\n• Si no podés venir, cancelá el turno desde la app con al menos 24 horas de anticipación.\n• Los turnos especiales se piden con al menos {antic} días de anticipación.\n• Los tratamientos en cuotas se pagan del 1 al 10 de cada mes. Después del día 10 se suma un {interes}% por día de atraso.\n• Dirección: {dir}.';
+function relleno(x){const c=cfg();return String(x||'').replace(/\{consulta\}/g,+c.consulta?money(+c.consulta):'a consultar').replace(/\{sena\}/g,money(+c.sena||0)).replace(/\{interes\}/g,c.interes??1).replace(/\{antic\}/g,c.antic??10).replace(/\{dir\}/g,c.dir||'a confirmar').replace(/\{nombre\}/g,c.nombre||'').replace(/\{tel\}/g,c.tel||'')}
+const respAuto=()=>relleno((cfg().autoResp||'').trim()||RESP_DEF),condTxt=()=>relleno((cfg().cond||'').trim()||COND_DEF);
+const msgPend=p=>{const m=p?.msgs||[];let i=m.length-1;while(i>=0&&m[i].de==='auto')i--;return i>=0&&m[i].de==='pac'};
+function hilo(ms,od){if(!ms?.length)return `<p class="empty">Todavía no hay mensajes.</p>`;let dPrev='';
+ return `<div class="wa-body">${ms.map(m=>{const d=new Date(m.ts),dia=ymd(d),mine=od?m.de==='od':m.de==='pac';let sep='';if(dia!==dPrev){dPrev=dia;sep=`<div class="wa-day"><span>${dia===today()?'Hoy':esc(fCorta(dia))}</span></div>`}
+  return sep+`<div class="msg ${m.de} ${mine?'me':'them'}">${m.de==='auto'?'<small class="wa-who">Respuesta automática</small>':''}<p>${esc(m.txt)}</p><span class="wa-t">${pad(d.getHours())}:${pad(d.getMinutes())}${mine?' ✓✓':''}</span></div>`}).join('')}</div>`}
+function vConsultas(){
+ if(S.chat&&S.perfiles[S.chat])return chatView(S.chat);
+ const cs=Object.entries(S.perfiles).filter(([,p])=>(p.msgs||[]).length).map(([pid,p])=>({pid,p,ult:p.msgs[p.msgs.length-1],pend:msgPend(p)})).sort((a,b)=>b.ult.ts-a.ult.ts);
+ const it=c=>{const u=c.p.msgs.filter(m=>m.de!=='auto').pop()||c.ult,d=new Date(c.ult.ts),hoy=ymd(d)===today();const ini=(nombre(c.pid)||'?').trim()[0]||'?';
+  return `<button class="wa-it ${c.pend?'pend':''}" data-a="chat" data-p="${esc(c.pid)}"><span class="wa-av">${esc(ini.toUpperCase())}</span><span class="wa-mid"><b>${esc(nombre(c.pid))}</b><small>${u.de==='od'?'Vos: ':''}${esc(u.txt.slice(0,80))}</small></span><span class="wa-r"><small>${hoy?pad(d.getHours())+':'+pad(d.getMinutes()):esc(fCorta(ymd(d)))}</small>${c.pend?'<b>1</b>':''}</span></button>`};
+ const pe=cs.filter(c=>c.pend),re=cs.filter(c=>!c.pend);
+ return `<h1>Consultas</h1><h2>Consultas a responder${pe.length?` (${pe.length})`:''}</h2>${pe.length?`<div class="wa-list">${pe.map(it).join('')}</div>`:'<p class="empty">No hay consultas sin responder.</p>'}
+ ${re.length?`<h2>Respondidas</h2><div class="wa-list">${re.map(it).join('')}</div>`:''}<p class="sm mute">Cada paciente recibe la respuesta automática al instante. Podés cambiarla en Ajustes.</p>`;
+}
+function chatView(pid){const p=S.perfiles[pid]||{};const ini=(nombre(pid)||'?').trim()[0]||'?';
+ return `<div class="wa"><div class="wa-top"><button class="wa-back" data-a="chatback" aria-label="Volver a consultas">‹</button><span class="wa-av">${esc(ini.toUpperCase())}</span><span class="wa-mid"><b>${esc(nombre(pid))}</b><small>${p.dni?'DNI '+esc(p.dni):'Paciente'}</small></span><button class="btn s line" data-a="verpac" data-p="${esc(pid)}">Ficha</button></div>
+ ${hilo(p.msgs||[],1)}
+ <form class="wa-send" data-form="resp" data-p="${esc(pid)}"><textarea name="txt" rows="1" required maxlength="1500" placeholder="Escribí una respuesta" aria-label="Respuesta"></textarea><button type="submit" aria-label="Enviar">➤</button></form></div>`}
+const AVISO_DEF='Tenés un turno asignado el {dia} a las {hora} con {nombre}. La dirección es {dir}.';
+function textoAviso(t,o){const c={...cfg(),...(o||{})};let x=(c.avisoTxt||'').trim()||AVISO_DEF;if(!c.dir)x=x.replace(/\s*La dirección es \{dir\}\.?/,'');return x.replace(/\{dia\}/g,fLarga(t.fecha)).replace(/\{hora\}/g,t.hora).replace(/\{dir\}/g,c.dir||'').replace(/\{nombre\}/g,c.nombre||'').replace(/\{tel\}/g,c.tel||'').replace(/\{motivo\}/g,t.motivo||'')}
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+/* ---------- recordatorios ---------- */
+const UMB=[[24*60,'Mañana tenés turno'],[180,'Tu turno es en menos de 3 horas'],[60,'Tu turno es en 1 hora'],[15,'Tu turno es en 15 minutos']];
+function recordar(){
+ if(!S.uid)return;
+ if(role()==='pac')for(const x of S.myTrat){const pl=plan(x,S.myPagos);if(pl.saldo<=0||!pl.n)continue;
+  if(pl.venc){const k=`mora_${x.id}_${today()}`;if(!lsGet(k)){lsSet(k,'1');alarma('Cuota vencida',`${x.titulo}: recargo de ${money(pl.mora)} por ${pl.dmax} día(s) de atraso`)}}
+  else if(pl.prox){const d=Math.round((at(pl.prox)-at(today()))/864e5);const k=`venc_${x.id}_${pl.prox}`;if(d>=0&&d<=3&&!lsGet(k)){lsSet(k,'1');alarma(d?`Tu cuota vence en ${d} día${d>1?'s':''}`:'Hoy vence tu cuota',`${x.titulo}: ${money(pl.cuota)}. Después del ${at(pl.prox).getDate()} se suma ${pl.pc}% por día.`)}}}
+ const t=proximo();
+ if(t){const min=(tStart(t)-Date.now())/60e3;
+  if(min>0){let hit=null;for(const[u,txt]of UMB){const k=`rec_${t.id}_${u}`;if(min<=u&&!lsGet(k)){lsSet(k,'1');hit=u===1440?(t.fecha===today()?'Hoy tenés turno':'Mañana tenés turno'):txt}}
+   if(hit)alarma(hit,textoAviso(t),1)}}
+ if(role()==='od'){const hoy=today();for(const x of turnosArr()){if(x.fecha!==hoy||x.estado!=='confirmado')continue;const min=(tStart(x)-Date.now())/60e3;const k=`reco_${x.id}`;if(min>0&&min<=10&&!lsGet(k)){lsSet(k,'1');alarma('Próximo paciente',`${nombre(x.p)} a las ${x.hora}`)}}}
+}
+setInterval(recordar,30e3);
+
+/* ---------- turnos disponibles ---------- */
+function slotsDe(f){
+ const dd=S.dias[f];if(dd)return [...(dd.horas||[])].sort();
+ const c=cfg(),r=c.dias[at(f).getDay()];if(!+c.semanal||!r||!+r.on)return[];
+ const dur=Math.max(10,+c.dur||30),out=[];
+ for(const[a,b]of[[r.a,r.b],[r.c,r.d]]){if(!a||!b)continue;let m=at(f,a).getTime();const fin=at(f,b).getTime();
+  while(m+dur*60e3<=fin){const d=new Date(m);out.push(`${pad(d.getHours())}:${pad(d.getMinutes())}`);m+=dur*60e3}}
+ return out;
+}
+const idTurno=(f,h)=>f+'_'+h.replace(':','');
+const libre=(f,h)=>!S.turnos[idTurno(f,h)]&&at(f,h)>Date.now()+30*60e3;
+function proxDias(n=28){const out=[],d=new Date();d.setHours(0,0,0,0);for(let i=0;i<n;i++){const f=ymd(d);const s=slotsDe(f);if(s.length)out.push({f,libres:s.filter(h=>libre(f,h)).length});d.setDate(d.getDate()+1)}return out}
+
+function picker(ctx){
+ const dias=proxDias();const p=S.pick;
+ if(!p.f||!dias.some(d=>d.f===p.f))p.f=(dias.find(d=>d.libres)||{}).f;
+ if(!dias.length)return '<p class="note">El consultorio todavía no tiene días de atención cargados.</p>';
+ const hs=p.f?slotsDe(p.f):[];
+ return `<div class="days" role="group" aria-label="Elegí el día">${dias.map(d=>{const x=at(d.f);return `<button data-a="pday" data-f="${d.f}" aria-pressed="${d.f===p.f}" ${d.libres?'':'disabled'}>${DIAS[x.getDay()].slice(0,3)}<b>${x.getDate()}</b>${MESES[x.getMonth()].slice(0,3)}</button>`}).join('')}</div>
+ ${p.f?`<p class="sm mute">${esc(fLarga(p.f))} · tocá un horario</p><div class="slots">${hs.map(h=>`<button data-a="phora" data-h="${h}" aria-pressed="${p.h===h&&p.hf===p.f}" ${libre(p.f,h)?'':'disabled'}>${h}</button>`).join('')}</div>`:''}
+ ${p.h&&p.hf===p.f?`<div class="card" style="margin-top:14px"><h3>${esc(fLarga(p.f))} a las ${p.h}</h3>
+  <label for="pmot">Motivo</label><select id="pmot"><option value="" ${p.m?'':'selected'} disabled>Elegí el motivo de la consulta</option>${motivos().map(m=>`<option ${p.m===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
+  ${ctx.pac&&cfg().sena>0?`<p class="sm mute" style="margin-top:10px">Para confirmar el turno se pide una seña de <b>${money(cfg().sena)}</b>. Después de reservar te mostramos los datos para transferir y subís el comprobante.</p>`:''}
+  <div class="row" style="margin-top:12px"><button class="btn acc" data-a="reservar" data-p="${esc(ctx.p)}">${ctx.pac?'Reservar turno':'Dar este turno'}</button></div></div>`:''}`;
+}
+
+/* ---------- tratamiento y cuotas ---------- */
+function plan(t,pagos){
+ const ps=pagos.filter(p=>p.trat===t.id),pagado=ps.reduce((a,p)=>a+(+p.monto||0),0);
+ const total=+t.total||0,entrega=ps.filter(p=>p.entrega).reduce((a,p)=>a+(+p.monto||0),0);
+ const saldo=Math.max(0,total-pagado),n=+t.cuotas||0,fin=Math.max(0,total-entrega),cuota=n>0?Math.ceil(fin/n):0;
+ let pagas=cuota>0?Math.max(0,Math.min(n,Math.floor((pagado-entrega)/cuota+1e-6))):0;if(saldo<=0)pagas=n;
+ let prox=null;if(saldo>0){const b=at(t.fecha);prox=ymd(new Date(b.getFullYear(),b.getMonth()+1+(n?pagas:0),Math.min(+t.dia||10,28)))}
+ const pc=Number.isFinite(+cfg().interes)?+cfg().interes:1;let mora=0,venc=0,dmax=0,deuda=0;
+ if(n&&cuota>0&&saldo>0){const b=at(t.fecha),hoy=at(today()),parcial=Math.max(0,(pagado-entrega)-pagas*cuota);
+  for(let i=pagas;i<n;i++){const v=new Date(b.getFullYear(),b.getMonth()+1+i,Math.min(+t.dia||10,28)),d=Math.round((hoy-v)/864e5);if(d<=0)break;const resto=i===pagas?Math.max(0,cuota-parcial):cuota;venc++;dmax=Math.max(dmax,d);deuda+=resto;mora+=Math.round(resto*pc/100*d)}}
+ const recPag=ps.reduce((a,x)=>a+(+x.recargo||0),0);
+ return {pagado,saldo,total,cuota,n,pagas,prox,entrega,mora,venc,dmax,deuda:Math.min(deuda,saldo),recPag,pc,pct:total?Math.min(100,pagado/total*100):100};
+}
+function galeria(fs,tit){return fs.length?`<p class="sm" style="margin:10px 0 0"><b>${tit}</b></p><div class="ph" style="margin-top:4px">${fs.map(f=>`<button data-a="foto" data-id="${esc(f.id)}" aria-label="Ver ${tit.toLowerCase()}"><img src="${blob(f.id)}" alt="${tit}" loading="lazy"></button>`).join('')}</div>`:''}
+function odontograma(trats){
+ const m={};for(const t of trats)for(const n of t.piezas||[])(m[n]||(m[n]=[])).push(t);
+ const ks=Object.keys(m);if(!ks.length)return '';
+ const cel=a=>a.map(n=>`<span class="${m[n]?'on':''}" title="${m[n]?esc(m[n].map(t=>t.titulo).join(', ')):''}">${n}</span>`).join('');
+ return `<h2>Odontograma</h2><div class="card"><div class="teeth og">${cel([18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28])}<i class="gap"></i>${cel([48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38])}</div>
+ <div class="sm" style="margin-top:8px">${ks.sort().map(n=>`<p style="margin:2px 0"><b>${esc(n)}:</b> ${m[n].map(t=>esc(t.titulo)+' ('+esc(fCorta(t.fecha))+')').join(' · ')}</p>`).join('')}</div></div>`;
+}
+const moraTxt=pl=>pl.venc?`<p class="alert sm">${pl.venc} cuota${pl.venc>1?'s':''} vencida${pl.venc>1?'s':''} (${money(pl.deuda)}) · ${pl.dmax} día${pl.dmax>1?'s':''} de atraso · recargo por mora <b>${money(pl.mora)}</b> (${pl.pc}% por día)</p>`:'';
+function tratCard(t,pagos,od,pid){
+ const pl=plan(t,pagos);
+ return `<div class="card"><div class="row"><h3 class="grow">${esc(t.titulo)}</h3><span class="chip">${esc(fCorta(t.fecha))}</span></div>
+ ${od&&t.piezas?.length?`<p class="sm"><b>Piezas:</b> ${t.piezas.map(esc).join(', ')}</p>`:''}
+ ${t.detalle?`<p>${esc(t.detalle)}</p>`:''}
+ ${t.indic?`<div class="note sm"><b>Indicaciones:</b> ${esc(t.indic)}</div>`:''}
+ ${galeria((t.fotos||[]).filter(f=>f.tipo!=='rx'),'Fotos')}${galeria((t.fotos||[]).filter(f=>f.tipo==='rx'),'Radiografías')}
+ ${od?`<div class="row" style="margin-top:8px"><button class="btn s line" data-a="mtrat" data-p="${esc(pid)}" data-t="${esc(t.id)}">Editar</button></div>`:''}
+ </div>`;
+}
+
+/* ---------- vistas del paciente ---------- */
+function vPacInicio(){
+ const c=cfg(),t=proximo(),me=S.me;
+ let h=`<h1>Hola${me?.nombre?', '+esc(me.nombre.split(' ')[0]):''}</h1>`;
+ let b1='',b2='',b3='';
+ /* 1. próximo turno */
+ if(t){const st=t.estado;b1+=`<div class="hero">${TOOTH}<div class="row"><span class="chip ${st}">${ESTADOS[st]}</span></div>
+  <p class="mute" style="margin:10px 0 0">Próximo turno</p><div class="big">${esc(fLarga(t.fecha))}</div><p style="font-size:22px;font-weight:700;margin:0 0 4px">${esc(t.hora)} hs · ${esc(t.motivo||'')}</p>
+  <p class="mute">${esc(c.nombre)}${c.dir?' · '+esc(c.dir):''}</p>
+  <div class="row" style="position:relative;margin-top:12px"><button class="btn w" data-a="ics" data-id="${esc(t.id)}">Agregar a mi calendario</button><a class="btn ghost" href="${gcal(t)}" target="_blank" rel="noopener">Google Calendar</a><button class="btn ghost" data-a="cancelar" data-id="${esc(t.id)}">Cancelar turno</button></div></div>`;
+ }else b1+=`<div class="card"><p class="mute sm" style="margin:0">Próximo turno</p><h3 style="font-size:22px">No tenés turnos pedidos</h3></div>`;
+ /* 2. saldo pendiente */
+ const ds=S.myTrat.map(x=>({x,pl:plan(x,S.myPagos)})).filter(o=>o.pl.saldo>0);
+ const sal=ds.reduce((a,o)=>a+o.pl.saldo,0),mora=ds.reduce((a,o)=>a+o.pl.mora,0),venc=ds.reduce((a,o)=>a+o.pl.deuda,0);
+ const prox=ds.map(o=>o.pl).filter(p=>p.prox&&!p.venc).sort((a,b)=>a.prox.localeCompare(b.prox))[0];
+ b2+=`<div class="card ${venc?'pend':''}"><p class="mute sm" style="margin:0">Saldo pendiente</p>`;
+ if(!ds.length)b2+=`<h3 style="font-size:22px">No tenés saldo pendiente</h3></div>`;
+ else{b2+=`<div class="row" style="align-items:baseline"><b style="font-size:36px;line-height:1.1">${money(sal+mora)}</b>${mora?`<span class="sm" style="color:var(--acc2)">incluye ${money(mora)} de recargo</span>`:''}</div>
+  ${venc?`<p class="alert sm">Tenés ${money(venc)} vencido${mora?` + ${money(mora)} de recargo`:''}.</p>`:prox?`<p class="sm mute">Próxima cuota ${money(prox.cuota)} · vence ${esc(fCorta(prox.prox))}</p>`:''}
+  ${ds.length>1?`<p class="sm mute">${ds.map(o=>esc(o.x.titulo)+' '+money(o.pl.saldo)).join(' · ')}</p>`:`<p class="sm mute">${esc(ds[0].x.titulo)}${ds[0].pl.n?` · cuota ${Math.min(ds[0].pl.pagas+1,ds[0].pl.n)} de ${ds[0].pl.n}`:''}</p>`}
+  <div class="row" style="margin-top:8px"><button class="btn acc" data-a="mavisopago" data-t="${esc(ds[0].x.id)}">${venc?'Pagar lo vencido':ds[0].pl.n?'Pagar cuota':'Pagar'}</button><button class="btn alt" data-a="mavisopago" data-t="${esc(ds[0].x.id)}" data-parcial="1">Pago parcial</button><button class="btn line" data-a="tab" data-t="pagos">Ver detalle</button></div></div>`}
+ /* 3. sacar nuevo turno */
+ const act=misActivos();
+ if(act.length<MAXT){const pr=proxDias().find(d=>d.libres);const hs=pr?slotsDe(pr.f).filter(x=>libre(pr.f,x)):[];
+  b3+=`<div class="card"><p class="mute sm" style="margin:0">Sacar nuevo turno</p>`+(pr?`<h3 style="font-size:20px">${esc(pr.f===today()?'Hoy, '+fLarga(pr.f).split(' ').slice(1).join(' '):fLarga(pr.f))}</h3>
+  <div class="row" style="margin-top:8px">${hs.map(x=>`<button class="btn alt" data-a="quick" data-f="${pr.f}" data-h="${x}">${x}</button>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="btn line" data-a="tab" data-t="turno">Ver otros días o pedir uno especial</button></div>`:`<p class="sm mute">Ahora no hay horarios libres. Podés pedir un día y horario en particular.</p><button class="btn line" data-a="tab" data-t="turno">Pedir un turno</button>`)+`</div>`}
+ if(t)b1+=senaBox(t);
+ /* tres botones 3D */
+ const sumT=t?`${fLarga(t.fecha).replace(/^./,x=>x.toUpperCase())} · ${t.hora} hs`:'No tenés turnos pedidos';
+ const sumS=ds.length?money(sal+mora)+(venc?' · hay cuotas vencidas':''):'Sin saldo pendiente';
+ const pr3=proxDias().find(d=>d.libres),sumN=act.length>=MAXT?`Ya tenés ${MAXT} turnos pedidos`:pr3?`Hay turnos libres ${pr3.f===today()?'hoy':'el '+fCorta(pr3.f)}`:'Pedí un día y horario';
+ const sel=S.home||'';
+ const BT=[['turno','Próximo turno',sumT,'turno',t?.estado==='reservado'],['saldo','Saldo pendiente',sumS,'pagos',!!venc],['nuevo','Sacar nuevo turno',sumN,'abrir',false]];
+ const PAN={turno:b1,saldo:b2,nuevo:b3};
+ h+=`<div class="b3w">${BT.map(([k,tit,sub,ic,alerta])=>`<div><button class="b3d b3-${k}" data-a="home" data-k="${k}" aria-expanded="${sel===k}" aria-controls="pan-${k}"><span class="b3i">${svg(ic)}</span><span class="b3t"><b>${tit}</b><small>${esc(sub)}</small></span><span class="b3c" aria-hidden="true">›</span>${alerta?'<i class="b3a" aria-label="Requiere atención">!</i>':''}</button>${sel===k?`<div class="b3p" id="pan-${k}">${PAN[k]}</div>`:''}</div>`).join('')}</div>`;
+ const nr=(S.me?.msgs||[]).filter(m=>m.de==='od'&&m.ts>(+lsGet('leido_'+S.uid)||0)).length;
+ h+=`<div class="row" style="margin-top:14px"><button class="btn alt" data-a="mcons" style="flex:1">💬 Hacer una consulta${nr?` <b class="chip sena">${nr} nueva${nr>1?'s':''}</b>`:''}</button><button class="btn line" data-a="mcond" style="flex:1">📋 Condiciones de atención</button></div>`;
+ /* resto */
+ const pe=(S.me?.estudios||[]).filter(e=>e.estado==='pedido');
+ if(pe.length)h+=`<div class="card pend"><h3>La odontóloga te pidió ${pe.length>1?'estudios':'un estudio'}</h3><p>${pe.map(e=>esc(e.tipo)).join(' · ')}</p><button class="btn s acc" data-a="tab" data-t="trat">Subirlo ahora</button></div>`;
+ if(t)h+=`<div class="card"><h3>Recordatorios con sonido</h3><p class="sm mute">Con la app abierta suena un aviso el día anterior, 3 horas, 1 hora y 15 minutos antes. Para que te avise con la app cerrada, agregá el turno a tu calendario.</p><button class="btn s alt" data-a="avisos">${lsGet('avisos')?'Avisos activados · probar sonido':'Activar avisos sonoros'}</button></div>`;
+ return h;
+}
+function gcal(t){const c=cfg(),s=at(t.fecha,t.hora),e=new Date(s.getTime()+(+c.dur||30)*60e3);let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
+ return esc('https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Turno con '+c.nombre,dates:fx(s)+'/'+fx(e),ctz:tz,details:t.motivo||'',location:c.dir||''}))}
+function senaBox(t){
+ const c=cfg();
+ if(t.estado==='reservado')return `<div class="card pend"><h3>Falta la seña para confirmar</h3><p>Transferí <b>${money(c.sena)}</b>${c.alias?` al alias <b>${esc(c.alias)}</b>`:''}${c.titular?` (a nombre de ${esc(c.titular)})`:''} y subí la foto del comprobante.</p>
+ <div class="row">${c.alias?`<button class="btn s alt" data-a="copiar" data-v="${esc(c.alias)}">Copiar alias</button>`:''}${okUrl(c.mp)?`<a class="btn s acc" href="${esc(c.mp)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a>`:''}</div>
+ <label for="comp">Foto del comprobante</label><input id="comp" type="file" accept="image/*" data-a="comp" data-id="${esc(t.id)}"></div>`;
+ if(t.estado==='sena')return `<div class="card"><h3>Comprobante enviado</h3><p class="sm mute">La odontóloga lo revisa y te confirma el turno. Te va a sonar un aviso cuando esté confirmado.</p>${t.comp?`<button class="btn s line" data-a="foto" data-id="${esc(t.comp)}">Ver mi comprobante</button>`:''}</div>`;
+ return '';
+}
+function vPacTurno(){
+ const t=proximo();let h=`<h1>Turnos</h1>`;
+ if(!S.me?.nombre)return h+`<div class="card"><h3>Primero completá tu ficha</h3><p class="mute">La odontóloga necesita tus datos y tu historia médica antes del primer turno.</p><button class="btn" data-a="tab" data-t="ficha">Completar ficha</button></div>`;
+ if(t)h+=`<div class="card"><p class="mute sm" style="margin:0">Tu turno</p><h3 style="font-size:22px">${esc(fLarga(t.fecha))} · ${esc(t.hora)} hs</h3><span class="chip ${t.estado}">${ESTADOS[t.estado]}</span></div>`+senaBox(t)+`<div class="row"><button class="btn del" data-a="cancelar" data-id="${esc(t.id)}">Cancelar turno</button></div><p class="sm mute" style="margin-top:8px">Para cambiar el día, cancelá este turno y sacá otro.</p>`;
+ const act=misActivos();
+ for(const x of act.slice(1))h+=`<div class="card"><p class="mute sm" style="margin:0">Otro turno</p><h3>${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</h3><div class="row"><span class="chip ${x.estado}">${ESTADOS[x.estado]}</span><button class="btn s del" data-a="cancelar" data-id="${esc(x.id)}">Cancelar</button></div></div>`+senaBox(x);
+ if(act.length<MAXT)h+=`<h2>${t?'Sacar otro turno':'Sacar turno'}</h2><p class="mute">Elegí el día y el horario que te quede cómodo.</p>`+picker({pac:1,p:S.uid})+solicitudBox();
+ else h+=misSolicitudes();
+ const pas=myTurnos().filter(x=>!act.includes(x)).reverse();
+ if(pas.length)h+=`<h2>Historial de visitas</h2><div class="card list">${pas.map(x=>`<div class="it"><div class="grow"><b>${esc(fCorta(x.fecha))}</b> · ${esc(x.hora)} · ${esc(x.motivo||'')}</div><span class="chip ${x.estado}">${ESTADOS[x.estado]||esc(x.estado)}</span></div>`).join('')}</div>`;
+ return h;
+}
+const minSol=()=>{const d=new Date();d.setDate(d.getDate()+(+cfg().antic||10));return ymd(d)};
+const SOLEST={pendiente:['Esperando respuesta','sena'],aceptada:['Aceptada','atendido'],rechazada:['No se pudo','ausente']};
+function misSolicitudes(){const ls=[...(S.me?.sol||[])].reverse();if(!ls.length)return '';
+ return `<h2>Tus pedidos de turno</h2>`+ls.slice(0,5).map(x=>`<div class="card"><div class="row"><h3 class="grow">${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</h3><span class="chip ${SOLEST[x.estado]?.[1]||''}">${SOLEST[x.estado]?.[0]||esc(x.estado)}</span></div><p class="sm mute">${esc(x.motivo||'')}${x.nota?' · '+esc(x.nota):''}${x.resp?' · Respuesta: '+esc(x.resp):''}</p>${x.estado==='pendiente'?`<button class="btn s del" data-a="solcancel" data-id="${esc(x.id)}">Retirar pedido</button>`:''}</div>`).join('');}
+function solicitudBox(){
+ const pend=(S.me?.sol||[]).find(x=>x.estado==='pendiente'),dr=S.draft.sol||{},c=cfg();
+ let h=`<h2>¿Necesitás un día y horario en particular?</h2>`;
+ if(pend)return h+`<p class="mute">Ya tenés un pedido esperando respuesta.</p>`+misSolicitudes();
+ return h+`<div class="card"><p class="sm mute" style="margin-top:0">Pedilo con al menos <b>${+c.antic||10} días de anticipación</b>. La odontóloga lo revisa y te avisa si lo puede tomar.</p>
+ <form data-form="sol" data-draft="sol"><div class="f2"><div><label for="sf">Día</label><input id="sf" name="fecha" type="date" required min="${minSol()}" value="${esc(dr.fecha||'')}"></div>
+ <div><label for="sh">Horario</label><input id="sh" name="hora" type="time" required step="900" value="${esc(dr.hora||'')}"></div>
+ <div><label for="sm">Motivo</label><select id="sm" name="motivo" required><option value="" ${dr.motivo?'':'selected'} disabled>Elegí el motivo</option>${motivos().map(m=>`<option ${dr.motivo===m?'selected':''}>${esc(m)}</option>`).join('')}</select></div></div>
+ <label for="sn">Si no puede ese horario, ¿qué otro te sirve?</label><input id="sn" name="nota" placeholder="Ej.: cualquier hora después de las 17" value="${esc(dr.nota||'')}">
+ <div class="row" style="margin-top:12px"><button class="btn" type="submit">Pedir este turno</button></div></form></div>`+misSolicitudes();
+}
+const ESTUDIOS=['Radiografía panorámica','Radiografía periapical','Tomografía','Fotos','Análisis de laboratorio','Otro'];
+function archivos(fs){return `<div class="ph">${fs.map(f=>/pdf/i.test(f.ct||'')?`<a class="btn s line" href="${blob(f.id)}" target="_blank" rel="noopener">Ver PDF</a>`:`<button data-a="foto" data-id="${esc(f.id)}" aria-label="Ver estudio"><img src="${blob(f.id)}" alt="Estudio" loading="lazy"></button>`).join('')}</div>`}
+function estudiosView(p,od,pid){
+ const es=[...(p?.estudios||[])].reverse(),pend=es.filter(e=>e.estado==='pedido'),hechos=es.filter(e=>e.estado!=='pedido');
+ let h=`<h2>Estudios</h2>`;
+ if(od)h+=`<div class="row" style="margin-bottom:10px"><button class="btn s alt" data-a="mpedest" data-p="${esc(pid)}">Pedir un estudio</button></div>`;
+ h+=pend.map(e=>`<div class="card pend"><div class="row"><h3 class="grow">${esc(e.tipo)}</h3><span class="chip sena">${od?'Esperando que lo suba':'Te lo pidió la odontóloga'}</span></div>${e.nota?`<p class="sm">${esc(e.nota)}</p>`:''}<p class="sm mute">Pedido el ${esc(fCorta(e.fecha))}</p>
+  ${od?`<button class="btn s del" data-a="estdel" data-p="${esc(pid)}" data-id="${esc(e.id)}">Quitar pedido</button>`:`<label for="eu${esc(e.id)}">Subir foto o archivo</label><input id="eu${esc(e.id)}" type="file" accept="image/*,application/pdf" multiple data-a="estup" data-id="${esc(e.id)}">`}</div>`).join('');
+ h+=hechos.map(e=>`<div class="card"><div class="row"><h3 class="grow">${esc(e.tipo)}</h3><span class="chip">${esc(fCorta(e.subido||e.fecha))}</span></div>${e.nota?`<p class="sm mute">${esc(e.nota)}</p>`:''}${archivos(e.archivos||[])}</div>`).join('');
+ if(!od)h+=`<div class="card"><h3>Subir un estudio</h3><p class="sm mute">Si te hiciste una panorámica u otro estudio, sacale una foto y subila. La odontóloga la va a tener siempre a mano.</p>
+  <label for="etp">Qué estudio es</label><select id="etp">${ESTUDIOS.map(x=>`<option>${x}</option>`).join('')}</select>
+  <label for="enew">Foto o archivo</label><input id="enew" type="file" accept="image/*,application/pdf" multiple data-a="estup" data-id=""></div>`;
+ else if(!es.length)h+=`<p class="empty">Todavía no hay estudios.</p>`;
+ return h;
+}
+function vPacTrat(){
+ let h=`<h1>Mis tratamientos</h1>`+estudiosView(S.me,0);
+ if(!S.myTrat.length)return h+`<p class="empty">Acá vas a ver el detalle de cada tratamiento, con las fotos que cargue la odontóloga después de cada consulta.</p>`;
+ return h+`<h2>Detalle de cada consulta</h2><div class="tl">${S.myTrat.map(t=>tratCard(t,S.myPagos)).join('')}</div>`;
+}
+function reglaMora(trats){const t=trats.find(x=>+x.cuotas>0&&plan(x,S.ppagos.concat(S.myPagos)).saldo>0);if(!t)return '';const d=Math.min(+t.dia||10,28),pc=Number.isFinite(+cfg().interes)?+cfg().interes:1;
+ return `<p class="note sm">Las cuotas se pagan del 1 al ${d} de cada mes. Si no se paga hasta el ${d}, se suma un recargo de ${pc}% por día sobre la cuota vencida.</p>`}
+function vPagos(trats,pagos,avisos,od,pid){
+ const tot=trats.reduce((a,t)=>a+(+t.total||0),0),pag=pagos.reduce((a,p)=>a+(+p.monto||0),0);
+ let h=`<div class="kpi"><div><span>Total de tratamientos</span><b>${money(tot)}</b></div><div><span>Pagado</span><b>${money(pag)}</b></div><div><span>Saldo</span><b style="color:var(--acc2)">${money(Math.max(0,tot-pag))}</b></div></div>`;
+ const conSaldo=trats.filter(t=>plan(t,pagos).saldo>0);
+ if(conSaldo.length)h+=`<h2>Planes de pago</h2>`+reglaMora(trats)+conSaldo.map(t=>{const pl=plan(t,pagos);return `<div class="card"><div class="row"><h3 class="grow">${esc(t.titulo)}</h3><b>${money(pl.saldo)}</b></div><div class="bar"><i style="width:${pl.pct}%"></i></div>
+  <p class="sm mute">Total ${money(pl.total)}${pl.entrega?` · entrega ${money(pl.entrega)}`:''}${pl.n?` · ${pl.n} cuotas de ${money(pl.cuota)} · pagadas ${pl.pagas}`:''}${pl.prox?` · próximo vencimiento <b>${esc(fCorta(pl.prox))}</b>`:''}${pl.recPag?` · recargos cobrados ${money(pl.recPag)}`:''}</p>${moraTxt(pl)}
+  ${od?`<button class="btn s alt" data-a="mpago" data-p="${esc(pid)}" data-t="${esc(t.id)}">Registrar pago</button>`:`<button class="btn s alt" data-a="mavisopago" data-t="${esc(t.id)}">Informar un pago</button>`}</div>`}).join('');
+ const av=(avisos||[]).filter(a=>a.estado==='enviado');
+ if(av.length)h+=`<h2>${od?'Pagos informados por el paciente':'Pagos que informaste'}</h2>`+av.map(a=>avisoCard(a,od,pid)).join('');
+ h+=`<h2>Pagos registrados</h2>`;
+ if(!pagos.length)h+=`<p class="empty">Todavía no hay pagos.</p>`;
+ else h+=`<div class="card"><table class="stack"><thead><tr><th>Fecha</th><th>Concepto</th><th>Medio</th><th class="n">Monto</th></tr></thead><tbody>${[...pagos].sort((a,b)=>String(b.fecha).localeCompare(a.fecha)).map(p=>`<tr><td>${esc(fCorta(p.fecha))}</td><td>${esc(p.concepto||'')}${p.comp?` · <a href="${blob(p.comp)}" target="_blank" rel="noopener">comprobante</a>`:''}</td><td>${esc(p.medio||'')}</td><td class="n">${money(p.monto)}${+p.recargo?`<br><span class="sm" style="color:var(--acc2)">+ ${money(p.recargo)} mora</span>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+ return h;
+}
+function avisoCard(a,od,pid){
+ const t=(od?S.ptrat:S.myTrat).find(x=>x.id===a.trat);
+ return `<div class="card ${od?'pend':''}"><div class="row"><h3 class="grow">${money(a.monto)}${+a.recargo?' + '+money(a.recargo)+' mora':''} · ${esc(a.medio||'')}</h3><span class="chip sena">A revisar</span></div><p class="sm mute">${esc(fCorta(a.fecha))}${t?' · '+esc(t.titulo):''}</p>
+ <div class="row">${a.comp?`<button class="btn s line" data-a="foto" data-id="${esc(a.comp)}">Ver comprobante</button>`:''}${od?`<button class="btn s" data-a="avok" data-p="${esc(pid)}" data-id="${esc(a.id)}">Aceptar pago</button><button class="btn s del" data-a="avno" data-p="${esc(pid)}" data-id="${esc(a.id)}">Rechazar</button>`:''}</div></div>`;
+}
+function fichaForm(d,od){
+ const v=(k,def='')=>esc(S.draft.ficha?.[k]??d?.[k]??def);
+ const en=S.draft.ficha?.enf??d?.enf??[];
+ return `<form data-form="ficha" data-draft="ficha">
+ <div class="f2"><div><label for="fn">Nombre *</label><input id="fn" name="nom" required autocomplete="given-name" value="${v('nom',d?.nom??(d?.nombre||'').split(' ')[0])}"></div>
+ <div><label for="fap">Apellido *</label><input id="fap" name="ape" required autocomplete="family-name" value="${v('ape',d?.ape??(d?.nombre||'').split(' ').slice(1).join(' '))}"></div>
+ <div><label for="fd">DNI *</label><input id="fd" name="dni" required inputmode="numeric" value="${v('dni',window.__supa.dni())}"></div>
+ <div><label for="fb">Fecha de nacimiento *</label><input id="fb" name="nac" type="date" required value="${v('nac')}"></div></div>
+ <h2>Historia médica</h2>
+ <label for="fal">Alergias (medicamentos, anestesia, látex)</label><input id="fal" name="alergias" placeholder="Ninguna" value="${v('alergias')}">
+ <label for="fme">Medicación que toma</label><input id="fme" name="medic" placeholder="Ninguna" value="${v('medic')}">
+ <p style="margin:14px 0 2px;font-weight:600;font-size:14px">Marcá lo que corresponda</p>
+ <div class="f2">${ENF.map((e,i)=>`<label class="chk" for="enf${i}"><input type="checkbox" id="enf${i}" name="enf" value="${esc(e)}" ${en.includes(e)?'checked':''}> ${esc(e)}</label>`).join('')}</div>
+ <label for="fot">Otras enfermedades u operaciones</label><input id="fot" name="otras" value="${v('otras')}">
+ <label for="fmo">¿Qué te gustaría resolver?</label><textarea id="fmo" name="motivo">${v('motivo')}</textarea>
+ ${od?'':`<label class="chk" for="fcons" style="margin-top:14px"><input type="checkbox" id="fcons" name="consent" required ${d?.consent?'checked':''}> Acepto que el consultorio guarde mis datos personales y de salud para mi atención, turnos y pagos (leyes 25.326 y 26.529). Puedo pedir verlos, corregirlos o borrarlos cuando quiera.</label>`}
+ <div class="row" style="margin-top:16px"><button class="btn" type="submit">Guardar ficha</button>${od?'':`<span class="sm mute">Solo la ven vos y el consultorio.</span>`}</div></form>`;
+}
+function vPacFicha(){return `<h1>Mi ficha</h1>${S.me?'':'<p class="mute">Completala una sola vez. La odontóloga la ve antes de atenderte.</p>'}`+fichaForm(S.me)+`<h2>Tu sesión</h2><div class="card"><p class="sm mute" style="margin-top:0">Para agregar la app a la pantalla de inicio: en Android tocá ⋮ y "Instalar app"; en iPhone tocá Compartir y "Agregar a inicio".</p><button class="btn line" data-a="salir">Cerrar sesión</button></div>`}
+
+/* ---------- vistas de la odontóloga ---------- */
+function vAgenda(){
+ const all=turnosArr(),hoy=today();if(!S.aday)S.aday=hoy;
+ const senas=all.filter(t=>t.estado==='sena'),sinT=all.filter(t=>t.estado==='atendido'&&!t.trat);
+ const avisos=[];for(const[pid,p]of Object.entries(S.perfiles))for(const a of p.avisos||[])if(a.estado==='enviado')avisos.push({pid,a});
+ const sols=[];for(const[pid,p]of Object.entries(S.perfiles))for(const x of p.sol||[])if(x.estado==='pendiente')sols.push({pid,x});sols.sort((a,b)=>(a.x.fecha+a.x.hora).localeCompare(b.x.fecha+b.x.hora));
+ let h=`<h1>Agenda</h1>`;
+ const hoyT=all.filter(t=>t.fecha===hoy&&t.estado!=='ausente');
+ h+=`<div class="kpi"><div><span>Turnos hoy</span><b>${hoyT.length}</b></div><div><span>Señas a revisar</span><b style="color:var(--acc2)">${senas.length}</b></div><div><span>Pagos informados</span><b>${avisos.length}</b></div><div><span>Falta cargar tratamiento</span><b>${sinT.length}</b></div></div>`;
+ if(senas.length)h+=`<h2>Señas a revisar</h2>`+senas.map(t=>turnoRow(t,1)).join('');
+ if(sols.length)h+=`<h2>Pedidos de turno</h2>`+sols.map(({pid,x})=>{const oc=S.turnos[idTurno(x.fecha,x.hora)];return `<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))}</h3><span class="chip sena">Pide turno</span></div><p style="margin:4px 0"><b>${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</b> · ${esc(x.motivo||'')}</p>${x.nota?`<p class="sm mute">Alternativa: ${esc(x.nota)}</p>`:''}${oc?`<p class="alert sm">Ese horario ya lo tiene ${esc(nombre(oc.p))}.</p>`:''}<div class="row"><button class="btn s" data-a="solok" data-p="${esc(pid)}" data-id="${esc(x.id)}" ${oc?'disabled':''}>Dar este turno</button><button class="btn s del" data-a="solno" data-p="${esc(pid)}" data-id="${esc(x.id)}">Rechazar o proponer otro</button></div></div>`}).join('');
+ const cons=Object.entries(S.perfiles).filter(([,p])=>msgPend(p));
+ if(cons.length)h+=`<div class="card pend"><div class="row"><h3 class="grow">💬 ${cons.length} consulta${cons.length>1?'s':''} a responder</h3><button class="btn s" data-a="tab" data-t="consultas">Ver</button></div></div>`;
+ if(cons.length)h+=`<h2>Consultas sin responder</h2>`+cons.map(([pid,p])=>{const m=p.msgs.filter(x=>x.de==='pac').pop();return `<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))}</h3><span class="chip sena">Ya recibió la respuesta automática</span></div><p>${esc(m.txt)}</p><button class="btn s" data-a="verpac" data-p="${esc(pid)}">Responder</button></div>`}).join('');
+ if(avisos.length)h+=`<h2>Pagos informados</h2>`+avisos.map(({pid,a})=>`<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))} · ${money(a.monto)}${+a.recargo?' + '+money(a.recargo)+' mora':''}</h3><span class="chip sena">A revisar</span></div><p class="sm mute">${esc(fCorta(a.fecha))} · ${esc(a.medio||'')}</p><div class="row">${a.comp?`<button class="btn s line" data-a="foto" data-id="${esc(a.comp)}">Ver comprobante</button>`:''}<button class="btn s" data-a="avok" data-p="${esc(pid)}" data-id="${esc(a.id)}">Aceptar pago</button><button class="btn s del" data-a="avno" data-p="${esc(pid)}" data-id="${esc(a.id)}">Rechazar</button></div></div>`).join('');
+ if(sinT.length)h+=`<h2>Atendidos sin tratamiento cargado</h2>`+sinT.map(t=>turnoRow(t,1)).join('');
+ const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-1);const dias=[];
+ for(let i=0;i<22;i++){const f=ymd(d);dias.push({f,n:all.filter(t=>t.fecha===f).length,on:slotsDe(f).length});d.setDate(d.getDate()+1)}
+ h+=`<h2>Por día</h2><div class="days" role="group" aria-label="Día de la agenda">${dias.map(x=>{const z=at(x.f);return `<button data-a="aday" data-f="${x.f}" aria-pressed="${x.f===S.aday}">${x.f===hoy?'hoy':DIAS[z.getDay()].slice(0,3)}<b>${z.getDate()}</b>${x.n?x.n+' turno'+(x.n>1?'s':''):(x.on?'libre':'cerrado')}</button>`}).join('')}</div>
+ <div class="row" style="margin-bottom:10px"><label for="adate" class="sm" style="margin:0">Otra fecha</label><input id="adate" type="date" style="width:auto" value="${S.aday}" data-a="adate"></div>`;
+ const del=all.filter(t=>t.fecha===S.aday);
+ h+=`<h3 style="margin-top:6px">${esc(fLarga(S.aday))}</h3>`;
+ h+=del.length?del.map(t=>turnoRow(t)).join(''):`<p class="empty">Sin turnos este día.</p>`;
+ return h;
+}
+function turnoRow(t,showDate){
+ const pf=S.perfiles[t.p],st=t.estado,id=esc(t.id),p=esc(t.p);
+ let acts='';
+ if(st==='reservado')acts=`<button class="btn s alt" data-a="est" data-id="${id}" data-e="confirmado">Confirmar sin seña</button><button class="btn s del" data-a="cancelar" data-id="${id}">Cancelar</button>`;
+ if(st==='sena')acts=`${t.comp?`<button class="btn s line" data-a="foto" data-id="${esc(t.comp)}">Ver comprobante</button>`:''}<button class="btn s" data-a="est" data-id="${id}" data-e="confirmado">Confirmar seña</button><button class="btn s del" data-a="rechsena" data-id="${id}">Rechazar</button>`;
+ if(st==='confirmado')acts=`<button class="btn s" data-a="est" data-id="${id}" data-e="atendido">Asistió</button><button class="btn s alt" data-a="est" data-id="${id}" data-e="ausente">No vino</button><button class="btn s del" data-a="cancelar" data-id="${id}">Cancelar</button>`;
+ if(['reservado','confirmado'].includes(st)&&pf?.tel)acts+=`<a class="btn s line" href="${esc(waLink(pf.tel,`Hola ${(pf.nombre||'').split(' ')[0]}, te recuerdo tu turno con ${cfg().nombre} el ${fLarga(t.fecha)} a las ${t.hora} hs.${st==='reservado'&&cfg().sena?` Para confirmarlo falta la seña de ${money(cfg().sena)}${cfg().alias?' al alias '+cfg().alias:''}.`:''}`))}" target="_blank" rel="noopener">Recordar por WhatsApp</a>`;
+ if(st==='atendido')acts=!puede('clin')?(t.trat?`<span class="sm mute">Tratamiento cargado</span>`:`<span class="sm mute">Falta cargar el tratamiento</span>`):t.trat?`<span class="sm mute">Tratamiento cargado</span>`:`<button class="btn s acc" data-a="mtrat" data-p="${p}" data-turno="${id}">Cargar tratamiento</button>`;
+ if(st==='ausente')acts=`<button class="btn s line" data-a="est" data-id="${id}" data-e="confirmado">Deshacer</button><button class="btn s del" data-a="cancelar" data-id="${id}">Borrar</button>`;
+ return `<div class="card ${st==='sena'?'pend':''}"><div class="it" style="display:flex;gap:12px;align-items:flex-start"><div class="tm">${esc(t.hora)}</div><div class="grow">
+ <div class="row"><button data-a="verpac" data-p="${p}" style="all:unset;cursor:pointer;font-weight:700;font-size:17px">${esc(nombre(t.p))}</button><span class="chip ${st}">${ESTADOS[st]||esc(st)}</span></div>
+ <p class="sm mute" style="margin:2px 0 8px">${showDate?esc(fCorta(t.fecha))+' · ':''}${esc(t.motivo||'')}${pf?.tel?' · '+esc(pf.tel):''}</p>
+ ${puede('clin')&&pf?.alergias&&!/^ningun/i.test(pf.alergias)?`<p class="alert sm">Alergias: ${esc(pf.alergias)}</p>`:''}
+ <div class="row">${acts}</div></div></div></div>`;
+}
+function vPacientes(){
+ if(S.pid)return vPaciente(S.pid);
+ const q=S.q.toLowerCase();
+ const ps=Object.entries(S.perfiles).map(([id,p])=>({id,...p})).filter(p=>!q||[p.nombre,p.tel,p.dni].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(a.nombre).localeCompare(b.nombre));
+ const prox=pid=>turnosArr().find(t=>t.p===pid&&activo(t)&&tStart(t)>Date.now());
+ return `<h1>Pacientes</h1><input type="search" id="pq" placeholder="Buscar por nombre o DNI" value="${esc(S.q)}" data-a="pq" aria-label="Buscar paciente">
+ <div class="card list" style="margin-top:12px">${ps.length?ps.map(p=>{const t=prox(p.id);const av=(p.avisos||[]).filter(a=>a.estado==='enviado').length;return `<div class="it"><button data-a="verpac" data-p="${esc(p.id)}" style="all:unset;cursor:pointer;flex:1"><b>${esc(p.nombre||'Sin nombre')}</b><br><span class="sm mute">${p.dni?'DNI '+esc(p.dni):''}${t?` · próximo turno ${esc(fCorta(t.fecha))} ${esc(t.hora)}`:''}</span></button>${av?`<span class="chip sena">${av} pago${av>1?'s':''}</span>`:''}${cfg().staff.includes(p.id)?'<span class="chip">Equipo</span>':''}</div>`}).join(''):'<p class="empty">Cuando un paciente abra la app y complete su ficha, aparece acá.</p>'}</div>`;
+}
+function vPaciente(pid){
+ const p=S.perfiles[pid]||{},ts=turnosArr().filter(t=>t.p===pid);
+ const fut=ts.filter(t=>activo(t)&&tStart(t)>Date.now()-60*60e3);
+ const ok=(p.enf||[]).length||(p.alergias&&!/^ningun/i.test(p.alergias)),clin=puede('clin');
+ let h=`<button class="btn s line" data-a="back">‹ Pacientes</button><h1 style="margin-top:12px">${esc(p.nombre||'Paciente')}</h1>
+ <p class="mute">${[p.dni?'DNI '+esc(p.dni):'',p.nac?'nació el '+esc(fCorta(p.nac)):''].filter(Boolean).join(' · ')}</p>
+ ${ok&&clin?`<p class="alert">${p.alergias&&!/^ningun/i.test(p.alergias)?'Alergias: '+esc(p.alergias)+'. ':''}${(p.enf||[]).map(esc).join(' · ')}</p>`:''}
+ `;
+ const sec=S.psec||'aten',av=(p.avisos||[]).filter(a=>a.estado==='enviado').length,sal=S.ptrat.reduce((a,t)=>a+plan(t,S.ppagos).saldo,0);
+ h+=`<div class="seg" role="tablist" aria-label="Sección del paciente"><button role="tab" data-a="psec" data-s="aten" aria-selected="${sec==='aten'}">Atención</button><button role="tab" data-a="psec" data-s="pagos" aria-selected="${sec==='pagos'}">Pagos${sal?` · ${money(sal)}`:''}${av?` <b>${av}</b>`:''}</button></div>`;
+ if(sec==='pagos'){
+  h+=`<div class="row" style="margin-top:4px"><button class="btn acc" data-a="mpago" data-p="${esc(pid)}">Registrar pago</button><button class="btn alt" data-a="mpres" data-p="${esc(pid)}">Nuevo presupuesto</button></div>`+presList(S.ppres,1,pid)+vPagos(S.ptrat,S.ppagos,p.avisos,1,pid);
+  return h+rolBox(pid);
+ }
+ h+=`<div class="row" style="margin-top:4px">${clin?`<button class="btn acc" data-a="mtrat" data-p="${esc(pid)}">Cargar tratamiento</button>`:''}<button class="btn alt" data-a="mdar" data-p="${esc(pid)}">Dar turno</button>${clin?`<button class="btn alt" data-a="mpres" data-p="${esc(pid)}">Presupuesto</button><button class="btn line" data-a="mficha" data-p="${esc(pid)}">Ficha médica</button><button class="btn line" data-a="exphist" data-p="${esc(pid)}">Exportar historia</button>`:''}</div>`;
+ if(fut.length)h+=`<h2>Próximos turnos</h2>`+fut.map(t=>turnoRow(t,1)).join('');
+ if(clin)h+=estudiosView(p,1,pid);
+ if(clin)h+=odontograma(S.ptrat)+`<h2>Tratamientos</h2>`+(S.ptrat.length?`<div class="tl">${S.ptrat.map(t=>tratCard(t,S.ppagos,1,pid)).join('')}</div>`:'<p class="empty">Sin tratamientos cargados.</p>');
+ const pas=ts.filter(t=>!fut.includes(t)).reverse();
+ if(pas.length)h+=`<h2>Visitas</h2><div class="card list">${pas.map(x=>`<div class="it"><div class="grow"><b>${esc(fCorta(x.fecha))}</b> · ${esc(x.hora)} · ${esc(x.motivo||'')}</div><span class="chip ${x.estado}">${ESTADOS[x.estado]||esc(x.estado)}</span></div>`).join('')}</div>`;
+ return h+((p.msgs||[]).length?`<div class="row" style="margin-top:14px"><button class="btn alt" data-a="chat" data-p="${esc(pid)}">💬 Ver chat de consultas${msgPend(p)?' · sin responder':''}</button></div>`:'')+rolBox(pid);
+}
+function rolBox(pid){let h='';
+ if(S.owner&&pid!==S.uid){const r=rolDe(pid)||'';h+=`<h2>Rol en el consultorio</h2><div class="card"><p class="sm mute">Si esta persona trabaja en el consultorio, elegí su rol. La odontóloga ve y carga historias clínicas; asistente maneja agenda, señas y pagos sin ver lo clínico; administración ve agenda, pagos, planilla y auditoría. Tiene que estar invitada como Editor en Compartir.</p><label for="rolsel">Rol</label><select id="rolsel" data-a="setrol" data-p="${esc(pid)}"><option value="" ${r?'':'selected'}>Paciente (sin acceso al consultorio)</option>${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${r===k?'selected':''}>${l}</option>`).join('')}</select></div>`}
+ return h;
+}
+/* tarjetas plegables para celular: resumen y, al tocar, el detalle */
+const FOLD=new Set();
+addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('fold')){d.open?FOLD.add(d.dataset.k):FOLD.delete(d.dataset.k)}},true);
+function fold(k,tit,sub,der,tone,filas,extra){return `<details class="fold ${tone||''}" data-k="${esc(k)}" ${FOLD.has(k)?'open':''}><summary><span class="fs"><b>${tit}</b><small>${sub}</small></span><span class="fr">${der}</span><span class="fc" aria-hidden="true">›</span></summary><dl>${filas.filter(f=>f&&f[1]!=='').map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${extra||''}</details>`}
+function cuotasDe(t,pagos){
+ const pl=plan(t,pagos);if(!pl.n||!pl.cuota)return [];const b=at(t.fecha),hoy=at(today()),dia=Math.min(+t.dia||10,28);
+ const parcial=Math.max(0,(pl.pagado-pl.entrega)-pl.pagas*pl.cuota),out=[];
+ for(let i=0;i<pl.n;i++){const v=new Date(b.getFullYear(),b.getMonth()+1+i,dia),d=Math.round((hoy-v)/864e5);
+  const ult=i===pl.n-1?Math.max(0,(pl.total-pl.entrega)-pl.cuota*(pl.n-1)):pl.cuota;
+  if(i<pl.pagas||pl.saldo<=0){out.push({n:i+1,de:pl.n,vence:ymd(v),monto:ult,resto:0,estado:'paga',dias:0,recargo:0});continue}
+  const resto=Math.min(i===pl.pagas?Math.max(0,ult-parcial):ult,pl.saldo);
+  out.push({n:i+1,de:pl.n,vence:ymd(v),monto:ult,resto,parcial:i===pl.pagas&&parcial>0,estado:d>0?'vencida':'avencer',dias:Math.max(0,d),recargo:d>0?Math.round(resto*pl.pc/100*d):0})}
+ return out;
+}
+function vCuotas(){
+ const ven=[],prox=[],lim=ymd(new Date(at(today()).getTime()+45*864e5));
+ for(const r of S.plan){for(const c of cuotasDe(r.t,r.ps||[])){const x={...c,pid:r.pid,nom:r.nom,t:r.t};if(c.estado==='vencida')ven.push(x);else if(c.estado==='avencer'&&c.vence<=lim)prox.push(x)}}
+ ven.sort((a,b)=>b.dias-a.dias);prox.sort((a,b)=>a.vence<b.vence?-1:1);
+ const tv=ven.reduce((a,c)=>a+c.resto,0),tr=ven.reduce((a,c)=>a+c.recargo,0),tp=prox.reduce((a,c)=>a+c.resto,0);
+ const pac=c=>`<button data-a="verpac" data-p="${esc(c.pid)}" style="all:unset;cursor:pointer;color:var(--br2);font-weight:700">${esc(c.nom)}</button>`;
+ const cu=c=>`<b>${c.n}</b> de ${c.de}${c.parcial?' <span class="chip">pago parcial</span>':''}`;
+ let h=`<div class="kpi"><div><span>Cuotas vencidas</span><b style="color:var(--acc2)">${ven.length}</b></div><div><span>Monto vencido</span><b style="color:var(--acc2)">${money(tv)}</b></div><div><span>Recargo por mora hoy</span><b>${money(tr)}</b></div><div><span>A vencer (45 días)</span><b>${money(tp)}</b></div></div>`;
+ h+=`<h2>Cuotas vencidas</h2>`+(ven.length?`<div class="folds">${ven.map(c=>fold('cv'+c.pid+c.t.id+c.n,esc(c.nom),`Cuota ${c.n} de ${c.de} · ${c.dias} día${c.dias>1?'s':''} de atraso`,`<b>${money(c.resto+c.recargo)}</b><small>a cobrar</small>`,'bad',[['Tratamiento',esc(c.t.titulo)],['Venció',esc(fCorta(c.vence))],['Monto cuota',money(c.resto)+(c.parcial?' (resto, pagó parte)':'')],['Recargo',money(c.recargo)],['Total a cobrar',`<b>${money(c.resto+c.recargo)}</b>`]],`<div class="row" style="margin-top:8px"><button class="btn s" data-a="mpago" data-p="${esc(c.pid)}" data-t="${esc(c.t.id)}">Registrar pago</button><button class="btn s alt" data-a="verpac" data-p="${esc(c.pid)}">Ver paciente</button></div>`)).join('')}</div><div class="card scroll wide"><table class="stack"><thead><tr><th>Paciente</th><th>Tratamiento</th><th>Cuota</th><th>Venció</th><th class="n">Atraso</th><th class="n">Monto</th><th class="n">Recargo</th><th class="n">Total a cobrar</th><th></th></tr></thead><tbody>${ven.map(c=>`<tr><td>${pac(c)}</td><td>${esc(c.t.titulo)}</td><td>${cu(c)}</td><td>${esc(fCorta(c.vence))}</td><td class="n"><b style="color:var(--acc2)">${c.dias} día${c.dias>1?'s':''}</b></td><td class="n">${money(c.resto)}</td><td class="n">${money(c.recargo)}</td><td class="n"><b>${money(c.resto+c.recargo)}</b></td><td><button class="btn s" data-a="mpago" data-p="${esc(c.pid)}" data-t="${esc(c.t.id)}">Registrar pago</button></td></tr>`).join('')}</tbody></table></div><p class="sm mute">Recargo: ${cfg().interes??1}% por día sobre lo que falta de cada cuota, desde el día de vencimiento.</p>`:`<p class="empty">No hay cuotas vencidas. 🎉</p>`);
+ h+=`<h2>Cuotas a vencer (próximos 45 días)</h2>`+(prox.length?`<div class="folds">${prox.map(c=>{const d=Math.round((at(c.vence)-at(today()))/864e5);return fold('ca'+c.pid+c.t.id+c.n,esc(c.nom),`Cuota ${c.n} de ${c.de} · vence ${d?'en '+d+' día'+(d>1?'s':''):'hoy'}`,`<b>${money(c.resto)}</b><small>${esc(fCorta(c.vence))}</small>`,d<=3?'warn':'',[['Tratamiento',esc(c.t.titulo)],['Vence',esc(fCorta(c.vence))],['Monto',money(c.resto)]],`<div class="row" style="margin-top:8px"><button class="btn s alt" data-a="verpac" data-p="${esc(c.pid)}">Ver paciente</button></div>`)}).join('')}</div><div class="card scroll wide"><table class="stack"><thead><tr><th>Paciente</th><th>Tratamiento</th><th>Cuota</th><th>Vence</th><th class="n">Faltan</th><th class="n">Monto</th></tr></thead><tbody>${prox.map(c=>{const d=Math.round((at(c.vence)-at(today()))/864e5);return `<tr><td>${pac(c)}</td><td>${esc(c.t.titulo)}</td><td>${cu(c)}</td><td>${esc(fCorta(c.vence))}</td><td class="n">${d?d+' día'+(d>1?'s':''):'<b>hoy</b>'}</td><td class="n"><b>${money(c.resto)}</b></td></tr>`}).join('')}</tbody></table></div>`:`<p class="empty">No hay cuotas que venzan en los próximos 45 días.</p>`);
+ return h;
+}
+function vPlanilla(){
+ let h=`<h1>Cobros</h1><div class="seg" role="tablist" aria-label="Sección de cobros"><button role="tab" data-a="cobsec" data-s="cuotas" aria-selected="${(S.cobsec||'cuotas')==='cuotas'}">Cuotas</button><button role="tab" data-a="cobsec" data-s="planilla" aria-selected="${S.cobsec==='planilla'}">Planilla</button></div>`;
+ if(!S.plan){cargarPlanilla();return h+`<p class="empty">Armando la lista…</p>`}
+ if((S.cobsec||'cuotas')==='cuotas')return h+vCuotas()+`<div class="row" style="margin-top:12px"><button class="btn line" data-a="recargar">Actualizar</button></div>`;
+ h+=`<p class="mute">Cada tratamiento que cargás se suma acá solo, con sus fotos, pagos y cuotas.</p>`;
+ const q=S.q.toLowerCase();
+ const rows=S.plan.filter(r=>!q||[r.nom,r.t.titulo,(r.t.piezas||[]).join(' ')].join(' ').toLowerCase().includes(q));
+ const tot=rows.reduce((a,r)=>({t:a.t+r.pl.total,p:a.p+r.pl.pagado,s:a.s+r.pl.saldo}),{t:0,p:0,s:0});
+ const mes=today().slice(0,7),cobMes=S.planPagos.filter(p=>String(p.fecha).startsWith(mes)).reduce((a,p)=>a+(+p.monto||0),0);
+ const venc=rows.filter(r=>r.pl.prox&&r.pl.prox<=ymd(new Date(Date.now()+7*864e5)));
+ h+=`<div class="kpi"><div><span>Cobrado en ${MESES[new Date().getMonth()]}</span><b>${money(cobMes)}</b></div><div><span>Total tratamientos</span><b>${money(tot.t)}</b></div><div><span>Cobrado</span><b>${money(tot.p)}</b></div><div><span>A cobrar</span><b style="color:var(--acc2)">${money(tot.s)}</b></div></div>`;
+ if(venc.length)h+=`<div class="note wide"><b>Cuotas que vencen en los próximos 7 días o ya vencidas:</b> ${venc.map(r=>`${esc(r.nom)} (${esc(fCorta(r.pl.prox))}, ${money(r.pl.cuota||r.pl.saldo)})`).join(' · ')}</div>`;
+ h+=`<div class="row" style="margin:10px 0"><input type="search" id="plq" placeholder="Buscar paciente o tratamiento" value="${esc(S.q)}" data-a="pq" style="flex:1;min-width:200px" aria-label="Buscar en la planilla"><button class="btn alt" data-a="csv">Descargar planilla</button><button class="btn line" data-a="recargar">Actualizar</button></div>
+ <div class="folds">${rows.map(r=>fold('pl'+r.pid+r.t.id,esc(r.nom),esc(r.t.titulo)+' · '+esc(fCorta(r.t.fecha)),r.pl.saldo>0?`<b>${money(r.pl.saldo)}</b><small>${r.pl.venc?'con mora':'saldo'}</small>`:'<b class="okc">Pagado</b>',r.pl.venc?'bad':r.pl.saldo>0?'':'good',
+  [['Total',money(r.pl.total)],['Pagado',money(r.pl.pagado)],['Saldo',money(r.pl.saldo)],['Cuotas',r.pl.n?`${r.pl.pagas} de ${r.pl.n} pagas · ${money(r.pl.cuota)} c/u`:''],['Próx. vencimiento',r.pl.prox?esc(fCorta(r.pl.prox)):''],['Mora',r.pl.mora?`<b style="color:var(--acc2)">${money(r.pl.mora)}</b> (${r.pl.dmax} días)`:''],['Piezas',esc((r.t.piezas||[]).join(', '))],['Fotos',String((r.t.fotos||[]).length||'')]],
+  `<div class="row" style="margin-top:8px"><button class="btn s alt" data-a="verpac" data-p="${esc(r.pid)}">Ver paciente</button>${r.pl.saldo>0?`<button class="btn s" data-a="mpago" data-p="${esc(r.pid)}" data-t="${esc(r.t.id)}">Registrar pago</button>`:''}</div>`)).join('')||'<p class="empty">Sin tratamientos todavía.</p>'}${rows.length?`<p class="sm mute" style="margin:8px 4px">Total ${money(tot.t)} · cobrado ${money(tot.p)} · a cobrar <b>${money(tot.s)}</b></p>`:''}</div>
+ <div class="card scroll wide"><table class="stack"><thead><tr><th>Fecha</th><th>Paciente</th><th>Tratamiento</th><th>Piezas</th><th class="n">Fotos</th><th class="n">Total</th><th class="n">Pagado</th><th class="n">Saldo</th><th class="n">Mora</th><th>Cuotas</th><th>Próx. venc.</th></tr></thead>
+ <tbody>${rows.map(r=>`<tr><td>${esc(fCorta(r.t.fecha))}</td><td><button data-a="verpac" data-p="${esc(r.pid)}" style="all:unset;cursor:pointer;color:var(--br2);font-weight:600">${esc(r.nom)}</button></td><td>${esc(r.t.titulo)}</td><td>${esc((r.t.piezas||[]).join(', '))}</td><td class="n">${(r.t.fotos||[]).length}</td><td class="n">${money(r.pl.total)}</td><td class="n">${money(r.pl.pagado)}</td><td class="n">${money(r.pl.saldo)}</td><td class="n">${r.pl.mora?`<b style="color:var(--acc2)">${money(r.pl.mora)}</b><br><span class="sm">${r.pl.dmax} días</span>`:''}</td><td>${r.pl.n?`${r.pl.pagas}/${r.pl.n} de ${money(r.pl.cuota)}`:''}</td><td>${esc(fCorta(r.pl.prox))}</td></tr>`).join('')||'<tr><td colspan="11">Sin tratamientos todavía.</td></tr>'}</tbody>
+ <tfoot><tr><td colspan="5">Totales</td><td class="n">${money(tot.t)}</td><td class="n">${money(tot.p)}</td><td class="n">${money(tot.s)}</td><td class="n">${money(rows.reduce((a,r)=>a+r.pl.mora,0))}</td><td colspan="2"></td></tr></tfoot></table></div>`;
+ return h;
+}
+function vAjustes(){
+ const c=cfg(),dr=S.draft.cfg||{};const v=(k)=>esc(dr[k]??c[k]??'');
+ const dv=(i,k)=>dr['d'+i+k]??c.dias[i]?.[k]??'';
+ return `<h1>Ajustes del consultorio</h1><form data-form="cfg" data-draft="cfg">
+ <div class="f2"><div><label for="cn">Nombre que ven los pacientes</label><input id="cn" name="nombre" value="${v('nombre')}"></div>
+ <div><label for="cd">Dirección</label><input id="cd" name="dir" value="${v('dir')}"></div>
+ <div><label for="ctl">Teléfono</label><input id="ctl" name="tel" value="${v('tel')}"></div>
+ <div><label for="cdu">Duración de cada turno (minutos)</label><input id="cdu" name="dur" type="number" min="10" step="5" value="${v('dur')}"></div></div>
+ <h2>Valor de la consulta y cartel</h2><div class="f2"><div><label for="cco">Valor de la consulta (0 = no mostrar)</label><input id="cco" name="consulta" type="number" min="0" step="500" value="${v('consulta')}"></div>
+ <div><label for="cos">Cartel fijo que ven los pacientes</label><input id="cos" name="osTxt" placeholder="No atiendo por obras sociales" value="${v('osTxt')}"></div></div>
+ <h2>Respuesta automática a consultas</h2><label for="car">Cuando un paciente te escribe una consulta, recibe al instante este mensaje</label><textarea id="car" name="autoResp" rows="6" placeholder="${esc(RESP_DEF)}">${v('autoResp')}</textarea>
+ <h2>Condiciones de atención</h2><label for="ccd">Lo que ven los pacientes en "Condiciones de atención"</label><textarea id="ccd" name="cond" rows="8" placeholder="${esc(COND_DEF)}">${v('cond')}</textarea>
+ <p class="sm mute">En los dos textos se completan solos: <b>{consulta}</b> valor de la consulta, <b>{sena}</b>, <b>{interes}</b>, <b>{antic}</b>, <b>{dir}</b>, <b>{tel}</b>. Si los dejás vacíos se usa el texto de ejemplo.</p>
+ <h2>Aviso de turno (con sonido)</h2><label for="cav">Lo que dice el aviso</label><textarea id="cav" name="avisoTxt" rows="3" placeholder="${esc(AVISO_DEF)}">${v('avisoTxt')}</textarea>
+ <p class="sm mute">Podés escribir lo que quieras. Estas palabras se cambian solas: <b>{dia}</b> fecha del turno, <b>{hora}</b>, <b>{dir}</b> dirección, <b>{nombre}</b>, <b>{tel}</b>, <b>{motivo}</b>. Si lo dejás vacío se usa el texto de ejemplo. Suena el día anterior, 3 horas, 1 hora y 15 minutos antes.</p>
+ <div class="row"><button class="btn s alt" type="button" data-a="probaraviso">Probar cómo suena y qué dice</button></div>
+ <h2>Pedidos de turno</h2><div class="f2"><div><label for="can">Anticipación mínima para pedir un turno (días)</label><input id="can" name="antic" type="number" min="0" max="90" value="${v('antic')}"></div></div>
+ <h2>Cuotas atrasadas</h2><div class="f2"><div><label for="cin">Recargo por día de atraso (%)</label><input id="cin" name="interes" type="number" min="0" max="10" step="0.1" value="${v('interes')}"></div></div><p class="sm mute">Las cuotas vencen el día que pongas en cada tratamiento (por defecto el 10). Desde el día siguiente se suma este porcentaje por cada día de atraso sobre la cuota vencida.</p>
+ <h2>Seña</h2><div class="f2"><div><label for="cs">Monto de la seña (0 = sin seña)</label><input id="cs" name="sena" type="number" min="0" step="500" value="${v('sena')}"></div>
+ <div><label for="ca">Alias o CBU</label><input id="ca" name="alias" value="${v('alias')}"></div>
+ <div><label for="cti">A nombre de</label><input id="cti" name="titular" value="${v('titular')}"></div>
+ <div><label for="cmp">Link de pago (Mercado Pago u otro, empieza con https://)</label><input id="cmp" name="mp" type="url" placeholder="https://link.mercadopago.com.ar/..." value="${v('mp')}"></div></div>
+ <h2>Botones de horarios</h2><div class="f2"><div><label for="cde">Primer horario del día</label><input id="cde" name="desde" type="time" value="${v('desde')}"></div><div><label for="cha">Último horario termina</label><input id="cha" name="hasta" type="time" value="${v('hasta')}"></div></div>
+ <h2>Horario fijo semanal (opcional)</h2><label class="chk" for="csem"><input type="checkbox" id="csem" name="semanal" ${+(dr.semanal??c.semanal)?'checked':''}> Abrir solos estos horarios todas las semanas. Lo que abras o cierres en "Abrir turnos" tiene prioridad.</label>
+ ${[1,2,3,4,5,6,0].map(i=>`<div class="card"><label class="chk" for="d${i}on"><input type="checkbox" id="d${i}on" name="d${i}on" ${+dv(i,'on')?'checked':''}> <b style="text-transform:capitalize">${DIAS[i]}</b></label>
+ <div class="f2"><div><label for="d${i}a">Mañana desde</label><input id="d${i}a" name="d${i}a" type="time" value="${esc(dv(i,'a'))}"></div><div><label for="d${i}b">hasta</label><input id="d${i}b" name="d${i}b" type="time" value="${esc(dv(i,'b'))}"></div>
+ <div><label for="d${i}c">Tarde desde</label><input id="d${i}c" name="d${i}c" type="time" value="${esc(dv(i,'c'))}"></div><div><label for="d${i}d">hasta</label><input id="d${i}d" name="d${i}d" type="time" value="${esc(dv(i,'d'))}"></div></div></div>`).join('')}
+ <div class="row" style="margin-top:14px"><button class="btn" type="submit">Guardar ajustes</button></div></form>
+ <h2>Motivos de consulta</h2><div class="card"><p class="sm mute" style="margin-top:0">Son las opciones que eligen los pacientes al tomar un turno que abriste. Tocá la × para sacar uno.</p>
+ <div class="row" style="gap:8px">${motivos().map((m,i)=>`<span class="chip mot">${esc(m)} <button data-a="motdel" data-i="${i}" aria-label="Quitar ${esc(m)}">×</button></span>`).join('')}</div>
+ <div class="row" style="margin-top:10px"><input id="motnew" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}" placeholder="Nuevo motivo, ej.: Blanqueamiento" maxlength="60" style="flex:1;min-width:180px" aria-label="Nuevo motivo"><button class="btn s" data-a="motadd">Agregar</button></div>
+ <div class="row" style="margin-top:8px">${motivos().length>1?`<button class="btn s line" data-a="motup">Ordenar A-Z</button>`:''}${S.cfg?.motivos?.length?`<button class="btn s line" data-a="motreset">Volver a los de ejemplo</button>`:''}</div></div>
+ <h2>Dónde se guardan las imágenes</h2><div class="card"><p class="sm mute">Las fotos, radiografías, panorámicas y comprobantes no ocupan memoria del teléfono: se suben y quedan guardadas en el espacio de la app. Las fotos se achican solas antes de subirse (unos 300 a 500 KB cada una).</p><div class="row"><button class="btn s alt" data-a="espacio">Ver espacio usado</button>${S.espacio?`<b>${esc(S.espacio)}</b>`:''}</div></div>
+ <h2>Copia de seguridad</h2><div class="card"><p class="sm mute">Descargá todos los datos del consultorio (pacientes, turnos, tratamientos y pagos) en un archivo. Conviene hacerlo una vez por semana.</p><button class="btn alt" data-a="backup">Descargar copia completa</button></div>
+ ${puede('audit')?`<h2>Auditoría</h2><p class="sm mute">Registro de quién abrió, cambió o exportó historias clínicas, turnos y pagos.</p>${vAudit()}`:''}
+ <h2>Invitar pacientes</h2><div class="card"><p class="sm mute" style="margin-top:0">Pasale este enlace al paciente por WhatsApp o mostrale el código QR en el consultorio. Entra con su DNI y una contraseña que elige la primera vez.</p><p style="word-break:break-all"><b>${esc(window.__supa.url())}</b></p><div id="qrbox" class="qrbox">${qrSvg(window.__supa.url())}</div><div class="row" style="margin-top:10px"><button class="btn s" data-a="qrpng">Descargar QR para imprimir</button><a class="btn s alt" href="${esc(waLink('','Hola! Este es el enlace del consultorio para sacar turnos y ver tus tratamientos: '+window.__supa.url()))}" target="_blank" rel="noopener">Mandar por WhatsApp</a><button class="btn s line" data-a="copiarurl">Copiar enlace</button></div></div><h2>Tu sesión</h2><div class="card"><button class="btn line" data-a="salir">Cerrar sesión</button></div>`;
+}
+
+/* ---------- abrir turnos ---------- */
+const gridHoras=()=>{const c=cfg(),dur=Math.max(10,+c.dur||30),out=[];let m=at(today(),c.desde||'08:00').getTime();const fin=at(today(),c.hasta||'21:00').getTime();while(m+dur*60e3<=fin){const d=new Date(m);out.push(`${pad(d.getHours())}:${pad(d.getMinutes())}`);m+=dur*60e3}return out};
+const diaT={};
+function setDia(f,horas){
+ S.dias[f]={horas:[...new Set(horas)].sort(),ed:Date.now()};render();
+ clearTimeout(diaT[f]);diaT[f]=setTimeout(()=>{const d=S.dias[f];delete diaT[f];guardar(()=>db.doc('clinica/config/dias/'+f).set({horas:d.horas,ed:d.ed,por:S.uid})).then(ok=>ok&&audit('Editó','Turnos disponibles','',`${fCorta(f)}: ${d.horas.length} horarios`))},700);
+}
+function libresDe(f){return slotsDe(f).filter(h=>libre(f,h))}
+function textoEstado(){const f=S.oday||today(),hs=libresDe(f);if(!hs.length)return '';return `🦷 ${cfg().nombre}\n${f===today()?'Hoy':fLarga(f).replace(/^./,c=>c.toUpperCase())} tengo turnos libres:\n${hs.join(' · ')}\n\nReservá el tuyo desde la app: ${LINK}`}
+async function imagenEstado(){
+ const f=S.oday||today(),hs=libresDe(f);if(!hs.length)return null;
+ const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ try{await document.fonts.load('800 80px Figtree')}catch(e){}
+ g.fillStyle='#3b3fd8';g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(W-60,H-260,420,0,7);g.fill();
+ g.fillStyle='#fff';g.textAlign='center';g.font='700 54px Figtree,sans-serif';g.fillText(cfg().nombre,W/2,230);
+ g.font='800 120px Figtree,sans-serif';g.fillText(f===today()?'Hoy':DIAS[at(f).getDay()],W/2,440);
+ g.font='600 60px Figtree,sans-serif';g.fillText(at(f).getDate()+' de '+MESES[at(f).getMonth()],W/2,530);
+ g.font='600 50px Figtree,sans-serif';g.fillStyle='#d9daff';g.fillText('turnos libres',W/2,630);
+ const cols=3,bw=280,bh=120,gap=30,x0=(W-(cols*bw+(cols-1)*gap))/2;
+ hs.slice(0,18).forEach((h,i)=>{const x=x0+(i%cols)*(bw+gap),y=700+Math.floor(i/cols)*(bh+gap);g.fillStyle='#fff';g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh,28):g.rect(x,y,bw,bh);g.fill();g.fillStyle='#3b3fd8';g.font='800 64px Figtree,sans-serif';g.fillText(h,x+bw/2,y+84)});
+ g.fillStyle='#ff6a4d';g.beginPath();g.roundRect?g.roundRect(140,H-300,W-280,140,70):g.rect(140,H-300,W-280,140);g.fill();
+ g.fillStyle='#fff';g.font='800 56px Figtree,sans-serif';g.fillText('Reservá en la app',W/2,H-212);
+ return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+function vAbrir(){
+ if(!S.oday)S.oday=today();
+ const f=S.oday,set=new Set(slotsDe(f)),grid=[...new Set([...gridHoras(),...set])].sort();
+ const d=new Date();d.setHours(0,0,0,0);const dias=[];for(let i=0;i<30;i++){const x=ymd(d);dias.push({f:x,n:slotsDe(x).length,o:slotsDe(x).filter(h=>S.turnos[idTurno(x,h)]).length});d.setDate(d.getDate()+1)}
+ const libres=libresDe(f).length,ocup=[...set].filter(h=>S.turnos[idTurno(f,h)]).length;
+ const ag=vAgenda().replace(/^<h1>Agenda<\/h1>/,''),pend=turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).reduce((a,p)=>a+(p.sol||[]).filter(x=>x.estado==='pendiente').length+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0)+Object.values(S.perfiles).filter(msgPend).length;
+ const hoyN=turnosArr().filter(t=>t.fecha===today()&&activo(t)).length;
+ return `<h1>Turnos</h1><div class="agw"><button class="agb ${pend?'pend':''}" data-a="agtog" aria-expanded="${!!S.agOpen}"><span class="b3i">${svg('agenda')}</span><span class="b3t"><b>Agenda</b><small>${hoyN} turno${hoyN===1?'':'s'} hoy${pend?` · ${pend} pendiente${pend>1?'s':''}`:''}</small></span>${pend?`<i class="agn">${pend}</i>`:''}<span class="b3c" aria-hidden="true">${S.agOpen?'▴':'▾'}</span></button>${S.agOpen?`<div class="agp">${ag}</div>`:''}</div>
+ <div class="agw"><button class="agb ab" data-a="abtog" aria-expanded="${!!S.abOpen}"><span class="b3i">${svg('abrir')}</span><span class="b3t"><b>Abrir turnos</b><small>${esc(f===today()?'Hoy':fLarga(f))} · ${libres} libre${libres===1?'':'s'}${ocup?` · ${ocup} tomado${ocup>1?'s':''}`:''}</small></span><span class="b3c" aria-hidden="true">${S.abOpen?'▴':'▾'}</span></button>${S.abOpen?`<div class="agp">
+ <p class="mute" style="margin-top:0">Elegí el día y tocá los horarios en que podés atender. Los pacientes los ven al instante y toman el que quieren.</p>
+ <div class="days" role="group" aria-label="Día">${dias.map(x=>{const z=at(x.f);return `<button data-a="oday" data-f="${x.f}" aria-pressed="${x.f===f}">${x.f===today()?'hoy':DIAS[z.getDay()].slice(0,3)}<b>${z.getDate()}</b>${x.n?x.n+' abiertos':'cerrado'}</button>`}).join('')}</div>
+ <div class="hero" style="padding:18px">${TOOTH}<div class="row"><div class="grow"><p class="mute" style="margin:0">${esc(fLarga(f))}</p><div class="big" style="font-size:34px">${libres} libre${libres===1?'':'s'}${ocup?` · ${ocup} tomado${ocup>1?'s':''}`:''}</div></div></div>
+ <div class="row" style="position:relative;margin-top:8px"><button class="btn w s" data-a="waimg">Imagen para el estado</button><button class="btn ghost s" data-a="wacopy">Copiar texto</button>${libres?`<a class="btn ghost s" href="${esc('https://wa.me/?text='+encodeURIComponent(textoEstado()))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:''}</div></div>
+ <div class="row" style="margin-bottom:10px"><button class="btn s alt" data-a="oset" data-k="man">Toda la mañana</button><button class="btn s alt" data-a="oset" data-k="tar">Toda la tarde</button><button class="btn s alt" data-a="oset" data-k="todo">Todo el día</button><button class="btn s del" data-a="oset" data-k="nada">No atiendo</button><button class="btn s line" data-a="ocopy" data-n="1">Copiar a mañana</button><button class="btn s line" data-a="ocopy" data-n="7">Copiar a la semana que viene</button></div>
+ <div class="slots ob">${grid.map(h=>{const t=S.turnos[idTurno(f,h)],on=set.has(h),past=at(f,h)<Date.now();
+  if(t)return `<button disabled class="tk" title="Tomado">${h}<small>${esc(nombre(t.p).split(' ')[0])}</small></button>`;
+  return `<button data-a="otog" data-h="${h}" aria-pressed="${on}" ${past?'disabled':''}>${h}<small>${on?'abierto':'cerrado'}</small></button>`}).join('')}</div>
+ <p class="sm mute" style="margin-top:10px">Azul: abierto para reservar. Naranja: ya lo tomó un paciente. Tocá de nuevo para cerrar un horario.</p></div>`:''}</div>`;
+}
+
+/* ---------- presupuestos ---------- */
+const presCuota=x=>x.cuotas>0?Math.ceil(Math.max(0,x.total-(x.anticipo||0))/x.cuotas):0;
+const presVence=x=>{const d=at(x.fecha);d.setDate(d.getDate()+(+x.valido||15));return ymd(d)};
+function presTexto(x,pid){const c=cfg(),pc=Number.isFinite(+c.interes)?+c.interes:1;
+ return [`PRESUPUESTO · ${c.nombre}`,`Paciente: ${nombre(pid)}`,`Fecha: ${fCorta(x.fecha)} · válido hasta el ${fCorta(presVence(x))}`,'',...x.items.map(i=>`• ${i.d}: ${money(i.p)}`),'',`TOTAL: ${money(x.total)}`,
+ x.cuotas>0?`Forma de pago: ${x.anticipo?'anticipo de '+money(x.anticipo)+' y ':''}${x.cuotas} cuota${x.cuotas>1?'s':''} de ${money(presCuota(x))}. Las cuotas se pagan del 1 al 10 de cada mes; después del 10 se suma ${pc}% por día de atraso.`:`Forma de pago: contado${x.anticipo?' (anticipo de '+money(x.anticipo)+')':''}.`,
+ x.notas?'\n'+x.notas:'',c.dir||c.tel?'\n'+[c.dir,c.tel].filter(Boolean).join(' · '):''].filter(v=>v!=='').join('\n').replace(/\n{3,}/g,'\n\n')}
+function presList(ls,od,pid){if(!ls.length)return '';
+ return `<h2>Presupuestos</h2>`+ls.map(x=>`<div class="card"><div class="row"><h3 class="grow">${esc(x.items.map(i=>i.d).join(' + '))}</h3><b>${money(x.total)}</b></div>
+ <p class="sm mute">${esc(fCorta(x.fecha))} · válido hasta ${esc(fCorta(presVence(x)))}${x.cuotas>0?` · ${x.anticipo?'anticipo '+money(x.anticipo)+' + ':''}${x.cuotas} cuotas de ${money(presCuota(x))}`:' · contado'}${x.estado==='aceptado'?' · <b style="color:var(--ok)">Aceptado</b>':x.estado==='rechazado'?' · No aceptado':''}</p>
+ <div class="row"><button class="btn s alt" data-a="presver" data-id="${esc(x.id)}" data-p="${esc(pid||'')}">Ver y enviar</button><button class="btn s line" data-a="presimg" data-id="${esc(x.id)}" data-p="${esc(pid||'')}">Descargar imagen</button></div></div>`).join('');}
+function presRow(i){return `<div class="pit f2" style="grid-template-columns:minmax(0,1fr) 130px 44px;gap:8px;align-items:end"><div><label>Tratamiento</label><input name="pd" list="tlist2" value="${esc(i.d||'')}" required placeholder="Ej.: Arreglo pieza 16"></div><div><label>Precio</label><input name="pp" type="number" min="0" step="100" value="${esc(i.p??'')}" required></div><button type="button" class="x" data-a="presdel" aria-label="Quitar">×</button></div>`}
+function presCalc(){const f=$('#modal form[data-form=pres]');if(!f)return;const tot=[...f.querySelectorAll('input[name=pp]')].reduce((a,x)=>a+num(x.value),0),an=num(f.anticipo.value),n=+f.cuotas.value;$('#ptot').textContent=`Total ${money(tot)}`+(n?` · ${n} cuota${n>1?'s':''} de ${money(Math.ceil(Math.max(0,tot-an)/n))}`:'')}
+function mPres(pid){
+ modal('Nuevo presupuesto',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="pres" data-p="${esc(pid)}"><datalist id="tlist2">${TRATS.map(x=>`<option value="${x}">`).join('')}</datalist>
+ <div id="pitems">${presRow({})}</div><button type="button" class="btn s line" data-a="presadd" style="margin-top:10px">+ Agregar otro tratamiento</button>
+ <div class="f2"><div><label for="pran">Anticipo</label><input id="pran" name="anticipo" type="number" min="0" step="100" placeholder="0"></div>
+ <div><label for="prcu">Cuotas mensuales</label><select id="prcu" name="cuotas">${[0,1,2,3,4,5,6,8,10,12,18,24].map(n=>`<option value="${n}">${n?n+' cuota'+(n>1?'s':''):'Contado'}</option>`).join('')}</select></div>
+ <div><label for="prva">Válido por (días)</label><input id="prva" name="valido" type="number" min="1" value="15"></div></div>
+ <label for="prno">Notas para el paciente</label><textarea id="prno" name="notas" placeholder="Ej.: incluye controles mensuales. No incluye radiografías."></textarea>
+ <p class="sm" style="font-weight:700;margin-top:10px" id="ptot"></p>
+ <div class="row" style="margin-top:10px"><button class="btn acc" type="submit">Guardar presupuesto</button></div></form>`);
+ $('#modal form').addEventListener('input',presCalc);presCalc();
+}
+function verPres(x,pid,od){
+ const t=presTexto(x,pid);
+ modal('Presupuesto '+presNum(x),`<div id="pimg" style="background:var(--soft);border-radius:12px;min-height:200px;display:flex;align-items:center;justify-content:center"><span class="sm mute">Armando la imagen…</span></div>
+ <div class="row" style="margin-top:12px"><button class="btn acc" data-a="presimg" data-id="${esc(x.id)}" data-p="${esc(pid)}">Descargar imagen</button><a class="btn alt" href="${esc('https://wa.me/?text='+encodeURIComponent(t))}" target="_blank" rel="noopener">Enviar texto por WhatsApp</a></div>
+ <p class="sm mute" style="margin-top:8px">Para mandarlo como imagen: descargala y adjuntala en el chat de WhatsApp del paciente. También se puede imprimir desde la galería.</p>
+ ${od?`<div class="row" style="margin-top:10px"><button class="btn s" data-a="mtrat" data-p="${esc(pid)}" data-pre="${esc(x.id)}">Aceptado: cargar como tratamiento</button><button class="btn s line" data-a="presok" data-p="${esc(pid)}" data-id="${esc(x.id)}" data-e="aceptado">Marcar aceptado</button><button class="btn s del" data-a="presok" data-p="${esc(pid)}" data-id="${esc(x.id)}" data-e="rechazado">No aceptado</button></div>`:''}`);
+ presImg(x,pid).then(b=>{const w=$('#pimg');if(!w||!b)return;const u=URL.createObjectURL(b);w.innerHTML='';const im=new Image();im.src=u;im.alt='Imagen del presupuesto';im.className='bigimg';w.append(im)}).catch(()=>{const w=$('#pimg');if(w)w.innerHTML=`<pre style="white-space:pre-wrap;padding:14px;margin:0">${esc(t)}</pre>`});
+}
+const presNum=x=>'P-'+String(x.fecha).replace(/-/g,'').slice(2)+'-'+String(x.id||'').slice(-4).toUpperCase();
+async function presImg(x,pid){
+ const c=cfg(),W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),pc=Number.isFinite(+c.interes)?+c.interes:1;
+ try{await Promise.all(['400','700','800'].map(w=>document.fonts.load(w+' 40px Figtree')))}catch(e){}
+ const F=(w,sz)=>g.font=`${w} ${sz}px Figtree,Arial,sans-serif`;
+ const wrap=(t,x0,y,maxW,lh)=>{const ws=String(t).split(/\s+/);let line='';for(const w of ws){const tst=line?line+' '+w:w;if(g.measureText(tst).width>maxW&&line){g.fillText(line,x0,y);y+=lh;line=w}else line=tst}if(line){g.fillText(line,x0,y);y+=lh}return y};
+ const M=80,ink='#1b1830',mute='#5d5872',br='#3b3fd8',soft='#f3f1fb',line='#d9d5ea';
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ g.fillStyle=br;g.fillRect(0,0,W,230);
+ g.fillStyle='#fff';g.save();g.translate(M,62);g.scale(1.6,1.6);g.fill(new Path2D('M32 12c-6-5-17-5-21 3-4 8 0 15 2 22 2 6 2 15 7 15 4 0 5-7 7-12 1-3 3-4 5-4s4 1 5 4c2 5 3 12 7 12 5 0 5-9 7-15 2-7 6-14 2-22-4-8-15-8-21-3z'));g.restore();
+ F(800,46);g.fillText(c.nombre,M+125,118);F(400,26);g.fillStyle='#d9daff';g.fillText([c.dir,c.tel].filter(Boolean).join('  ·  ')||'Consultorio odontológico',M+125,160);
+ g.textAlign='right';g.fillStyle='#fff';F(800,44);g.fillText('PRESUPUESTO',W-M,108);F(400,26);g.fillText('N° '+presNum(x),W-M,148);g.fillText('Fecha '+fCorta(x.fecha),W-M,184);g.textAlign='left';
+ let y=300;const pf=S.perfiles[pid]||(pid===S.uid?S.me:null)||{};
+ g.fillStyle=soft;g.fillRect(M,y-50,W-2*M,120);g.fillStyle=mute;F(700,22);g.fillText('PACIENTE',M+30,y-12);g.fillStyle=ink;F(700,34);g.fillText(nombre(pid),M+30,y+32);
+ F(400,24);g.fillStyle=mute;g.textAlign='right';g.fillText([pf.dni?'DNI '+pf.dni:'',pf.nac?'Nac. '+fCorta(pf.nac):''].filter(Boolean).join('   ·   '),W-M-30,y+30);g.textAlign='left';
+ y+=150;g.fillStyle=br;g.fillRect(M,y-40,W-2*M,60);g.fillStyle='#fff';F(700,24);g.fillText('Detalle',M+24,y);g.textAlign='right';g.fillText('Importe',W-M-24,y);g.textAlign='left';y+=62;
+ F(400,28);for(const it of x.items){g.fillStyle=ink;const y0=y;y=wrap(it.d,M+24,y,W-2*M-300,38);g.textAlign='right';F(700,28);g.fillText(money(it.p),W-M-24,y0);F(400,28);g.textAlign='left';g.strokeStyle=line;g.lineWidth=2;g.beginPath();g.moveTo(M,y-12);g.lineTo(W-M,y-12);g.stroke();y+=26}
+ y+=10;const bx=W-M-470;g.fillStyle=soft;g.fillRect(bx,y-34,470,x.anticipo||x.cuotas?190:80);
+ g.fillStyle=ink;F(800,36);g.fillText('TOTAL',bx+24,y+18);g.textAlign='right';g.fillText(money(x.total),W-M-24,y+18);g.textAlign='left';
+ F(400,24);g.fillStyle=mute;let yy=y+70;
+ if(x.anticipo){g.fillText('Anticipo',bx+24,yy);g.textAlign='right';g.fillText(money(x.anticipo),W-M-24,yy);g.textAlign='left';yy+=38}
+ if(x.cuotas){g.fillText(`${x.cuotas} cuota${x.cuotas>1?'s':''} de`,bx+24,yy);g.textAlign='right';g.fillText(money(presCuota(x)),W-M-24,yy);g.textAlign='left'}
+ y+=(x.anticipo||x.cuotas?210:110);
+ g.fillStyle=ink;F(700,28);g.fillText('Forma de pago',M,y);y+=42;F(400,26);g.fillStyle=ink;
+ y=wrap(x.cuotas>0?`${x.anticipo?'Anticipo de '+money(x.anticipo)+' y ':''}${x.cuotas} cuota${x.cuotas>1?'s':''} mensual${x.cuotas>1?'es':''} de ${money(presCuota(x))}. Las cuotas se pagan del 1 al 10 de cada mes; después del 10 se suma un recargo de ${pc}% por día de atraso sobre la cuota.`:`Contado${x.anticipo?', con anticipo de '+money(x.anticipo):''}.`,M,y,W-2*M,38);
+ if(c.alias){y+=6;g.fillStyle=mute;g.fillText('Alias para transferir: '+c.alias+(c.titular?' · a nombre de '+c.titular:''),M,y);y+=38}
+ if(x.notas){y+=24;g.fillStyle=ink;F(700,28);g.fillText('Notas',M,y);y+=42;F(400,26);y=wrap(x.notas,M,y,W-2*M,38)}
+ const fy=H-230;g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.moveTo(W-M-420,fy);g.lineTo(W-M,fy);g.stroke();
+ g.fillStyle=ink;F(700,26);g.textAlign='center';g.fillText(c.nombre,W-M-210,fy+40);g.textAlign='left';
+ g.fillStyle=mute;F(400,24);g.fillText(`Válido hasta el ${fCorta(presVence(x))}.`,M,fy+10);
+ g.fillStyle=br;g.fillRect(0,H-90,W,90);g.fillStyle='#fff';F(700,24);g.textAlign='center';g.fillText('Documento no válido como factura',W/2,H-38);g.textAlign='left';
+ return await new Promise(r=>cv.toBlob(r,'image/png'));
+}
+
+/* ---------- render ---------- */
+const TABS_OD=[['abrir','Turnos','agenda'],['pacientes','Pacientes','agenda'],['consultas','Consultas','agenda'],['planilla','Cobros','planilla'],['ajustes','Ajustes','ajustes',1]];
+const TABS={pac:[['inicio','Inicio'],['turno','Turnos'],['trat','Tratamientos'],['pagos','Pagos'],['ficha','Mi ficha']],od:[['agenda','Agenda'],['pacientes','Pacientes'],['planilla','Planilla'],['ajustes','Ajustes']]};
+let pend=false;
+function render(){
+ const ae=document.activeElement;
+ if(ae&&$('#app').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.type!=='file'&&ae.type!=='checkbox'){pend=true;return}
+ pend=false;
+ const app=$('#app');
+ if(S.nodb){app.innerHTML=`<div class="hero">${TOOTH}<div class="big">Entrá para usar la app</div><p class="mute">Falta configurar la conexión. Revisá config.js (ver la guía).</p></div>`;$('#nav').innerHTML='';return}
+ if(!S.got.cfg||!S.got.turnos){app.innerHTML=`<p class="empty">${S.slow?'No pudimos conectar todavía. Revisá tu conexión; seguimos intentando.':'Cargando el consultorio…'}</p>`;return}
+ const r=role();$('#cname').textContent=cfg().nombre;$('#ostx').textContent=(cfg().osTxt||'').trim()||'No atiendo por obras sociales';$('#osc').textContent=+cfg().consulta?'Consulta '+money(+cfg().consulta):'';
+ $('#sw').hidden=!isStaff();
+ for(const b of $('#sw').children)b.setAttribute('aria-pressed',b.dataset.r===r);
+ const tabs=r==='od'?TABS_OD.filter(t=>puede(t[2])):TABS[r];if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
+ {const g=$('#gear');g.hidden=!(r==='od'&&tabs.some(t=>t[0]==='ajustes'));g.setAttribute('aria-current',S.tab==='ajustes'?'page':'false')}
+ if(r==='pac'&&!S.me&&S.got.me&&!S.forced){S.forced=1;S.tab='ficha'}
+ const badge={trat:(S.me?.estudios||[]).filter(e=>e.estado==='pedido').length,consultas:Object.values(S.perfiles).filter(msgPend).length,abrir:turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).reduce((a,p)=>a+(p.sol||[]).filter(x=>x.estado==='pendiente').length,0)+Object.values(S.perfiles).reduce((a,p)=>a+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0),turno:proximo()?.estado==='reservado'?1:0};
+ $('#nav').innerHTML=tabs.filter(t=>!t[3]).map(([k,l])=>`<a href="#${k}" data-a="tab" data-t="${k}" ${S.tab===k?'aria-current="page"':''}>${svg(k)}${l}${badge[k]?`<b>${badge[k]}</b>`:''}</a>`).join('');
+ const V={abrir:vAbrir,inicio:vPacInicio,turno:vPacTurno,trat:vPacTrat,pagos:()=>`<h1>Pagos</h1>`+presList(S.mypres,0)+vPagos(S.myTrat,S.myPagos,S.me?.avisos,0),ficha:vPacFicha,agenda:vAgenda,pacientes:vPacientes,planilla:vPlanilla,ajustes:vAjustes,consultas:vConsultas};
+ let h=V[S.tab]();
+ if(S.canWrite===false)h=`<p class="alert">Con tu acceso actual solo podés mirar.</p>`+h;
+ app.innerHTML=h;
+ const wb=$('.wa-body');if(wb)requestAnimationFrame(()=>{wb.scrollIntoView({block:'end'});scrollTo(0,document.body.scrollHeight)});
+}
+addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},120));
+
+/* ---------- modal ---------- */
+function modal(title,body){$('#modal').innerHTML=`<div class="ov" data-a="ovclose"><div class="md" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="hd"><h2>${esc(title)}</h2><button class="x" data-a="close" aria-label="Cerrar">×</button></div>${body}</div></div>`;const f=$('#modal input,#modal select,#modal textarea,#modal button.btn');if(f)f.focus()}
+const close=()=>{$('#modal').innerHTML='';if(pend)render()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)close()});
+
+function teeth(sel){const row=a=>a.map(n=>`<label><input type="checkbox" name="piezas" value="${n}" ${sel.includes(String(n))?'checked':''}><span>${n}</span></label>`).join('');
+ return `<p class="sm mute" style="margin:12px 0 0">Piezas tratadas (tocá para marcar). Arriba maxilar superior, abajo inferior.</p><div class="teeth">${row([18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28])}<i class="gap"></i>${row([48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38])}</div>`}
+function mTrat(pid,tid,turnoId,pre){
+ const t=tid?S.ptrat.find(x=>x.id===tid)||{}:(pre||{});
+ modal(tid?'Editar tratamiento':'Cargar tratamiento',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="trat" data-p="${esc(pid)}" data-t="${esc(tid||'')}" data-turno="${esc(turnoId||'')}">
+ <div class="f2"><div><label for="tf">Fecha</label><input id="tf" name="fecha" type="date" value="${esc(t.fecha||today())}" required></div>
+ <div><label for="tt">Tratamiento</label><input id="tt" name="titulo" list="tlist" value="${esc(t.titulo||'')}" required placeholder="Elegí o escribí"><datalist id="tlist">${TRATS.map(x=>`<option value="${x}">`).join('')}</datalist></div></div>
+ ${teeth((t.piezas||[]).map(String))}
+ <label for="td">Qué se hizo</label><textarea id="td" name="detalle" placeholder="Ej.: se retiró caries y se colocó resina compuesta.">${esc(t.detalle||'')}</textarea>
+ <label for="ti">Indicaciones para el paciente</label><textarea id="ti" name="indic" placeholder="Ej.: no comer por 2 horas, volver en 15 días.">${esc(t.indic||'')}</textarea>
+ <label for="tph">Fotos del tratamiento</label><input id="tph" name="fotos" type="file" accept="image/*" multiple>
+ <label for="trx">Radiografías (foto o captura)</label><input id="trx" name="rx" type="file" accept="image/*" multiple>
+ ${t.fotos?.length?`<p class="sm mute">Ya tiene ${t.fotos.length} foto(s); las nuevas se suman.</p>`:''}
+ <h2 style="font-size:19px">Costo y pago</h2>
+ <div class="f2"><div><label for="tto">Precio total</label><input id="tto" name="total" type="number" min="0" step="100" inputmode="numeric" value="${esc(t.total??'')}"></div>
+ ${tid?'':`<div><label for="ten">Pagó hoy</label><input id="ten" name="entrega" type="number" min="0" step="100" inputmode="numeric" placeholder="0" value="${esc(t.entrega||'')}"></div><div><label for="tme">Medio</label><select id="tme" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>`}
+ <div><label for="tcu">Resto en cuotas mensuales</label><select id="tcu" name="cuotas">${[0,1,2,3,4,5,6,8,10,12,18,24].map(n=>`<option value="${n}" ${+(t.cuotas||0)===n?'selected':''}>${n?n+' cuota'+(n>1?'s':''):'Sin cuotas'}</option>`).join('')}</select></div>
+ <div><label for="tdi">Se paga del 1 al (día de vencimiento)</label><input id="tdi" name="dia" type="number" min="1" max="28" value="${esc(t.dia||10)}"></div></div>
+ <p class="sm mute" id="tcalc"></p>
+ <div class="row" style="margin-top:14px"><button class="btn acc" type="submit">Guardar tratamiento</button><span class="sm mute" id="tst"></span></div></form>`);
+ const f=$('#modal form');const calc=()=>{const tot=num(f.total.value),en=num(f.entrega?.value),n=+f.cuotas.value;$('#tcalc').textContent=tot&&n?`${n} cuota${n>1?'s':''} de ${money(Math.ceil(Math.max(0,tot-en)/n))} desde el mes que viene.`:(tot?`Saldo ${money(Math.max(0,tot-en))}.`:'')};f.addEventListener('input',calc);calc();
+}
+function mPago(pid,tid){
+ const ts=S.ptrat.filter(t=>plan(t,S.ppagos).saldo>0||t.id===tid);
+ const t=ts.find(x=>x.id===tid)||ts[0];const pl=t?plan(t,S.ppagos):null;
+ modal('Registrar pago',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="pago" data-p="${esc(pid)}">
+ <label for="pt">Tratamiento</label><select id="pt" name="trat">${ts.map(x=>`<option value="${esc(x.id)}" ${x===t?'selected':''}>${esc(x.titulo)} · saldo ${money(plan(x,S.ppagos).saldo)}</option>`).join('')}<option value="">Otro (sin tratamiento)</option></select>
+ <div class="f2"><div><label for="pm">Monto</label><input id="pm" name="monto" type="number" min="0" step="100" value="${pl?Math.min(Math.max(pl.deuda,pl.cuota)||pl.saldo,pl.saldo)||'':''}"></div><div><label for="pf">Fecha</label><input id="pf" name="fecha" type="date" value="${today()}"></div>
+ <div><label for="pme">Medio</label><select id="pme" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+ <div><label for="prc">Recargo por mora</label><input id="prc" name="recargo" type="number" min="0" step="100" value="${pl?.mora||''}" placeholder="0"></div></div>
+ ${pl?moraTxt(pl):''}
+ <label for="pc">Concepto</label><input id="pc" name="concepto" value="${pl&&pl.n?(pl.venc>1?`Cuotas ${pl.pagas+1} a ${pl.pagas+pl.venc}`:'Cuota '+Math.min(pl.pagas+1,pl.n)):'Pago'}">
+ <div class="row" style="margin-top:14px"><button class="btn" type="submit">Guardar pago</button></div></form>`);
+}
+async function guardarMot(ms,ok){if(await guardar(()=>db.doc('clinica/config').set({...(S.cfg||{}),motivos:ms}),ok)){S.cfg={...(S.cfg||{}),motivos:ms};audit('Editó','Motivos de consulta','','');render()}}
+function qrSvg(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return ''}}
+async function qrPng(u){const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),W=1200,cv=document.createElement('canvas');cv.width=W;cv.height=1500;const x=cv.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,W,1500);x.fillStyle='#3b3fd8';x.fillRect(0,0,W,230);x.fillStyle='#fff';x.textAlign='center';x.font='800 74px Figtree,sans-serif';x.fillText(cfg().nombre||'Consultorio',W/2,140);
+ const m=Math.floor(900/(n+4)),o=(W-m*n)/2,top=300;x.fillStyle='#111';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(o+c*m,top+r*m,m,m);
+ x.fillStyle='#1b1830';x.font='700 54px Figtree,sans-serif';x.fillText('Sacá tu turno desde el celular',W/2,top+m*n+110);x.font='500 38px Figtree,sans-serif';x.fillStyle='#5d5872';x.fillText('Escaneá el código con la cámara',W/2,top+m*n+175);
+ x.fillStyle='#5a4500';x.font='700 38px Figtree,sans-serif';x.fillText('No atiendo por obras sociales',W/2,top+m*n+250);
+ return new Promise(r=>cv.toBlob(r,'image/png'))}
+function mCons(){lsSet('leido_'+S.uid,String(Date.now()));const ms=S.me?.msgs||[];
+ modal('Consulta a '+cfg().nombre,`${ms.length?'<div class="wa wa-m">'+hilo(ms,0)+'</div>':`<p class="sm mute">Escribí tu consulta. Te llega una respuesta automática al instante y después te contesta ${esc(cfg().nombre)} acá mismo.</p>`}
+ <form data-form="cons"><label for="cmt">Tu consulta</label><textarea id="cmt" name="txt" rows="3" required maxlength="1500" placeholder="Ej.: ¿Cuánto sale una limpieza?"></textarea><div class="row" style="margin-top:10px"><button class="btn" type="submit">Enviar</button><button class="btn line" type="button" data-a="mcond">Ver condiciones</button></div></form>`);
+ setTimeout(()=>{const c=document.querySelector('#modal .wa-body');if(c)c.scrollTop=c.scrollHeight},30)}
+function mCond(){modal('Condiciones de atención',`<div class="cond">${esc(condTxt())}</div><div class="row" style="margin-top:12px"><button class="btn" data-a="close">Entendido</button></div>`)}
+function mAvisoPago(tid,parcial){
+ const ts=S.myTrat.filter(t=>plan(t,S.myPagos).saldo>0);const t=ts.find(x=>x.id===tid)||ts[0];const pl=t?plan(t,S.myPagos):null;const c=cfg();
+ modal(parcial?'Pago parcial':'Informar un pago',`${parcial?`<p class="note sm">Pagá lo que puedas: se descuenta de tu saldo${pl?` (${money(pl.saldo)})`:''}.${pl?.mora?` Tenés ${money(pl.mora)} de recargo que podés sumar o pagar después.`:''}</p>`:''}<p class="sm">Transferí${c.alias?` al alias <b>${esc(c.alias)}</b>`:''} y subí el comprobante. La odontóloga lo confirma y se descuenta de tu saldo.</p>${okUrl(c.mp)?`<p><a class="btn s acc" href="${esc(c.mp)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a></p>`:''}<form data-form="aviso">
+ <label for="at">Tratamiento</label><select id="at" name="trat">${ts.map(x=>`<option value="${esc(x.id)}" ${x===t?'selected':''}>${esc(x.titulo)} · saldo ${money(plan(x,S.myPagos).saldo)}</option>`).join('')}</select>
+ <div class="f2"><div><label for="am">${parcial?'¿Cuánto vas a pagar?':'Monto'}</label><input id="am" name="monto" type="number" min="0" step="100" ${parcial?`max="${pl?.saldo||''}" placeholder="Ej.: 10000"`:''} value="${parcial?'':pl?Math.min(Math.max(pl.deuda,pl.cuota)||pl.saldo,pl.saldo)||'':''}"></div><div><label for="ame">Medio</label><select id="ame" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+ ${pl?.mora?`<div><label for="arc">Recargo por mora</label><input id="arc" name="recargo" type="number" min="0" value="${parcial?0:pl.mora}" ${parcial?'':'readonly'}></div>`:''}</div>
+ ${pl?moraTxt(pl):''}${pl?.mora&&!parcial?`<p class="sm"><b>Total a pagar: ${money(Math.min(Math.max(pl.deuda,pl.cuota),pl.saldo)+pl.mora)}</b></p>`:''}
+ <label for="ac">Foto del comprobante</label><input id="ac" name="comp" type="file" accept="image/*">
+ <div class="row" style="margin-top:14px"><button class="btn" type="submit">Enviar</button><span class="sm mute" id="ast"></span></div></form>`);
+}
+
+/* ---------- subir imágenes ---------- */
+async function achicar(file){
+ if(!/^image\/(jpeg|png|webp)/.test(file.type))return file;
+ try{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));if(k>=1&&file.size<1.5e6)return file;
+  const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(e){return file}
+}
+async function subir(file){
+ if(!assets)throw new Error('Para subir fotos tenés que estar invitada o invitado como Editor.');
+ try{const r=await assets.upload(await achicar(file),{folder:(isStaff()&&role()==='od'&&S.pid)||S.uid});subir.ct=r.contentType||file.type;return r.id}catch(e){throw new Error(e?.code==='unsupported_type'?e.message:'No se pudo subir el archivo. Probá con una foto.')}
+}
+
+/* ---------- auditoría ---------- */
+let audQ=Promise.resolve(),audCache=null;
+function audit(acc,obj,pid,det){
+ if(!db||!S.uid||!miRol())return;
+ audQ=audQ.then(async()=>{const dia=today(),ref=db.doc('auditoria/'+dia+'_'+S.uid);
+  if(!audCache||audCache.dia!==dia){const sn=await ref.get();audCache={dia,items:sn.exists?[...(sn.data().items||[])]:[]}}
+  audCache.items.push({t:Date.now(),acc,obj,pid:pid||'',det:String(det||'').slice(0,200),rol:miRol()});
+  await ref.set({u:S.uid,dia,items:audCache.items})}).catch(e=>console.error(e));
+}
+async function cargarAudit(){
+ const d=new Date();d.setDate(d.getDate()-30);
+ try{const q=await db.collection('auditoria').where('dia','>=',ymd(d)).get();const out=[];for(const x of q.docs){const v=x.data();for(const it of v.items||[])out.push({...it,u:v.u})}S.aud=out.sort((a,b)=>b.t-a.t)}catch(e){S.aud=[];toast('No se pudo leer la auditoría.')}
+ render();
+}
+function vAudit(){
+ if(!S.aud)return `<button class="btn alt" data-a="veraud">Ver auditoría de los últimos 30 días</button>`;
+ if(!S.aud.length)return `<p class="empty">Sin movimientos registrados.</p>`;
+ const quien=u=>(S.perfiles[u]?.nombre)||(u===S.uid&&S.owner?'Titular':'Equipo');
+ return `<div class="card scroll"><table class="stack"><thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Qué</th><th>Paciente</th><th>Detalle</th></tr></thead><tbody>${S.aud.slice(0,300).map(a=>{const d=new Date(a.t);return `<tr><td>${esc(fCorta(ymd(d)))} ${pad(d.getHours())}:${pad(d.getMinutes())}</td><td>${esc(quien(a.u))} · ${esc(ROLES[a.rol]||'Titular')}</td><td>${esc(a.acc)}</td><td>${esc(a.obj)}</td><td>${a.pid?esc(nombre(a.pid)):''}</td><td>${esc(a.det)}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+async function bajar(filename,data){
+ if(!downloads){try{await navigator.clipboard.writeText(data);toast('Copiado al portapapeles')}catch(e){toast('No se pudo descargar en esta vista.')}return false}
+ try{await downloads.save({filename,data});return true}catch(e){if(e?.code!=='declined')toast('No se pudo descargar.');return false}
+}
+
+/* ---------- acciones ---------- */
+async function guardar(fn,okMsg){try{await fn();if(okMsg)toast(okMsg);return true}catch(e){toast(e?.message&&!e.code?e.message:'No se pudo guardar. Probá de nuevo.');console.error(e);return false}}
+const A={
+ tab:el=>{S.tab=el.dataset.t;if(S.tab==='agenda'&&role()==='od'){S.tab='abrir';S.agOpen=1}cerrarPac();S.q='';render();scrollTo(0,0)},
+ role:el=>{S.role=el.dataset.r;S.tab='';S.pid=null;render()},
+ pday:el=>{S.pick.f=el.dataset.f;render()},
+ solcancel:async el=>{if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo';return}
+  await guardar(()=>db.doc('pacientes/'+S.uid).update({sol:(S.me.sol||[]).filter(x=>x.id!==el.dataset.id)}),'Pedido retirado')},
+ solok:async el=>{const pid=el.dataset.p,x=(S.perfiles[pid]?.sol||[]).find(y=>y.id===el.dataset.id);if(!x)return;el.disabled=true;
+  const id=idTurno(x.fecha,x.hora),ref=db.doc('turnos/'+id);
+  const ok=await guardar(async()=>{const l=await ref.acquire({holder:S.uid,ttlMs:8000});if(!l.acquired)throw new Error('Ese horario se está ocupando. Probá de nuevo.');
+   const sn=await ref.get();if(sn.exists&&sn.data()?.p)throw new Error('Ese horario ya está ocupado. Rechazá el pedido y proponé otro.');
+   await ref.set({p:pid,fecha:x.fecha,hora:x.hora,motivo:x.motivo||'Consulta',estado:cfg().sena>0?'reservado':'confirmado',creado:Date.now(),por:S.uid,sol:x.id});
+   await db.doc('pacientes/'+pid).update({sol:(S.perfiles[pid].sol||[]).map(y=>y.id===x.id?{...y,estado:'aceptada',resp:''}:y)})},'Turno dado: el paciente recibe el aviso');
+  if(ok)audit('Aceptó','Pedido de turno',pid,`${fCorta(x.fecha)} ${x.hora}`);else el.disabled=false},
+ solno:el=>{const pid=el.dataset.p,id=el.dataset.id;modal('Responder pedido',`<form data-form="solno" data-p="${esc(pid)}" data-id="${esc(id)}"><label for="sr">Mensaje para el paciente (opcional)</label><input id="sr" name="resp" placeholder="Ej.: ese día no atiendo, te puedo dar el jueves a las 10"><div class="row" style="margin-top:12px"><button class="btn del" type="submit">Rechazar pedido</button></div></form>`)},
+ mpres:el=>{const pid=el.dataset.p;if(S.pid!==pid)abrirPac(pid);mPres(pid)},
+ presver:el=>{const x=(S.pid?S.ppres:S.mypres).find(y=>y.id===el.dataset.id);if(x)verPres(x,el.dataset.p||S.uid,!!S.pid&&role()==='od')},
+ presimg:async el=>{const x=(S.pid?S.ppres:S.mypres).find(y=>y.id===el.dataset.id);if(!x)return;el.disabled=true;try{const b=await presImg(x,el.dataset.p||S.uid);if(await bajar(`presupuesto-${presNum(x)}-${String(nombre(el.dataset.p||S.uid)).replace(/[^\wáéíóúñ]+/gi,'-')}.png`,b)){toast('Imagen guardada: mandala por WhatsApp o imprimila');if(role()==='od')audit('Exportó','Presupuesto',el.dataset.p,money(x.total))}}catch(e){console.error(e);toast('No se pudo armar la imagen.')}el.disabled=false},
+ prescopy:async el=>{const x=(S.pid?S.ppres:S.mypres).find(y=>y.id===el.dataset.id);if(!x)return;try{await navigator.clipboard.writeText(presTexto(x,el.dataset.p||S.uid));toast('Presupuesto copiado')}catch(e){toast('No se pudo copiar.')}},
+ presok:async el=>{const pid=el.dataset.p,id=el.dataset.id;if(await guardar(()=>db.doc(`historia/${pid}/presup/${id}`).update({estado:el.dataset.e}),el.dataset.e==='aceptado'?'Marcado como aceptado':'Marcado como no aceptado'))audit('Cambió','Presupuesto',pid,el.dataset.e)},
+ presadd:()=>{const w=$('#pitems');if(!w)return;w.insertAdjacentHTML('beforeend',presRow({}));w.lastElementChild.querySelector('input').focus()},
+ presdel:el=>{el.closest('.pit')?.remove();presCalc()},
+ mpedest:el=>{const pid=el.dataset.p;modal('Pedir un estudio',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="pedest" data-p="${esc(pid)}"><label for="pet">Estudio</label><select id="pet" name="tipo">${ESTUDIOS.map(x=>`<option>${x}</option>`).join('')}</select><label for="pen">Indicaciones (opcional)</label><input id="pen" name="nota" placeholder="Ej.: panorámica digital, traerla antes del próximo turno"><div class="row" style="margin-top:12px"><button class="btn" type="submit">Pedir</button></div></form>`)},
+ estdel:async el=>{const pid=el.dataset.p;if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo';return}await guardar(()=>db.doc('pacientes/'+pid).update({estudios:(S.perfiles[pid]?.estudios||[]).filter(e=>e.id!==el.dataset.id)}),'Pedido quitado')},
+ espacio:async el=>{if(!assets)return toast('Solo quien edita la app puede ver el espacio.');el.disabled=true;try{const r=await assets.list();const ls=r.assets||[];const b=ls.reduce((a,x)=>a+(+x.sizeBytes||0),0);S.espacio=`${ls.length} archivo${ls.length===1?'':'s'} · ${(b/1048576).toFixed(1)} MB`;render()}catch(e){toast('No se pudo leer el espacio.')}el.disabled=false},
+ home:el=>{S.home=S.home===el.dataset.k?'':el.dataset.k;render();if(S.home)requestAnimationFrame(()=>document.querySelector(`[data-a=home][data-k=${S.home}]`)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))},
+ psec:el=>{S.psec=el.dataset.s;render()},
+ cobsec:el=>{S.cobsec=el.dataset.s;render()},
+ mcons:()=>{if(!S.me)return toast('Primero completá tu ficha.');mCons()},
+ mcond:()=>mCond(),
+ salir:el=>{if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo para salir';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='Cerrar sesión'}},3500);return}window.__supa.salir()},
+ copiarurl:async()=>{try{await navigator.clipboard.writeText(window.__supa.url());toast('Enlace copiado')}catch(e){toast(window.__supa.url())}},
+ qrpng:async()=>{const b=await qrPng(window.__supa.url());if(b&&await bajar('qr-consultorio.png',b))toast('QR listo para imprimir')},
+ chat:el=>{S.chat=el.dataset.p;S.tab='consultas';close();render()},
+ agtog:()=>{S.agOpen=!S.agOpen;render()},
+ abtog:()=>{S.abOpen=!S.abOpen;render()},
+ chatback:()=>{S.chat=null;render();scrollTo(0,0)},
+ motadd:async()=>{const i=$('#motnew'),v=String(i?.value||'').trim().replace(/\s+/g,' ');if(!v)return toast('Escribí el motivo.');const ms=motivos();if(ms.some(m=>m.toLowerCase()===v.toLowerCase()))return toast('Ese motivo ya está.');i.value='';i.blur();await guardarMot([...ms,v],'Motivo agregado')},
+ motdel:async el=>{const ms=motivos().filter((m,i)=>i!==+el.dataset.i);if(!ms.length)return toast('Tiene que quedar al menos un motivo.');await guardarMot(ms,'Motivo quitado')},
+ motup:async()=>guardarMot([...motivos()].sort((a,b)=>a.localeCompare(b)),'Motivos ordenados'),
+ motreset:async()=>guardarMot([],'Volvieron los motivos de ejemplo'),
+ quick:el=>{S.pick={f:el.dataset.f,h:el.dataset.h,hf:el.dataset.f};S.tab='turno';render();scrollTo(0,0)},
+ oday:el=>{S.oday=el.dataset.f;render()},
+ otog:el=>{const f=S.oday,h=el.dataset.h,cur=new Set(slotsDe(f));cur.has(h)?cur.delete(h):cur.add(h);setDia(f,[...cur])},
+ oset:el=>{const f=S.oday,k=el.dataset.k,base=gridHoras();const occ=slotsDe(f).filter(h=>S.turnos[idTurno(f,h)]);
+  const pick=k==='man'?base.filter(h=>h<'13:00'):k==='tar'?base.filter(h=>h>='13:00'):k==='todo'?base:[];
+  setDia(f,[...new Set([...(k==='nada'?[]:slotsDe(f)),...pick,...occ])])},
+ ocopy:el=>{const f=S.oday,d=at(f);d.setDate(d.getDate()+(+el.dataset.n||1));const g=ymd(d);setDia(g,[...new Set([...slotsDe(f),...slotsDe(g).filter(h=>S.turnos[idTurno(g,h)])])]);S.oday=g;toast('Copiado al '+fLarga(g));render()},
+ wacopy:async()=>{const t=textoEstado();if(!t)return toast('No hay turnos libres para compartir.');try{await navigator.clipboard.writeText(t);toast('Texto copiado: pegalo en tu estado de WhatsApp')}catch(e){toast('No se pudo copiar.')}},
+ waimg:async()=>{const b=await imagenEstado();if(!b)return toast('No hay turnos libres para compartir.');if(await bajar(`turnos-libres-${S.oday}.png`,b))toast('Imagen lista: subila a tu estado de WhatsApp')},
+ phora:el=>{S.pick.h=el.dataset.h;S.pick.hf=S.pick.f;render()},
+ reservar:async el=>{
+  const p=el.dataset.p,{f,h}=S.pick,mot=$('#pmot')?.value||'',pac=p===S.uid&&role()==='pac';
+  if(!mot){$('#pmot')?.focus();return toast('Elegí el motivo de la consulta.')}S.pick.m=mot;
+  if(pac&&misActivos().length>=MAXT)return toast(`Ya tenés ${MAXT} turnos pedidos. Cancelá uno para sacar otro.`);
+  el.disabled=true;const id=idTurno(f,h),ref=db.doc('turnos/'+id);
+  const ok=await guardar(async()=>{const l=await ref.acquire({holder:S.uid,ttlMs:8000});if(!l.acquired)throw new Error('Alguien está tomando ese horario. Elegí otro.');
+   const s=await ref.get();if(s.exists&&s.data()?.p)throw new Error('Ese horario se acaba de ocupar. Elegí otro.');
+   await ref.set({p,fecha:f,hora:h,motivo:mot,estado:pac&&cfg().sena>0?'reservado':'confirmado',creado:Date.now(),por:S.uid})});
+  if(ok){S.pick={};close();toast(pac?'¡Turno reservado!':'Turno dado a '+nombre(p));if(pac)S.tab='inicio';render()}else{el.disabled=false;render()}
+ },
+ cancelar:async el=>{
+  if(!el.dataset.armed){el.dataset.armed=1;el.dataset.txt=el.textContent;el.textContent='Tocá de nuevo para confirmar';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent=el.dataset.txt}},3500);return}
+  const t=S.turnos[el.dataset.id];if(await guardar(()=>db.doc('turnos/'+el.dataset.id).delete(),'Turno cancelado')&&role()==='od')audit('Canceló','Turno',t?.p,`${fCorta(t?.fecha)} ${t?.hora}`);
+ },
+ est:async el=>{const t=S.turnos[el.dataset.id];if(await guardar(()=>db.doc('turnos/'+el.dataset.id).update({estado:el.dataset.e,[el.dataset.e+'En']:Date.now()}),{confirmado:'Turno confirmado',atendido:'Asistencia confirmada',ausente:'Marcado como ausente'}[el.dataset.e]))audit('Cambió','Turno',t?.p,`${fCorta(t?.fecha)} ${t?.hora} → ${ESTADOS[el.dataset.e]}`)},
+ rechsena:el=>guardar(()=>db.doc('turnos/'+el.dataset.id).update({estado:'reservado',comp:''}),'Seña rechazada: el paciente puede subir otro comprobante'),
+ foto:el=>modal('Imagen',`<img class="bigimg" src="${blob(el.dataset.id)}" alt="Imagen ampliada"><p class="sm" style="margin-top:8px"><a href="${blob(el.dataset.id)}" target="_blank" rel="noopener">Abrir en otra pestaña</a></p>`),
+ close,ovclose:(el,e)=>{if(e.target===el)close()},
+ copiar:async el=>{try{await navigator.clipboard.writeText(el.dataset.v);toast('Alias copiado')}catch(e){toast('Alias: '+el.dataset.v)}},
+ avisos:async()=>{lsSet('avisos','1');try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}const t=proximo();sirena();toast(t?textoAviso(t):'Así suena el aviso de tu turno',true);render()},
+ probaraviso:()=>{const t=proximo()||{fecha:today(),hora:'10:00',motivo:'Consulta'};const fm=$('form[data-form=cfg]'),o={};if(fm)for(const k of['avisoTxt','dir','nombre','tel'])if(fm[k])o[k]=fm[k].value.trim();sirena();toast('Mañana tenés turno · '+textoAviso(t,o),true)},
+ ics:async el=>{const t=S.turnos[el.dataset.id];if(!t)return;const c=cfg(),s=at(t.fecha,t.hora),e=new Date(s.getTime()+(+c.dur||30)*60e3);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Consultorio//Turnos//ES','BEGIN:VEVENT','UID:'+el.dataset.id+'@turnos','DTSTAMP:'+fx(new Date()),'DTSTART:'+fx(s),'DTEND:'+fx(e),'SUMMARY:Turno con '+c.nombre,'LOCATION:'+(c.dir||''),'DESCRIPTION:'+(t.motivo||''),'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Mañana tenés turno','END:VALARM','BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Tu turno es en 2 horas','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  if(!downloads)return toast('Usá el botón Google Calendar para agendarlo.');
+  try{await downloads.save({filename:'turno-odontologia.ics',data:ics})}catch(err){if(err?.code!=='declined')toast('No se pudo guardar. Probá con Google Calendar.')}},
+ aday:el=>{S.aday=el.dataset.f;render()},
+ verpac:el=>{abrirPac(el.dataset.p);S.tab='pacientes';render();scrollTo(0,0)},
+ back:()=>{cerrarPac();render()},
+ mtrat:el=>{const pid=el.dataset.p;if(el.dataset.pre){const x=S.ppres.find(y=>y.id===el.dataset.pre);if(x){close();return mTrat(pid,'','',{titulo:x.items.map(i=>i.d).join(' + '),total:x.total,cuotas:x.cuotas,entrega:x.anticipo,detalle:x.notas||''})}}if(S.pid!==pid)abrirPac(pid);const go=()=>mTrat(pid,el.dataset.t,el.dataset.turno);el.dataset.t&&!S.ptrat.length?setTimeout(go,600):go()},
+ mpago:el=>{const pid=el.dataset.p;if(S.pid!==pid){abrirPac(pid);S.psec='pagos';setTimeout(()=>mPago(pid,el.dataset.t),700)}else mPago(pid,el.dataset.t)},
+ mdar:el=>{S.pick={};const pid=el.dataset.p;modal('Dar turno a '+nombre(pid),`<div id="mpk"></div>`);const draw=()=>{const x=$('#mpk');if(x)x.innerHTML=picker({pac:0,p:pid})};draw();S.redrawPick=draw},
+ mficha:el=>{const p=S.perfiles[el.dataset.p]||{};audit('Vio','Ficha médica',el.dataset.p);modal('Ficha médica',`<p class="sm mute">${esc(p.nombre||'')}</p><div class="sm">${[['DNI',p.dni],['Nacimiento',fCorta(p.nac)],['Alergias',p.alergias],['Medicación',p.medic],['Antecedentes',(p.enf||[]).join(', ')],['Otras',p.otras],['Qué quiere resolver',p.motivo]].map(([k,v])=>`<p><b>${k}:</b> ${esc(v||'—')}</p>`).join('')}</div>`)},
+ mavisopago:el=>mAvisoPago(el.dataset.t,!!el.dataset.parcial),
+ avok:async el=>{const pid=el.dataset.p,p=S.perfiles[pid];const a=(p?.avisos||[]).find(x=>x.id===el.dataset.id);if(!a)return;el.disabled=true;
+  await guardar(async()=>{await db.collection(`historia/${pid}/pagos`).doc(a.id).set({fecha:today(),monto:+a.monto||0,recargo:+a.recargo||0,medio:a.medio||'',concepto:'Pago informado por el paciente',trat:a.trat||'',comp:a.comp||'',creado:Date.now()});
+   await db.doc('pacientes/'+pid).update({avisos:(S.perfiles[pid].avisos||[]).map(x=>x.id===a.id?{...x,estado:'aceptado'}:x)})},'Pago aceptado y sumado a su cuenta')&&audit('Aceptó','Pago informado',pid,money(a.monto))},
+ avno:async el=>{const pid=el.dataset.p;if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo';return}
+  await guardar(()=>db.doc('pacientes/'+pid).update({avisos:(S.perfiles[pid].avisos||[]).map(x=>x.id===el.dataset.id?{...x,estado:'rechazado'}:x)}),'Pago rechazado')&&audit('Rechazó','Pago informado',pid,'')},
+ veraud:()=>{S.aud=[];render();cargarAudit()},
+ exphist:async el=>{const pid=el.dataset.p,p=S.perfiles[pid]||{};const data=JSON.stringify({tipo:'Historia clínica odontológica',consultorio:cfg().nombre,exportado:new Date().toISOString(),paciente:p,turnos:turnosArr().filter(t=>t.p===pid),tratamientos:S.ptrat,pagos:S.ppagos},null,2);
+  if(await bajar(`historia-${String(p.nombre||'paciente').replace(/[^\wáéíóúñ]+/gi,'-')}-${today()}.json`,data))audit('Exportó','Historia clínica',pid)},
+ backup:async el=>{el.disabled=true;toast('Armando la copia…');const out={consultorio:cfg(),exportado:new Date().toISOString(),pacientes:S.perfiles,turnos:turnosArr(),historia:{}};
+  for(const pid of Object.keys(S.perfiles)){try{const[t,p]=await Promise.all([db.collection(`historia/${pid}/trat`).get(),db.collection(`historia/${pid}/pagos`).get()]);out.historia[pid]={tratamientos:docs(t),pagos:docs(p)}}catch(e){}}
+  if(await bajar(`copia-consultorio-${today()}.json`,JSON.stringify(out,null,2)))audit('Exportó','Copia de seguridad completa','',Object.keys(S.perfiles).length+' pacientes');el.disabled=false},
+ csv:async()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const lines=[['Fecha','Paciente','DNI','Tratamiento','Piezas','Detalle','Fotos','Total','Pagado','Saldo','Recargo por mora','Días de atraso','Cuotas','Cuotas pagas','Valor cuota','Próximo vencimiento'].map(q).join(';')];
+  for(const r of S.plan||[])lines.push([r.t.fecha,r.nom,S.perfiles[r.pid]?.dni,r.t.titulo,(r.t.piezas||[]).join(' '),r.t.detalle,(r.t.fotos||[]).length,r.pl.total,r.pl.pagado,r.pl.saldo,r.pl.mora,r.pl.dmax,r.pl.n,r.pl.pagas,r.pl.cuota,r.pl.prox||''].map(q).join(';'));
+  const data='\ufeff'+lines.join('\r\n');
+  if(await bajar(`planilla-tratamientos-${today()}.csv`,data))audit('Exportó','Planilla de tratamientos','',(S.plan||[]).length+' filas')},
+ recargar:()=>{S.plan=null;render();cargarPlanilla()}
+};
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT')return;
+ if(el.tagName==='A'&&el.dataset.a==='tab')e.preventDefault();
+ const f=A[el.dataset.a];if(!f)return;
+ const r=f(el,e);
+ if($('#mpk')&&S.redrawPick&&['pday','phora'].includes(el.dataset.a))S.redrawPick();
+ return r;
+});
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.dataset.a==='pq'){S.q=el.value;clearTimeout(S.qt);S.qt=setTimeout(()=>{const id=el.id,pos=el.selectionStart;el.blur();render();const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},350);return}
+ const fm=el.closest('form[data-draft]');if(!fm||!el.name)return;
+ const k=fm.dataset.draft,d=S.draft[k]||(S.draft[k]={});
+ if(el.name==='enf')d.enf=[...fm.querySelectorAll('input[name=enf]:checked')].map(x=>x.value);
+ else d[el.name]=el.type==='checkbox'?(el.checked?1:0):el.value;
+});
+document.addEventListener('change',async e=>{
+ if(e.target.id==='pmot'){S.pick.m=e.target.value;return}
+ const el=e.target;
+ if(el.dataset.a==='estup'&&el.files.length){const fs=[...el.files],id=el.dataset.id;el.disabled=true;
+  await guardar(async()=>{const arch=[];for(let i=0;i<fs.length;i++){toast(`Subiendo ${i+1} de ${fs.length}…`);const aid=await subir(fs[i]);arch.push({id:aid,ct:subir.ct||fs[i].type})}
+   const cur=[...(S.me?.estudios||[])];
+   if(id){const i=cur.findIndex(x=>x.id===id);if(i>=0)cur[i]={...cur[i],estado:'subido',subido:today(),archivos:[...(cur[i].archivos||[]),...arch]}}
+   else cur.push({id:uid8(),tipo:$('#etp')?.value||'Estudio',fecha:today(),subido:today(),estado:'subido',archivos:arch});
+   await db.doc('pacientes/'+S.uid).update({estudios:cur})},'Estudio subido: ya lo ve la odontóloga');el.blur();render();return}
+ if(el.dataset.a==='setrol'){const c=cfg(),pid=el.dataset.p,roles={...(c.roles||{})};if(el.value)roles[pid]=el.value;else delete roles[pid];
+  if(await guardar(()=>db.doc('clinica/config').set({...(S.cfg||{}),roles,staff:c.staff.filter(x=>x!==pid)}),'Rol actualizado'))audit('Cambió','Permisos',pid,ROLES[el.value]||'Paciente');el.blur();render();return}
+ if(el.dataset.a==='adate'&&el.value){S.aday=el.value;el.blur();render();return}
+ if(el.dataset.a==='comp'&&el.files[0]){
+  const id=el.dataset.id;el.disabled=true;toast('Subiendo comprobante…');
+  await guardar(async()=>{const aid=await subir(el.files[0]);await db.doc('turnos/'+id).update({estado:'sena',comp:aid,senaEn:Date.now()})},'Comprobante enviado. Te avisamos cuando se confirme.');
+  el.blur();render();
+ }
+});
+const F={
+ solno:async fm=>{const pid=fm.dataset.p,id=fm.dataset.id,resp=String(new FormData(fm).get('resp')||'').trim();
+  if(await guardar(()=>db.doc('pacientes/'+pid).update({sol:(S.perfiles[pid]?.sol||[]).map(y=>y.id===id?{...y,estado:'rechazada',resp}:y)}),'Pedido respondido')){audit('Rechazó','Pedido de turno',pid,resp);close()}},
+ pres:async fm=>{const pid=fm.dataset.p,fd=new FormData(fm),ds=fd.getAll('pd'),ps=fd.getAll('pp');
+  const items=ds.map((d,i)=>({d:String(d).trim(),p:num(ps[i])})).filter(i=>i.d);if(!items.length)return toast('Agregá al menos un tratamiento.');
+  const x={fecha:today(),items,total:items.reduce((a,i)=>a+i.p,0),anticipo:num(fd.get('anticipo')),cuotas:+fd.get('cuotas')||0,valido:Math.max(1,num(fd.get('valido'))||15),notas:String(fd.get('notas')||'').trim(),estado:'enviado',creado:Date.now()};
+  const id=uid8();if(await guardar(()=>db.collection(`historia/${pid}/presup`).doc(id).set(x),'Presupuesto guardado: ya lo ve el paciente')){audit('Creó','Presupuesto',pid,money(x.total));verPres({id,...x},pid,1)}},
+ pedest:async fm=>{const pid=fm.dataset.p,fd=new FormData(fm),e={id:uid8(),tipo:String(fd.get('tipo')),nota:String(fd.get('nota')||'').trim(),fecha:today(),estado:'pedido',archivos:[]};
+  if(await guardar(()=>db.doc('pacientes/'+pid).update({estudios:[...(S.perfiles[pid]?.estudios||[]),e]}),'Pedido enviado al paciente')){audit('Pidió','Estudio',pid,e.tipo);close()}},
+ cons:async fm=>{const txt=String(new FormData(fm).get('txt')||'').trim();if(!txt)return;if(!S.me)return toast('Primero completá tu ficha.');const now=Date.now(),ms=[...(S.me.msgs||[]),{id:uid8(),de:'pac',txt,ts:now}];
+  const prev=(S.me.msgs||[]).filter(m=>m.de==='auto').pop();if(!prev||now-prev.ts>12*36e5)ms.push({id:uid8(),de:'auto',txt:respAuto(),ts:now+1});
+  if(await guardar(()=>db.doc('pacientes/'+S.uid).update({msgs:ms.slice(-60)}),'Consulta enviada')){S.me={...S.me,msgs:ms.slice(-60)};mCons()}},
+ resp:async fm=>{const pid=fm.dataset.p,txt=String(new FormData(fm).get('txt')||'').trim();if(!txt)return;const ms=[...(S.perfiles[pid]?.msgs||[]),{id:uid8(),de:'od',txt,ts:Date.now()}].slice(-60);
+  if(await guardar(()=>db.doc('pacientes/'+pid).update({msgs:ms}),'Respuesta enviada')){audit('Respondió','Consulta',pid,'');S.perfiles[pid]={...S.perfiles[pid],msgs:ms};fm.reset();document.activeElement?.blur();render()}},
+ sol:async fm=>{const fd=new FormData(fm),f=String(fd.get('fecha')||''),h=String(fd.get('hora')||'');
+  if(!f||!h)return toast('Elegí día y horario.');if(f<minSol())return toast(`El pedido tiene que ser con al menos ${+cfg().antic||10} días de anticipación (desde el ${fCorta(minSol())}).`);
+  if(!S.me)return toast('Primero completá tu ficha.');
+  const x={id:uid8(),fecha:f,hora:h,motivo:String(fd.get('motivo')||''),nota:String(fd.get('nota')||'').trim(),estado:'pendiente',creado:Date.now()};
+  if(await guardar(()=>db.doc('pacientes/'+S.uid).update({sol:[...(S.me.sol||[]),x]}),'Pedido enviado. Te avisamos cuando responda.')){delete S.draft.sol;document.activeElement?.blur();render()}},
+ ficha:async fm=>{const fd=new FormData(fm),d={};for(const k of['nom','ape','dni','nac','alergias','medic','otras','motivo'])d[k]=String(fd.get(k)||'').trim();d.nombre=(d.nom+' '+d.ape).trim();d.enf=fd.getAll('enf');if(fd.get('consent'))d.consent=S.me?.consent||Date.now();
+  const ref=db.doc('pacientes/'+S.uid);
+  const ok=await guardar(async()=>{if(S.me){const b={...S.me};delete b.tel;delete b.mail;await ref.set({...b,...d,editado:Date.now()})}else await ref.set({...d,avisos:[],creado:Date.now()})},'Ficha guardada');
+  if(ok){delete S.draft.ficha;document.activeElement?.blur();if(!proximo()&&role()==='pac')S.tab='turno';render()}},
+ cfg:async fm=>{const fd=new FormData(fm),c=cfg(),n={...(S.cfg||{})};
+  for(const k of['nombre','dir','tel','alias','titular','mp','avisoTxt','osTxt','autoResp','cond'])n[k]=String(fd.get(k)||'').replace(/\r/g,'').trim();n.dur=Math.max(10,num(fd.get('dur'))||30);n.interes=Math.max(0,Math.min(10,num(fd.get('interes'))));n.antic=Math.max(0,Math.min(90,num(fd.get('antic'))));n.semanal=fd.get('semanal')?1:0;n.desde=fd.get('desde')||'08:00';n.hasta=fd.get('hasta')||'21:00';n.sena=Math.max(0,num(fd.get('sena')));n.consulta=Math.max(0,num(fd.get('consulta')));
+  n.dias={};for(const i of[0,1,2,3,4,5,6])n.dias[i]={on:fd.get('d'+i+'on')?1:0,a:fd.get('d'+i+'a')||'',b:fd.get('d'+i+'b')||'',c:fd.get('d'+i+'c')||'',d:fd.get('d'+i+'d')||''};
+  n.staff=c.staff;n.roles=c.roles||{};if(n.mp&&!okUrl(n.mp)){toast('El link de pago tiene que empezar con https://');return}
+  if(await guardar(()=>db.doc('clinica/config').set(n),'Ajustes guardados')){audit('Editó','Ajustes del consultorio','','');delete S.draft.cfg;document.activeElement?.blur();render()}},
+ trat:async fm=>{const pid=fm.dataset.p,tid=fm.dataset.t,turno=fm.dataset.turno,fd=new FormData(fm),st=$('#tst'),btn=fm.querySelector('[type=submit]');btn.disabled=true;
+  const old=tid?S.ptrat.find(x=>x.id===tid)||{}:{};
+  const ok=await guardar(async()=>{
+   const files=[...[...fm.fotos.files].map(f=>[f,'foto']),...[...fm.rx.files].map(f=>[f,'rx'])],fotos=[...(old.fotos||[])];
+   for(let i=0;i<files.length;i++){st.textContent=`Subiendo imagen ${i+1} de ${files.length}…`;fotos.push({id:await subir(files[i][0]),tipo:files[i][1]})}
+   st.textContent='Guardando…';
+   const id=tid||uid8(),d={fecha:fd.get('fecha')||today(),titulo:String(fd.get('titulo')||'').trim()||'Tratamiento',piezas:fd.getAll('piezas'),detalle:String(fd.get('detalle')||'').trim(),indic:String(fd.get('indic')||'').trim(),fotos,total:num(fd.get('total')),cuotas:+fd.get('cuotas')||0,dia:Math.min(28,Math.max(1,+fd.get('dia')||10)),turno:old.turno||turno||'',creado:old.creado||Date.now(),editado:Date.now()};
+   await db.collection(`historia/${pid}/trat`).doc(id).set(d);
+   const en=num(fd.get('entrega'));
+   if(!tid&&en>0){await db.collection(`historia/${pid}/pagos`).doc(uid8()).set({fecha:d.fecha,monto:en,medio:fd.get('medio')||'',concepto:'Entrega · '+d.titulo,trat:id,entrega:true,creado:Date.now()});audit('Registró','Pago',pid,'Entrega '+money(en))}
+
+   if(turno&&S.turnos[turno])await db.doc('turnos/'+turno).update({trat:id});
+   audit(tid?'Editó':'Creó','Tratamiento',pid,d.titulo+(files.length?` · ${files.length} imagen(es)`:'')+(d.total?' · '+money(d.total):''));
+  },tid?'Tratamiento actualizado':'Tratamiento guardado: ya lo ve el paciente');
+  if(ok){close();S.plan=null}else btn.disabled=false},
+ pago:async fm=>{const pid=fm.dataset.p,fd=new FormData(fm);const m=num(fd.get('monto')),rc=num(fd.get('recargo'));if(!m&&!rc)return toast('Poné un monto.');
+  if(await guardar(()=>db.collection(`historia/${pid}/pagos`).doc(uid8()).set({fecha:fd.get('fecha')||today(),monto:m,recargo:rc,medio:fd.get('medio')||'',concepto:String(fd.get('concepto')||'Pago'),trat:fd.get('trat')||'',creado:Date.now()}),'Pago registrado')){S.plan=null;audit('Registró','Pago',pid,money(m)+(rc?' + mora '+money(rc):'')+' · '+(fd.get('medio')||''));close()}},
+ aviso:async fm=>{const fd=new FormData(fm),m=num(fd.get('monto')),rc=num(fd.get('recargo'));if(!m&&!rc)return toast('Poné un monto.');const btn=fm.querySelector('[type=submit]');btn.disabled=true;
+  const ok=await guardar(async()=>{let comp='';const f=fm.comp.files[0];if(f){$('#ast').textContent='Subiendo comprobante…';comp=await subir(f)}
+   const a={id:uid8(),fecha:today(),monto:m,recargo:rc,medio:fd.get('medio')||'',trat:fd.get('trat')||'',comp,estado:'enviado'};
+   await db.doc('pacientes/'+S.uid).update({avisos:[...(S.me?.avisos||[]),a]})},'Pago informado. Te avisamos cuando lo confirme.');
+  if(ok)close();else btn.disabled=false}
+};
+document.addEventListener('submit',e=>{const fm=e.target;const f=F[fm.dataset.form];if(!f)return;e.preventDefault();f(fm)});
+
+/* ---------- datos ---------- */
+const docs=q=>q.docs.map(d=>({id:d.id,...d.data()}));
+const porFecha=a=>a.sort((x,y)=>String(y.fecha).localeCompare(x.fecha)||(y.creado||0)-(x.creado||0));
+const onErr=e=>{console.error(e);if(e?.code==='revoked')toast('Se perdió la conexión con los datos.')};
+function abrirPac(pid){
+ if(S.pid===pid)return;S.psec=puede('clin')?'aten':'pagos';if(puede('clin'))audit('Abrió','Historia clínica',pid);cerrarPac();S.pid=pid;S.ptrat=[];S.ppagos=[];
+ unsubP.push(db.collection(`historia/${pid}/trat`).onSnapshot(q=>{if(S.pid!==pid)return;S.ptrat=porFecha(docs(q));render()},onErr));
+ unsubP.push(db.collection(`historia/${pid}/pagos`).onSnapshot(q=>{if(S.pid!==pid)return;S.ppagos=docs(q);render()},onErr));
+ unsubP.push(db.collection(`historia/${pid}/presup`).onSnapshot(q=>{if(S.pid!==pid)return;S.ppres=porFecha(docs(q));render()},onErr));
+}
+function cerrarPac(){unsubP.forEach(u=>u());unsubP=[];S.pid=null;S.ptrat=[];S.ppagos=[];S.ppres=[]}
+async function cargarPlanilla(){
+ if(!db||S.planBusy)return;S.planBusy=1;const rows=[],pagosAll=[];
+ await Promise.all(Object.keys(S.perfiles).map(async pid=>{try{const[t,p]=await Promise.all([db.collection(`historia/${pid}/trat`).get(),db.collection(`historia/${pid}/pagos`).get()]);const ps=docs(p);pagosAll.push(...ps);for(const x of docs(t))rows.push({pid,nom:nombre(pid),t:x,pl:plan(x,ps),ps})}catch(e){console.error(e)}}));
+ S.plan=porFecha(rows.map(r=>({...r,fecha:r.t.fecha}))) ;S.planPagos=pagosAll;S.planBusy=0;render();
+}
+function subPerfiles(){
+ if(subPerf||!isStaff())return;let first=true;
+ subPerf=db.collection('pacientes').onSnapshot(q=>{
+  const prev=S.perfiles;S.perfiles={};for(const d of q.docs)S.perfiles[d.id]=d.data();
+  if(!first){for(const[id,p]of Object.entries(S.perfiles)){const ne=(p.estudios||[]).filter(x=>x.estado==='subido'&&(prev[id]?.estudios||[]).find(y=>y.id===x.id)?.estado!=='subido');if(ne.length&&role()==='od'&&prev[id])alarma('Estudio subido',`${p.nombre||'Un paciente'} subió: ${ne.map(x=>x.tipo).join(', ')}`);const ns=(p.sol||[]).filter(x=>x.estado==='pendiente'&&!(prev[id]?.sol||[]).some(y=>y.id===x.id));if(ns.length&&role()==='od')alarma('Pedido de turno',`${p.nombre||'Un paciente'} pide el ${fCorta(ns[0].fecha)} a las ${ns[0].hora}`);const nuevos=(p.avisos||[]).filter(a=>a.estado==='enviado'&&!(prev[id]?.avisos||[]).some(b=>b.id===a.id));if(nuevos.length&&role()==='od')alarma('Pago informado',`${p.nombre||'Un paciente'} informó ${money(nuevos[0].monto)}`);if(!prev[id]&&role()==='od')toast('Nuevo paciente: '+(p.nombre||''))}}
+  first=false;render()},onErr);
+}
+async function boot(hot){
+ S.tab=hot?.tab||'';S.role=hot?.role||'';S.draft=hot?.draft||{};
+ window.claude?.hot?.snapshot?.(()=>({tab:S.tab,role:S.role,draft:S.draft}));
+ const tm=setTimeout(()=>{S.slow=true;render()},10000);
+ if(!window.claude?.use){S.nodb=true;render();return}
+ db=await claude.use('db');user=await claude.use('user');
+ if(!db){S.nodb=true;render();return}
+ S.uid=await user?.id?.()||null;S.owner=(await user?.isOwner?.())??false;
+ try{S.canWrite=await user?.can?.('data.write')}catch(e){}
+ assets=await claude.use('assets');downloads=await claude.use('downloads');
+ db.doc('clinica/config').onSnapshot(s=>{S.cfg=s.exists?s.data():null;S.got.cfg=1;if(!s.metadata.fromCache)clearTimeout(tm);subPerfiles();render()},e=>{S.got.cfg=1;onErr(e);render()});
+ let firstT=true;
+ db.collection('clinica/config/dias').onSnapshot(q=>{const m={};for(const d of q.docs)m[d.id]=d.data();for(const f in diaT)if(S.dias[f])m[f]=S.dias[f];S.dias=m;if(S.redrawPick&&$('#mpk'))S.redrawPick();render()},onErr);
+ db.collection('turnos').onSnapshot(q=>{
+  const prev=S.turnos;S.turnos={};for(const d of q.docs){const x=d.data();if(x?.p&&x.fecha)S.turnos[d.id]=x}
+  if(!firstT){for(const ch of q.docChanges()){const t={id:ch.doc.id,...ch.doc.data()},was=prev[t.id];if(!t.p||!t.fecha)continue;
+   if(role()==='od'&&t.por!==S.uid){if(ch.type==='added')alarma('Nuevo turno',`${nombre(t.p)} · ${fCorta(t.fecha)} ${t.hora}`);else if(ch.type==='modified'&&t.estado==='sena'&&was?.estado!=='sena')alarma('Llegó una seña',`${nombre(t.p)} subió el comprobante`);else if(ch.type==='removed'&&was&&activo(was))toast(`${nombre(t.p)} canceló su turno del ${fCorta(t.fecha)} ${t.hora}`)}
+   if(t.p===S.uid&&role()==='pac'&&ch.type==='modified'&&was&&was.estado!==t.estado){if(t.estado==='confirmado')alarma('Turno confirmado',`${fLarga(t.fecha)} a las ${t.hora}`);if(t.estado==='reservado'&&was.estado==='sena')alarma('Revisá tu seña','La odontóloga no pudo verificar el comprobante')}
+   if(t.p===S.uid&&role()==='pac'&&ch.type==='removed'&&was&&was.por!==S.uid&&activo(was))alarma('Turno cancelado','El consultorio canceló tu turno del '+fCorta(was.fecha))}}
+  if(!q.metadata.fromCache)firstT=false;S.got.turnos=1;
+  if(S.redrawPick&&$('#mpk'))S.redrawPick();render();recordar()},e=>{S.got.turnos=1;onErr(e);render()});
+ if(S.uid){
+  db.doc('pacientes/'+S.uid).onSnapshot(s=>{const old=S.me;S.me=s.exists?s.data():null;if(old&&S.me&&role()==='pac'){const ne=(S.me.estudios||[]).filter(x=>x.estado==='pedido'&&!(old.estudios||[]).some(y=>y.id===x.id));if(ne.length)alarma('Te pidieron un estudio',ne.map(x=>x.tipo).join(', ')+'. Subilo desde Tratamientos.')}
+ if(old&&S.me&&role()==='pac')for(const x of S.me.sol||[]){const o=(old.sol||[]).find(y=>y.id===x.id);if(o&&o.estado==='pendiente'&&x.estado!=='pendiente')x.estado==='aceptada'?alarma('Pedido aceptado',`Tenés turno el ${fLarga(x.fecha)} a las ${x.hora}`):alarma('Respuesta a tu pedido',x.resp||'Ese horario no se pudo; elegí otro.')}if(!s.metadata.fromCache)S.got.me=1;render()},onErr);
+  let firstTr=true;
+  db.collection(`historia/${S.uid}/trat`).onSnapshot(q=>{const n=porFecha(docs(q));if(!firstTr&&role()==='pac'&&n.length>S.myTrat.length)alarma('Nuevo tratamiento','Ya podés ver el detalle de tu consulta');if(!q.metadata.fromCache)firstTr=false;S.myTrat=n;render()},onErr);
+  db.collection(`historia/${S.uid}/pagos`).onSnapshot(q=>{S.myPagos=docs(q);render()},onErr);
+  db.collection(`historia/${S.uid}/presup`).onSnapshot(q=>{S.mypres=porFecha(docs(q));render()},onErr);
+ }
+}
+const H=window.claude?.hot;H?.ready?H.ready(boot):boot(H?.data??{});
+}
+</script>
+</body>
+</html>

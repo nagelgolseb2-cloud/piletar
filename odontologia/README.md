@@ -32,3 +32,7 @@ La versión de prueba vive en `index.html` y se abre como artefacto de Claude (l
 - **CI/CD** con despliegues Blue-Green o Rolling Update; mantenimiento domingos de 02:00 a 05:00.
 - **Backups** diarios incrementales y semanales completos, retención 30 días (diarios) y 1 año (mensuales), simulacro de recuperación trimestral.
 - **Monitoreo 24/7** (Prometheus, Grafana o APM) y sistema de guardias ante incidentes.
+
+## Versión del consultorio (sin Claude)
+
+La carpeta `consultorio/` es la versión para usar con pacientes reales: GitHub Pages + Supabase (gratis), ingreso con DNI y contraseña, fotos privadas, instalable en el celular. Se genera desde esta app con `python3 odontologia/build_web.py`. Pasos para ponerla en marcha: `consultorio/GUIA.md`.
