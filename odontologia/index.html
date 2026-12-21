@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Od. Natalia Sanesi · Turnos y tratamientos</title>
+<meta name="claude:search" content="App de consultorio odontológico con dos vistas: el paciente saca turno, manda la seña con el comprobante, ve su historial de tratamientos con fotos, sus cuotas y su próximo turno, y recibe avisos sonoros; la odontóloga confirma señas y asistencia, carga tratamientos con fotos y piezas dentales, registra pagos en cuotas y ve todo en una planilla. Agenda de turnos, historia clínica y plan de pagos en un solo lugar.">
+<meta name="theme-color" content="#3b3fd8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13111c);--ink:light-dark(#1b1830,#f1effa);--mute:light-dark(#5d5872,#aaa4c2);--line:light-dark(#e4e1ee,#2e2a42);--soft:light-dark(#f3f1fb,#1d1a2b);--card:light-dark(#fff,#191626);--br:#3b3fd8;--br2:light-dark(#2b2fb8,#7d80ff);--acc:#ff6a4d;--acc2:light-dark(#c8391d,#ff8f78);--ok:light-dark(#13795b,#5fd3a8);--warn:light-dark(#9a5600,#ffbf6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+pre,.scroll{overflow-x:auto}
+header{background:var(--br);color:#fff}
+.top{max-width:1000px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;line-height:1.1}
+.logo small{display:block;font-weight:500;font-size:13px;opacity:.85}
+.logo svg{flex:none}
+.sw{margin-inline-start:auto;display:flex;background:rgb(255 255 255/.14);border-radius:999px;padding:3px}
+.sw button{background:none;border:0;color:#fff;font:600 14px Figtree,sans-serif;padding:8px 14px;border-radius:999px;min-height:38px;cursor:pointer}
+.sw button[aria-pressed=true]{background:#fff;color:var(--br)}
+main{max-width:1000px;margin:auto;padding:16px}
+nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;min-height:60px;position:relative}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current]{color:var(--br2)}
+nav.tabs a b{position:absolute;top:5px;inset-inline-start:calc(50% + 6px);background:var(--acc);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;line-height:18px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:6px 0 14px;font-weight:800}
+h2{font-size:22px;line-height:1.15;margin:26px 0 10px;font-weight:800}
+h3{font-size:17px;margin:0 0 4px;font-weight:700}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+.sm{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.hero{background:var(--br);color:#fff;border-radius:22px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero .big{font-size:clamp(30px,8vw,46px);font-weight:800;line-height:1.02;margin:4px 0 6px}
+.hero .mute{color:#d9daff}
+.hero svg.deco{position:absolute;inset-inline-end:-30px;bottom:-40px;width:200px;opacity:.16}
+.hero .row{position:relative}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:10px 16px;min-height:44px;font:700 15px Figtree,sans-serif;cursor:pointer;background:var(--br);color:#fff;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.line{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.btn.w{background:#fff;color:var(--br)}
+.btn.ghost{background:rgb(255 255 255/.16);color:#fff}
+.btn.del{background:none;color:var(--acc2);border:1.5px solid currentColor}
+.btn.del[data-armed]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.s{min-height:38px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.chip.reservado{background:light-dark(#fff1d6,#3a2a0c);color:var(--warn)}
+.chip.sena{background:light-dark(#ffe4dd,#3d1e17);color:var(--acc2)}
+.chip.confirmado{background:light-dark(#e3e4ff,#25265a);color:var(--br2)}
+.chip.atendido{background:light-dark(#dcf3ea,#123328);color:var(--ok)}
+.chip.ausente{background:var(--soft);color:var(--mute)}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px Figtree,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:46px}
+textarea{min-height:84px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--br)}
+.chk{display:flex;align-items:center;gap:10px;font-weight:500;margin:8px 0}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 12px}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.days button{flex:none;scroll-snap-align:start;width:74px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 4px;cursor:pointer;font:600 13px Figtree,sans-serif;text-align:center;line-height:1.2}
+.days button b{display:block;font-size:24px;font-weight:800}
+.days button[aria-pressed=true]{background:var(--br);border-color:var(--br);color:#fff}
+.days button:disabled{opacity:.4}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.slots button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:46px;font:700 16px Figtree,sans-serif;cursor:pointer}
+.slots button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.slots button:disabled{text-decoration:line-through;opacity:.4}
+.list .it{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0}
+.tm{font-weight:800;font-size:20px;min-width:62px}
+.grow{flex:1}
+.tl{border-inline-start:3px solid var(--br);padding-inline-start:16px;margin-inline-start:6px}
+.tl .card{position:relative}
+.tl .card::before{content:"";position:absolute;inset-inline-start:-25px;top:20px;width:13px;height:13px;border-radius:50%;background:var(--br);border:3px solid var(--bg)}
+.ph{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:10px}
+.ph button{flex:none;border:0;padding:0;background:none;cursor:pointer;scroll-snap-align:start;border-radius:12px;overflow:hidden}
+.ph img{display:block;height:110px;width:auto;max-width:220px;object-fit:cover;border-radius:12px}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:12px}
+.kpi div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mute);font-weight:600}
+.alert{background:light-dark(#ffe9e3,#3d1e17);color:var(--acc2);border-radius:12px;padding:10px 12px;font-weight:600;margin:8px 0}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;margin:8px 0}
+.teeth{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin:6px 0}
+.teeth label{margin:0;display:block}
+.teeth input{position:absolute;opacity:0;width:1px;height:1px}
+.teeth span{display:flex;align-items:center;justify-content:center;height:38px;border:1.5px solid var(--line);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.teeth input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.teeth input:focus-visible+span{outline:3px solid var(--br);outline-offset:1px}
+.teeth .gap{grid-column:span 16;height:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700;white-space:nowrap}
+td.n,th.n{text-align:end;white-space:nowrap}
+tfoot td{font-weight:800}
+.ov{position:fixed;inset:0;background:rgb(10 8 30/.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.md{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px 28px}
+@media(min-width:700px){.ov{align-items:center}.md{border-radius:22px}}
+.md .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.md .hd h2{margin:0;flex:1}
+.x{background:var(--soft);border:0;border-radius:99px;width:40px;height:40px;font-size:22px;cursor:pointer;color:var(--ink)}
+.toast{position:fixed;inset-inline:12px;top:12px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast div{background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:600;max-width:520px;box-shadow:0 8px 30px rgb(0 0 0/.25);pointer-events:auto}
+.toast div.ring{background:var(--acc);color:#fff}
+.empty{text-align:center;padding:26px 10px;color:var(--mute)}
+.bigimg{width:100%;height:auto;border-radius:14px;display:block}
+.pend{border:2px solid var(--acc)}
+a{color:var(--br2)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}.stack tfoot{display:none}}
+@media(prefers-reduced-motion:no-preference){.toast div{animation:in .25s ease-out}@keyframes in{from{transform:translateY(-12px);opacity:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="top">
+<div class="logo"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M32 12c-6-5-17-5-21 3-4 8 0 15 2 22 2 6 2 15 7 15 4 0 5-7 7-12 1-3 3-4 5-4s4 1 5 4c2 5 3 12 7 12 5 0 5-9 7-15 2-7 6-14 2-22-4-8-15-8-21-3z"/><path fill="none" stroke="#ff6a4d" stroke-width="3" stroke-linecap="round" d="M22 22c3-2 7-2 10 0"/></svg>
+<div><span id="cname">Od. Natalia Sanesi</span><small>Turnos, tratamientos y pagos</small></div></div>
+<div class="sw" id="sw" hidden><button data-a="role" data-r="od" aria-pressed="true">Odontóloga</button><button data-a="role" data-r="pac" aria-pressed="false">Paciente</button></div>
+</div></header>
+<main id="app"><p class="empty">Cargando el consultorio…</p></main>
+<nav class="tabs" id="nav"></nav>
+<div class="toast" id="toast" aria-live="polite"></div>
+<div id="modal"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const at=(f,h)=>{const[y,m,d]=String(f).split('-').map(Number);const[hh,mm]=String(h||'00:00').split(':').map(Number);return new Date(y,(m||1)-1,d||1,hh||0,mm||0)};
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fLarga=f=>{const d=at(f);return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`};
+const fCorta=f=>{if(!f)return '';const d=at(f);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)}`};
+const money=n=>'$ '+Math.round(Number(n)||0).toLocaleString('es-AR');
+const num=v=>{const n=Number(String(v??'').trim().replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:0};
+const uid8=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fx=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+const blob=id=>'/_blob/'+encodeURIComponent(id);
+const today=()=>ymd(new Date());
+const ESTADOS={reservado:'Falta la seña',sena:'Seña enviada',confirmado:'Confirmado',atendido:'Atendido',ausente:'No vino'};
+const MOTIVOS=['Primera consulta','Control','Limpieza','Dolor o urgencia','Arreglo','Ortodoncia','Continuar tratamiento','Otro'];
+const TRATS=['Consulta y diagnóstico','Limpieza','Arreglo (restauración)','Tratamiento de conducto','Extracción','Ortodoncia','Implante','Prótesis','Blanqueamiento','Control','Otro'];
+const MEDIOS=['Transferencia','Efectivo','Mercado Pago','Tarjeta de débito','Tarjeta de crédito'];
+const ENF=['Diabetes','Hipertensión','Problemas cardíacos','Toma anticoagulantes','Asma','Embarazo','Fuma','Sangrado al cepillarse'];
+const DEFD={on:1,a:'09:00',b:'13:00',c:'15:00',d:'19:00'};
+const DEF={nombre:'Od. Natalia Sanesi',dir:'',tel:'',dur:30,sena:5000,alias:'',titular:'Natalia Sanesi',nota:'',staff:[],dias:{0:{...DEFD,on:0},1:DEFD,2:DEFD,3:DEFD,4:DEFD,5:DEFD,6:{on:0,a:'09:00',b:'13:00',c:'',d:''}}};
+const ICON={
+ inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+ turno:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ trat:'<path d="M12 5c-2.5-2-7-2-8.5 1.5S4 12 5 15s1 6 3 6 2-4 3-5.5c.5-1 1.5-1 2 0 1 1.5 1 5.5 3 5.5s2-3 3-6 2-5.5.5-8.5S14.5 3 12 5z"/>',
+ pagos:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M7 15h4"/>',
+ ficha:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+ agenda:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/>',
+ pacientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2 .7 3.3 2.7 3.5 6"/>',
+ planilla:'<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M3.5 14h17M9.5 4v16"/>',
+ ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const TOOTH='<svg class="deco" viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M32 12c-6-5-17-5-21 3-4 8 0 15 2 22 2 6 2 15 7 15 4 0 5-7 7-12 1-3 3-4 5-4s4 1 5 4c2 5 3 12 7 12 5 0 5-9 7-15 2-7 6-14 2-22-4-8-15-8-21-3z"/></svg>';
+
+const S={tab:'',role:'',draft:{},turnos:{},me:null,myTrat:[],myPagos:[],perfiles:{},pid:null,ptrat:[],ppagos:[],plan:null,pick:{},aday:'',got:{},q:''};
+let db=null,user=null,assets=null,downloads=null,unsubP=[],subPerf=null;
+
+const cfg=()=>{const c=S.cfg||{};return {...DEF,...c,dias:{...DEF.dias,...(c.dias||{})},staff:c.staff||[]}};
+const isStaff=()=>!!S.uid&&(S.owner||cfg().staff.includes(S.uid));
+const role=()=>isStaff()&&S.role!=='pac'?'od':'pac';
+const turnosArr=()=>Object.entries(S.turnos).map(([id,t])=>({id,...t})).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+const tStart=t=>at(t.fecha,t.hora);
+const activo=t=>['reservado','sena','confirmado'].includes(t.estado);
+const myTurnos=()=>turnosArr().filter(t=>t.p===S.uid);
+const proximo=()=>myTurnos().find(t=>activo(t)&&tStart(t)>Date.now()-60*60e3);
+const nombre=pid=>S.perfiles[pid]?.nombre||(pid===S.uid&&S.me?.nombre)||'Paciente sin ficha';
+
+/* ---------- toast + sonido ---------- */
+let ac=null;
+addEventListener('pointerdown',()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}},true);
+function ding(n=2){try{if(!ac)return;const t0=ac.currentTime;for(let i=0;i<n;i++){[880,1320].forEach((f,j)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;const s=t0+i*.55+j*.16;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.28,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.5);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.55)})}}catch(e){}}
+function toast(msg,ring){const d=document.createElement('div');d.textContent=msg;if(ring)d.className='ring';$('#toast').append(d);setTimeout(()=>d.remove(),ring?9000:3500)}
+function alarma(titulo,cuerpo){ding(3);toast(titulo+' · '+cuerpo,true);try{if(window.Notification&&Notification.permission==='granted')new Notification(titulo,{body:cuerpo})}catch(e){}}
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+/* ---------- recordatorios ---------- */
+const UMB=[[24*60,'Mañana tenés turno'],[180,'Tu turno es en menos de 3 horas'],[60,'Tu turno es en 1 hora'],[15,'Tu turno es en 15 minutos']];
+function recordar(){
+ if(!S.uid)return;
+ const t=proximo();
+ if(t){const min=(tStart(t)-Date.now())/60e3;
+  if(min>0){let hit=null;for(const[u,txt]of UMB){const k=`rec_${t.id}_${u}`;if(min<=u&&!lsGet(k)){lsSet(k,'1');hit=u===1440?(t.fecha===today()?'Hoy tenés turno':'Mañana tenés turno'):txt}}
+   if(hit)alarma(hit,`${fLarga(t.fecha)} a las ${t.hora} con ${cfg().nombre}`)}}
+ if(role()==='od'){const hoy=today();for(const x of turnosArr()){if(x.fecha!==hoy||x.estado!=='confirmado')continue;const min=(tStart(x)-Date.now())/60e3;const k=`reco_${x.id}`;if(min>0&&min<=10&&!lsGet(k)){lsSet(k,'1');alarma('Próximo paciente',`${nombre(x.p)} a las ${x.hora}`)}}}
+}
+setInterval(recordar,30e3);
+
+/* ---------- turnos disponibles ---------- */
+function slotsDe(f){
+ const c=cfg(),r=c.dias[at(f).getDay()];if(!r||!+r.on)return[];
+ const dur=Math.max(10,+c.dur||30),out=[];
+ for(const[a,b]of[[r.a,r.b],[r.c,r.d]]){if(!a||!b)continue;let m=at(f,a).getTime();const fin=at(f,b).getTime();
+  while(m+dur*60e3<=fin){const d=new Date(m);out.push(`${pad(d.getHours())}:${pad(d.getMinutes())}`);m+=dur*60e3}}
+ return out;
+}
+const idTurno=(f,h)=>f+'_'+h.replace(':','');
+const libre=(f,h)=>!S.turnos[idTurno(f,h)]&&at(f,h)>Date.now()+30*60e3;
+function proxDias(n=28){const out=[],d=new Date();d.setHours(0,0,0,0);for(let i=0;i<n;i++){const f=ymd(d);const s=slotsDe(f);if(s.length)out.push({f,libres:s.filter(h=>libre(f,h)).length});d.setDate(d.getDate()+1)}return out}
+
+function picker(ctx){
+ const dias=proxDias();const p=S.pick;
+ if(!p.f||!dias.some(d=>d.f===p.f))p.f=(dias.find(d=>d.libres)||{}).f;
+ if(!dias.length)return '<p class="note">El consultorio todavía no tiene días de atención cargados.</p>';
+ const hs=p.f?slotsDe(p.f):[];
+ return `<div class="days" role="group" aria-label="Elegí el día">${dias.map(d=>{const x=at(d.f);return `<button data-a="pday" data-f="${d.f}" aria-pressed="${d.f===p.f}" ${d.libres?'':'disabled'}>${DIAS[x.getDay()].slice(0,3)}<b>${x.getDate()}</b>${MESES[x.getMonth()].slice(0,3)}</button>`}).join('')}</div>
+ ${p.f?`<p class="sm mute">${esc(fLarga(p.f))} · tocá un horario</p><div class="slots">${hs.map(h=>`<button data-a="phora" data-h="${h}" aria-pressed="${p.h===h&&p.hf===p.f}" ${libre(p.f,h)?'':'disabled'}>${h}</button>`).join('')}</div>`:''}
+ ${p.h&&p.hf===p.f?`<div class="card" style="margin-top:14px"><h3>${esc(fLarga(p.f))} a las ${p.h}</h3>
+  <label for="pmot">Motivo</label><select id="pmot">${MOTIVOS.map(m=>`<option ${p.m===m?'selected':''}>${m}</option>`).join('')}</select>
+  ${ctx.pac&&cfg().sena>0?`<p class="sm mute" style="margin-top:10px">Para confirmar el turno se pide una seña de <b>${money(cfg().sena)}</b>. Después de reservar te mostramos los datos para transferir y subís el comprobante.</p>`:''}
+  <div class="row" style="margin-top:12px"><button class="btn acc" data-a="reservar" data-p="${esc(ctx.p)}">${ctx.pac?'Reservar turno':'Dar este turno'}</button></div></div>`:''}`;
+}
+
+/* ---------- tratamiento y cuotas ---------- */
+function plan(t,pagos){
+ const ps=pagos.filter(p=>p.trat===t.id),pagado=ps.reduce((a,p)=>a+(+p.monto||0),0);
+ const total=+t.total||0,entrega=ps.filter(p=>p.entrega).reduce((a,p)=>a+(+p.monto||0),0);
+ const saldo=Math.max(0,total-pagado),n=+t.cuotas||0,fin=Math.max(0,total-entrega),cuota=n>0?Math.ceil(fin/n):0;
+ let pagas=cuota>0?Math.max(0,Math.min(n,Math.floor((pagado-entrega)/cuota+1e-6))):0;if(saldo<=0)pagas=n;
+ let prox=null;if(saldo>0){const b=at(t.fecha);prox=ymd(new Date(b.getFullYear(),b.getMonth()+1+(n?pagas:0),Math.min(+t.dia||10,28)))}
+ return {pagado,saldo,total,cuota,n,pagas,prox,entrega,pct:total?Math.min(100,pagado/total*100):100};
+}
+function tratCard(t,pagos,od,pid){
+ const pl=plan(t,pagos);
+ return `<div class="card"><div class="row"><h3 class="grow">${esc(t.titulo)}</h3><span class="chip">${esc(fCorta(t.fecha))}</span></div>
+ ${t.piezas?.length?`<p class="sm"><b>Piezas:</b> ${t.piezas.map(esc).join(', ')}</p>`:''}
+ ${t.detalle?`<p>${esc(t.detalle)}</p>`:''}
+ ${t.indic?`<div class="note sm"><b>Indicaciones:</b> ${esc(t.indic)}</div>`:''}
+ ${t.fotos?.length?`<div class="ph">${t.fotos.map(f=>`<button data-a="foto" data-id="${esc(f.id)}" aria-label="Ver foto"><img src="${blob(f.id)}" alt="Foto del tratamiento" loading="lazy"></button>`).join('')}</div>`:''}
+ ${pl.total?`<div class="bar" aria-hidden="true"><i style="width:${pl.pct}%"></i></div>
+ <p class="sm">${pl.saldo>0?`Pagado ${money(pl.pagado)} de ${money(pl.total)} · <b>Saldo ${money(pl.saldo)}</b>`:`<b style="color:var(--ok)">Pagado completo</b> · ${money(pl.total)}`}
+ ${pl.n?` · Cuota ${Math.min(pl.pagas+1,pl.n)} de ${pl.n}: ${money(pl.cuota)}`:''}${pl.prox?` · vence ${esc(fCorta(pl.prox))}`:''}</p>`:''}
+ ${od?`<div class="row" style="margin-top:8px"><button class="btn s alt" data-a="mpago" data-p="${esc(pid)}" data-t="${esc(t.id)}">Registrar pago</button><button class="btn s line" data-a="mtrat" data-p="${esc(pid)}" data-t="${esc(t.id)}">Editar</button></div>`:''}
+ </div>`;
+}
+
+/* ---------- vistas del paciente ---------- */
+function vPacInicio(){
+ const c=cfg(),t=proximo(),me=S.me;
+ let h=`<h1>Hola${me?.nombre?', '+esc(me.nombre.split(' ')[0]):''}</h1>`;
+ if(t){const st=t.estado;h+=`<div class="hero">${TOOTH}<div class="row"><span class="chip ${st}">${ESTADOS[st]}</span></div>
+  <p class="mute" style="margin:10px 0 0">Tu próximo turno</p><div class="big">${esc(fLarga(t.fecha))}</div><p style="font-size:22px;font-weight:700;margin:0 0 4px">${esc(t.hora)} hs · ${esc(t.motivo||'')}</p>
+  <p class="mute">${esc(c.nombre)}${c.dir?' · '+esc(c.dir):''}</p>
+  <div class="row" style="margin-top:12px"><button class="btn w" data-a="ics" data-id="${esc(t.id)}">Agregar a mi calendario</button><a class="btn ghost" href="${gcal(t)}" target="_blank" rel="noopener">Google Calendar</a></div></div>`;
+  h+=senaBox(t);
+  h+=`<div class="card"><h3>Recordatorios con sonido</h3><p class="sm mute">Mientras la app esté abierta suena un aviso el día anterior, 3 horas, 1 hora y 15 minutos antes. Para que te avise con la app cerrada, agregá el turno a tu calendario.</p>
+  <div class="row"><button class="btn alt" data-a="avisos">${lsGet('avisos')?'Avisos activados · probar sonido':'Activar avisos sonoros'}</button>
+  <button class="btn del" data-a="cancelar" data-id="${esc(t.id)}">Cancelar turno</button></div></div>`;
+ }else h+=`<div class="hero">${TOOTH}<p class="mute" style="margin:0">No tenés turnos pedidos</p><div class="big">Sacá tu turno</div><p class="mute">Elegí día y horario en pocos toques.</p><div class="row" style="margin-top:10px"><button class="btn w" data-a="tab" data-t="turno">Sacar turno</button></div></div>`;
+ const deudas=S.myTrat.map(x=>({x,pl:plan(x,S.myPagos)})).filter(o=>o.pl.saldo>0);
+ if(deudas.length){h+=`<h2>Tus pagos</h2>`+deudas.map(({x,pl})=>`<div class="card"><div class="row"><h3 class="grow">${esc(x.titulo)}</h3><b>${money(pl.saldo)}</b></div><div class="bar"><i style="width:${pl.pct}%"></i></div><p class="sm mute">${pl.n?`Cuota ${Math.min(pl.pagas+1,pl.n)} de ${pl.n} · ${money(pl.cuota)}`:'Saldo pendiente'}${pl.prox?' · vence '+esc(fCorta(pl.prox)):''}</p><button class="btn s alt" data-a="mavisopago" data-t="${esc(x.id)}">Informar un pago</button></div>`).join('')}
+ const ult=S.myTrat[0];if(ult)h+=`<h2>Último tratamiento</h2>`+tratCard(ult,S.myPagos);
+ return h;
+}
+function gcal(t){const c=cfg(),s=at(t.fecha,t.hora),e=new Date(s.getTime()+(+c.dur||30)*60e3);let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
+ return esc('https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Turno con '+c.nombre,dates:fx(s)+'/'+fx(e),ctz:tz,details:t.motivo||'',location:c.dir||''}))}
+function senaBox(t){
+ const c=cfg();
+ if(t.estado==='reservado')return `<div class="card pend"><h3>Falta la seña para confirmar</h3><p>Transferí <b>${money(c.sena)}</b>${c.alias?` al alias <b>${esc(c.alias)}</b>`:''}${c.titular?` (a nombre de ${esc(c.titular)})`:''} y subí la foto del comprobante.</p>
+ ${c.alias?`<button class="btn s alt" data-a="copiar" data-v="${esc(c.alias)}">Copiar alias</button>`:''}
+ <label for="comp">Foto del comprobante</label><input id="comp" type="file" accept="image/*" data-a="comp" data-id="${esc(t.id)}"></div>`;
+ if(t.estado==='sena')return `<div class="card"><h3>Comprobante enviado</h3><p class="sm mute">La odontóloga lo revisa y te confirma el turno. Te va a sonar un aviso cuando esté confirmado.</p>${t.comp?`<button class="btn s line" data-a="foto" data-id="${esc(t.comp)}">Ver mi comprobante</button>`:''}</div>`;
+ return '';
+}
+function vPacTurno(){
+ const t=proximo();let h=`<h1>Turnos</h1>`;
+ if(!S.me?.nombre)return h+`<div class="card"><h3>Primero completá tu ficha</h3><p class="mute">La odontóloga necesita tus datos y tu historia médica antes del primer turno.</p><button class="btn" data-a="tab" data-t="ficha">Completar ficha</button></div>`;
+ if(t)h+=`<div class="card"><p class="mute sm" style="margin:0">Tu turno</p><h3 style="font-size:22px">${esc(fLarga(t.fecha))} · ${esc(t.hora)} hs</h3><span class="chip ${t.estado}">${ESTADOS[t.estado]}</span></div>`+senaBox(t)+`<div class="row"><button class="btn del" data-a="cancelar" data-id="${esc(t.id)}">Cancelar turno</button></div><p class="sm mute" style="margin-top:8px">Para cambiar el día, cancelá este turno y sacá otro.</p>`;
+ else h+=`<p class="mute">Elegí el día y el horario que te quede cómodo.</p>`+picker({pac:1,p:S.uid});
+ const pas=myTurnos().filter(x=>x!==t).reverse();
+ if(pas.length)h+=`<h2>Historial de visitas</h2><div class="card list">${pas.map(x=>`<div class="it"><div class="grow"><b>${esc(fCorta(x.fecha))}</b> · ${esc(x.hora)} · ${esc(x.motivo||'')}</div><span class="chip ${x.estado}">${ESTADOS[x.estado]||esc(x.estado)}</span></div>`).join('')}</div>`;
+ return h;
+}
+function vPacTrat(){
+ let h=`<h1>Mis tratamientos</h1>`;
+ if(!S.myTrat.length)return h+`<p class="empty">Acá vas a ver el detalle de cada tratamiento, con las fotos que cargue la odontóloga después de cada consulta.</p>`;
+ return h+`<div class="tl">${S.myTrat.map(t=>tratCard(t,S.myPagos)).join('')}</div>`;
+}
+function vPagos(trats,pagos,avisos,od,pid){
+ const tot=trats.reduce((a,t)=>a+(+t.total||0),0),pag=pagos.reduce((a,p)=>a+(+p.monto||0),0);
+ let h=`<div class="kpi"><div><span>Total de tratamientos</span><b>${money(tot)}</b></div><div><span>Pagado</span><b>${money(pag)}</b></div><div><span>Saldo</span><b style="color:var(--acc2)">${money(Math.max(0,tot-pag))}</b></div></div>`;
+ const conSaldo=trats.filter(t=>plan(t,pagos).saldo>0);
+ if(conSaldo.length)h+=`<h2>Planes de pago</h2>`+conSaldo.map(t=>{const pl=plan(t,pagos);return `<div class="card"><div class="row"><h3 class="grow">${esc(t.titulo)}</h3><b>${money(pl.saldo)}</b></div><div class="bar"><i style="width:${pl.pct}%"></i></div>
+  <p class="sm mute">Total ${money(pl.total)}${pl.entrega?` · entrega ${money(pl.entrega)}`:''}${pl.n?` · ${pl.n} cuotas de ${money(pl.cuota)} · pagadas ${pl.pagas}`:''}${pl.prox?` · próximo vencimiento <b>${esc(fCorta(pl.prox))}</b>`:''}</p>
+  ${od?`<button class="btn s alt" data-a="mpago" data-p="${esc(pid)}" data-t="${esc(t.id)}">Registrar pago</button>`:`<button class="btn s alt" data-a="mavisopago" data-t="${esc(t.id)}">Informar un pago</button>`}</div>`}).join('');
+ const av=(avisos||[]).filter(a=>a.estado==='enviado');
+ if(av.length)h+=`<h2>${od?'Pagos informados por el paciente':'Pagos que informaste'}</h2>`+av.map(a=>avisoCard(a,od,pid)).join('');
+ h+=`<h2>Pagos registrados</h2>`;
+ if(!pagos.length)h+=`<p class="empty">Todavía no hay pagos.</p>`;
+ else h+=`<div class="card"><table class="stack"><thead><tr><th>Fecha</th><th>Concepto</th><th>Medio</th><th class="n">Monto</th></tr></thead><tbody>${[...pagos].sort((a,b)=>String(b.fecha).localeCompare(a.fecha)).map(p=>`<tr><td>${esc(fCorta(p.fecha))}</td><td>${esc(p.concepto||'')}${p.comp?` · <a href="${blob(p.comp)}" target="_blank" rel="noopener">comprobante</a>`:''}</td><td>${esc(p.medio||'')}</td><td class="n">${money(p.monto)}</td></tr>`).join('')}</tbody></table></div>`;
+ return h;
+}
+function avisoCard(a,od,pid){
+ const t=(od?S.ptrat:S.myTrat).find(x=>x.id===a.trat);
+ return `<div class="card ${od?'pend':''}"><div class="row"><h3 class="grow">${money(a.monto)} · ${esc(a.medio||'')}</h3><span class="chip sena">A revisar</span></div><p class="sm mute">${esc(fCorta(a.fecha))}${t?' · '+esc(t.titulo):''}</p>
+ <div class="row">${a.comp?`<button class="btn s line" data-a="foto" data-id="${esc(a.comp)}">Ver comprobante</button>`:''}${od?`<button class="btn s" data-a="avok" data-p="${esc(pid)}" data-id="${esc(a.id)}">Aceptar pago</button><button class="btn s del" data-a="avno" data-p="${esc(pid)}" data-id="${esc(a.id)}">Rechazar</button>`:''}</div></div>`;
+}
+function fichaForm(d,od){
+ const v=(k,def='')=>esc(S.draft.ficha?.[k]??d?.[k]??def);
+ const en=S.draft.ficha?.enf??d?.enf??[];
+ return `<form data-form="ficha" data-draft="ficha">
+ <div class="f2"><div><label for="fn">Nombre y apellido *</label><input id="fn" name="nombre" required autocomplete="name" value="${v('nombre')}"></div>
+ <div><label for="ft">Teléfono (WhatsApp) *</label><input id="ft" name="tel" type="tel" required autocomplete="tel" value="${v('tel')}"></div>
+ <div><label for="fd">DNI</label><input id="fd" name="dni" inputmode="numeric" value="${v('dni')}"></div>
+ <div><label for="fb">Fecha de nacimiento</label><input id="fb" name="nac" type="date" value="${v('nac')}"></div>
+ <div><label for="fo">Obra social o prepaga</label><input id="fo" name="os" value="${v('os')}"></div>
+ <div><label for="fa">Número de afiliado</label><input id="fa" name="af" value="${v('af')}"></div></div>
+ <h2>Historia médica</h2>
+ <label for="fal">Alergias (medicamentos, anestesia, látex)</label><input id="fal" name="alergias" placeholder="Ninguna" value="${v('alergias')}">
+ <label for="fme">Medicación que toma</label><input id="fme" name="medic" placeholder="Ninguna" value="${v('medic')}">
+ <p style="margin:14px 0 2px;font-weight:600;font-size:14px">Marcá lo que corresponda</p>
+ <div class="f2">${ENF.map((e,i)=>`<label class="chk" for="enf${i}"><input type="checkbox" id="enf${i}" name="enf" value="${esc(e)}" ${en.includes(e)?'checked':''}> ${esc(e)}</label>`).join('')}</div>
+ <label for="fot">Otras enfermedades u operaciones</label><input id="fot" name="otras" value="${v('otras')}">
+ <label for="fmo">¿Qué te gustaría resolver?</label><textarea id="fmo" name="motivo">${v('motivo')}</textarea>
+ <div class="row" style="margin-top:16px"><button class="btn" type="submit">Guardar ficha</button>${od?'':`<span class="sm mute">Solo la ven vos y el consultorio.</span>`}</div></form>`;
+}
+function vPacFicha(){return `<h1>Mi ficha</h1>${S.me?'':'<p class="mute">Completala una sola vez. La odontóloga la ve antes de atenderte.</p>'}`+fichaForm(S.me)}
+
+/* ---------- vistas de la odontóloga ---------- */
+function vAgenda(){
+ const all=turnosArr(),hoy=today();if(!S.aday)S.aday=hoy;
+ const senas=all.filter(t=>t.estado==='sena'),sinT=all.filter(t=>t.estado==='atendido'&&!t.trat);
+ const avisos=[];for(const[pid,p]of Object.entries(S.perfiles))for(const a of p.avisos||[])if(a.estado==='enviado')avisos.push({pid,a});
+ let h=`<h1>Agenda</h1>`;
+ const hoyT=all.filter(t=>t.fecha===hoy&&t.estado!=='ausente');
+ h+=`<div class="kpi"><div><span>Turnos hoy</span><b>${hoyT.length}</b></div><div><span>Señas a revisar</span><b style="color:var(--acc2)">${senas.length}</b></div><div><span>Pagos informados</span><b>${avisos.length}</b></div><div><span>Falta cargar tratamiento</span><b>${sinT.length}</b></div></div>`;
+ if(senas.length)h+=`<h2>Señas a revisar</h2>`+senas.map(t=>turnoRow(t,1)).join('');
+ if(avisos.length)h+=`<h2>Pagos informados</h2>`+avisos.map(({pid,a})=>`<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))} · ${money(a.monto)}</h3><span class="chip sena">A revisar</span></div><p class="sm mute">${esc(fCorta(a.fecha))} · ${esc(a.medio||'')}</p><div class="row">${a.comp?`<button class="btn s line" data-a="foto" data-id="${esc(a.comp)}">Ver comprobante</button>`:''}<button class="btn s" data-a="avok" data-p="${esc(pid)}" data-id="${esc(a.id)}">Aceptar pago</button><button class="btn s del" data-a="avno" data-p="${esc(pid)}" data-id="${esc(a.id)}">Rechazar</button></div></div>`).join('');
+ if(sinT.length)h+=`<h2>Atendidos sin tratamiento cargado</h2>`+sinT.map(t=>turnoRow(t,1)).join('');
+ const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-1);const dias=[];
+ for(let i=0;i<22;i++){const f=ymd(d);dias.push({f,n:all.filter(t=>t.fecha===f).length,on:slotsDe(f).length});d.setDate(d.getDate()+1)}
+ h+=`<h2>Por día</h2><div class="days" role="group" aria-label="Día de la agenda">${dias.map(x=>{const z=at(x.f);return `<button data-a="aday" data-f="${x.f}" aria-pressed="${x.f===S.aday}">${x.f===hoy?'hoy':DIAS[z.getDay()].slice(0,3)}<b>${z.getDate()}</b>${x.n?x.n+' turno'+(x.n>1?'s':''):(x.on?'libre':'cerrado')}</button>`}).join('')}</div>
+ <div class="row" style="margin-bottom:10px"><label for="adate" class="sm" style="margin:0">Otra fecha</label><input id="adate" type="date" style="width:auto" value="${S.aday}" data-a="adate"></div>`;
+ const del=all.filter(t=>t.fecha===S.aday);
+ h+=`<h3 style="margin-top:6px">${esc(fLarga(S.aday))}</h3>`;
+ h+=del.length?del.map(t=>turnoRow(t)).join(''):`<p class="empty">Sin turnos este día.</p>`;
+ return h;
+}
+function turnoRow(t,showDate){
+ const pf=S.perfiles[t.p],st=t.estado,id=esc(t.id),p=esc(t.p);
+ let acts='';
+ if(st==='reservado')acts=`<button class="btn s alt" data-a="est" data-id="${id}" data-e="confirmado">Confirmar sin seña</button><button class="btn s del" data-a="cancelar" data-id="${id}">Cancelar</button>`;
+ if(st==='sena')acts=`${t.comp?`<button class="btn s line" data-a="foto" data-id="${esc(t.comp)}">Ver comprobante</button>`:''}<button class="btn s" data-a="est" data-id="${id}" data-e="confirmado">Confirmar seña</button><button class="btn s del" data-a="rechsena" data-id="${id}">Rechazar</button>`;
+ if(st==='confirmado')acts=`<button class="btn s" data-a="est" data-id="${id}" data-e="atendido">Asistió</button><button class="btn s alt" data-a="est" data-id="${id}" data-e="ausente">No vino</button><button class="btn s del" data-a="cancelar" data-id="${id}">Cancelar</button>`;
+ if(st==='atendido')acts=t.trat?`<span class="sm mute">Tratamiento cargado</span>`:`<button class="btn s acc" data-a="mtrat" data-p="${p}" data-turno="${id}">Cargar tratamiento</button>`;
+ if(st==='ausente')acts=`<button class="btn s line" data-a="est" data-id="${id}" data-e="confirmado">Deshacer</button><button class="btn s del" data-a="cancelar" data-id="${id}">Borrar</button>`;
+ return `<div class="card ${st==='sena'?'pend':''}"><div class="it" style="display:flex;gap:12px;align-items:flex-start"><div class="tm">${esc(t.hora)}</div><div class="grow">
+ <div class="row"><button data-a="verpac" data-p="${p}" style="all:unset;cursor:pointer;font-weight:700;font-size:17px">${esc(nombre(t.p))}</button><span class="chip ${st}">${ESTADOS[st]||esc(st)}</span></div>
+ <p class="sm mute" style="margin:2px 0 8px">${showDate?esc(fCorta(t.fecha))+' · ':''}${esc(t.motivo||'')}${pf?.tel?' · '+esc(pf.tel):''}</p>
+ ${pf?.alergias&&!/^ningun/i.test(pf.alergias)?`<p class="alert sm">Alergias: ${esc(pf.alergias)}</p>`:''}
+ <div class="row">${acts}</div></div></div></div>`;
+}
+function vPacientes(){
+ if(S.pid)return vPaciente(S.pid);
+ const q=S.q.toLowerCase();
+ const ps=Object.entries(S.perfiles).map(([id,p])=>({id,...p})).filter(p=>!q||[p.nombre,p.tel,p.dni].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(a.nombre).localeCompare(b.nombre));
+ const prox=pid=>turnosArr().find(t=>t.p===pid&&activo(t)&&tStart(t)>Date.now());
+ return `<h1>Pacientes</h1><input type="search" id="pq" placeholder="Buscar por nombre, teléfono o DNI" value="${esc(S.q)}" data-a="pq" aria-label="Buscar paciente">
+ <div class="card list" style="margin-top:12px">${ps.length?ps.map(p=>{const t=prox(p.id);const av=(p.avisos||[]).filter(a=>a.estado==='enviado').length;return `<div class="it"><button data-a="verpac" data-p="${esc(p.id)}" style="all:unset;cursor:pointer;flex:1"><b>${esc(p.nombre||'Sin nombre')}</b><br><span class="sm mute">${esc(p.tel||'')}${t?` · próximo turno ${esc(fCorta(t.fecha))} ${esc(t.hora)}`:''}</span></button>${av?`<span class="chip sena">${av} pago${av>1?'s':''}</span>`:''}${cfg().staff.includes(p.id)?'<span class="chip">Equipo</span>':''}</div>`}).join(''):'<p class="empty">Cuando un paciente abra la app y complete su ficha, aparece acá.</p>'}</div>`;
+}
+function vPaciente(pid){
+ const p=S.perfiles[pid]||{},ts=turnosArr().filter(t=>t.p===pid);
+ const fut=ts.filter(t=>activo(t)&&tStart(t)>Date.now()-60*60e3);
+ const ok=(p.enf||[]).length||(p.alergias&&!/^ningun/i.test(p.alergias));
+ let h=`<button class="btn s line" data-a="back">‹ Pacientes</button><h1 style="margin-top:12px">${esc(p.nombre||'Paciente')}</h1>
+ <p class="mute">${p.tel?`<a href="https://wa.me/${esc(String(p.tel).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(p.tel)}</a>`:''}${p.dni?' · DNI '+esc(p.dni):''}${p.os?' · '+esc(p.os)+(p.af?' '+esc(p.af):''):''}</p>
+ ${ok?`<p class="alert">${p.alergias&&!/^ningun/i.test(p.alergias)?'Alergias: '+esc(p.alergias)+'. ':''}${(p.enf||[]).map(esc).join(' · ')}</p>`:''}
+ <div class="row"><button class="btn acc" data-a="mtrat" data-p="${esc(pid)}">Cargar tratamiento</button><button class="btn alt" data-a="mdar" data-p="${esc(pid)}">Dar turno</button><button class="btn alt" data-a="mpago" data-p="${esc(pid)}">Registrar pago</button><button class="btn line" data-a="mficha" data-p="${esc(pid)}">Ficha médica</button></div>`;
+ if(fut.length)h+=`<h2>Próximos turnos</h2>`+fut.map(t=>turnoRow(t,1)).join('');
+ h+=`<h2>Tratamientos</h2>`+(S.ptrat.length?`<div class="tl">${S.ptrat.map(t=>tratCard(t,S.ppagos,1,pid)).join('')}</div>`:'<p class="empty">Sin tratamientos cargados.</p>');
+ h+=`<h2>Pagos</h2>`+vPagos(S.ptrat,S.ppagos,p.avisos,1,pid);
+ const pas=ts.filter(t=>!fut.includes(t)).reverse();
+ if(pas.length)h+=`<h2>Visitas</h2><div class="card list">${pas.map(x=>`<div class="it"><div class="grow"><b>${esc(fCorta(x.fecha))}</b> · ${esc(x.hora)} · ${esc(x.motivo||'')}</div><span class="chip ${x.estado}">${ESTADOS[x.estado]||esc(x.estado)}</span></div>`).join('')}</div>`;
+ if(S.owner&&pid!==S.uid)h+=`<h2>Acceso</h2><div class="card"><p class="sm mute">Si esta persona es parte del consultorio (otra odontóloga o la secretaria), dale acceso a la vista de odontóloga. Para cargar tratamientos tiene que estar invitada como Editor en el menú Compartir.</p><button class="btn s line" data-a="staff" data-p="${esc(pid)}">${cfg().staff.includes(pid)?'Quitar acceso de odontóloga':'Dar acceso de odontóloga'}</button></div>`;
+ return h;
+}
+function vPlanilla(){
+ let h=`<h1>Planilla</h1><p class="mute">Cada tratamiento que cargás se suma acá solo, con sus fotos, pagos y cuotas.</p>`;
+ if(!S.plan){cargarPlanilla();return h+`<p class="empty">Armando la planilla…</p>`}
+ const q=S.q.toLowerCase();
+ const rows=S.plan.filter(r=>!q||[r.nom,r.t.titulo,(r.t.piezas||[]).join(' ')].join(' ').toLowerCase().includes(q));
+ const tot=rows.reduce((a,r)=>({t:a.t+r.pl.total,p:a.p+r.pl.pagado,s:a.s+r.pl.saldo}),{t:0,p:0,s:0});
+ const mes=today().slice(0,7),cobMes=S.planPagos.filter(p=>String(p.fecha).startsWith(mes)).reduce((a,p)=>a+(+p.monto||0),0);
+ const venc=rows.filter(r=>r.pl.prox&&r.pl.prox<=ymd(new Date(Date.now()+7*864e5)));
+ h+=`<div class="kpi"><div><span>Cobrado en ${MESES[new Date().getMonth()]}</span><b>${money(cobMes)}</b></div><div><span>Total tratamientos</span><b>${money(tot.t)}</b></div><div><span>Cobrado</span><b>${money(tot.p)}</b></div><div><span>A cobrar</span><b style="color:var(--acc2)">${money(tot.s)}</b></div></div>`;
+ if(venc.length)h+=`<div class="note"><b>Cuotas que vencen en los próximos 7 días o ya vencidas:</b> ${venc.map(r=>`${esc(r.nom)} (${esc(fCorta(r.pl.prox))}, ${money(r.pl.cuota||r.pl.saldo)})`).join(' · ')}</div>`;
+ h+=`<div class="row" style="margin:10px 0"><input type="search" id="plq" placeholder="Buscar paciente o tratamiento" value="${esc(S.q)}" data-a="pq" style="flex:1;min-width:200px" aria-label="Buscar en la planilla"><button class="btn alt" data-a="csv">Descargar planilla</button><button class="btn line" data-a="recargar">Actualizar</button></div>
+ <div class="card scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Paciente</th><th>Tratamiento</th><th>Piezas</th><th class="n">Fotos</th><th class="n">Total</th><th class="n">Pagado</th><th class="n">Saldo</th><th>Cuotas</th><th>Próx. venc.</th></tr></thead>
+ <tbody>${rows.map(r=>`<tr><td>${esc(fCorta(r.t.fecha))}</td><td><button data-a="verpac" data-p="${esc(r.pid)}" style="all:unset;cursor:pointer;color:var(--br2);font-weight:600">${esc(r.nom)}</button></td><td>${esc(r.t.titulo)}</td><td>${esc((r.t.piezas||[]).join(', '))}</td><td class="n">${(r.t.fotos||[]).length}</td><td class="n">${money(r.pl.total)}</td><td class="n">${money(r.pl.pagado)}</td><td class="n">${money(r.pl.saldo)}</td><td>${r.pl.n?`${r.pl.pagas}/${r.pl.n} de ${money(r.pl.cuota)}`:''}</td><td>${esc(fCorta(r.pl.prox))}</td></tr>`).join('')||'<tr><td colspan="10">Sin tratamientos todavía.</td></tr>'}</tbody>
+ <tfoot><tr><td colspan="5">Totales</td><td class="n">${money(tot.t)}</td><td class="n">${money(tot.p)}</td><td class="n">${money(tot.s)}</td><td colspan="2"></td></tr></tfoot></table></div>`;
+ return h;
+}
+function vAjustes(){
+ const c=cfg(),dr=S.draft.cfg||{};const v=(k)=>esc(dr[k]??c[k]??'');
+ const dv=(i,k)=>dr['d'+i+k]??c.dias[i]?.[k]??'';
+ return `<h1>Ajustes del consultorio</h1><form data-form="cfg" data-draft="cfg">
+ <div class="f2"><div><label for="cn">Nombre que ven los pacientes</label><input id="cn" name="nombre" value="${v('nombre')}"></div>
+ <div><label for="cd">Dirección</label><input id="cd" name="dir" value="${v('dir')}"></div>
+ <div><label for="ctl">Teléfono</label><input id="ctl" name="tel" value="${v('tel')}"></div>
+ <div><label for="cdu">Duración de cada turno (minutos)</label><input id="cdu" name="dur" type="number" min="10" step="5" value="${v('dur')}"></div></div>
+ <h2>Seña</h2><div class="f2"><div><label for="cs">Monto de la seña (0 = sin seña)</label><input id="cs" name="sena" type="number" min="0" step="500" value="${v('sena')}"></div>
+ <div><label for="ca">Alias o CBU</label><input id="ca" name="alias" value="${v('alias')}"></div>
+ <div><label for="cti">A nombre de</label><input id="cti" name="titular" value="${v('titular')}"></div></div>
+ <h2>Días y horarios de atención</h2>
+ ${[1,2,3,4,5,6,0].map(i=>`<div class="card"><label class="chk" for="d${i}on"><input type="checkbox" id="d${i}on" name="d${i}on" ${+dv(i,'on')?'checked':''}> <b style="text-transform:capitalize">${DIAS[i]}</b></label>
+ <div class="f2"><div><label for="d${i}a">Mañana desde</label><input id="d${i}a" name="d${i}a" type="time" value="${esc(dv(i,'a'))}"></div><div><label for="d${i}b">hasta</label><input id="d${i}b" name="d${i}b" type="time" value="${esc(dv(i,'b'))}"></div>
+ <div><label for="d${i}c">Tarde desde</label><input id="d${i}c" name="d${i}c" type="time" value="${esc(dv(i,'c'))}"></div><div><label for="d${i}d">hasta</label><input id="d${i}d" name="d${i}d" type="time" value="${esc(dv(i,'d'))}"></div></div></div>`).join('')}
+ <div class="row" style="margin-top:14px"><button class="btn" type="submit">Guardar ajustes</button></div></form>
+ <h2>Cómo probarla con otra persona</h2><div class="note sm"><p>1. Tocá <b>Compartir</b> arriba de la app e invitá a la otra persona por mail como <b>Editor</b> (así puede subir fotos de comprobantes).</p><p>2. Ella abre el enlace, completa su ficha y saca un turno: a vos te suena un aviso.</p><p>3. Arriba a la derecha podés pasar a la vista <b>Paciente</b> para ver lo mismo que ve ella.</p></div>`;
+}
+
+/* ---------- render ---------- */
+const TABS={pac:[['inicio','Inicio'],['turno','Turnos'],['trat','Tratamientos'],['pagos','Pagos'],['ficha','Mi ficha']],od:[['agenda','Agenda'],['pacientes','Pacientes'],['planilla','Planilla'],['ajustes','Ajustes']]};
+let pend=false;
+function render(){
+ const ae=document.activeElement;
+ if(ae&&$('#app').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.type!=='file'&&ae.type!=='checkbox'){pend=true;return}
+ pend=false;
+ const app=$('#app');
+ if(S.nodb){app.innerHTML=`<div class="hero">${TOOTH}<div class="big">Entrá para usar la app</div><p class="mute">Abrí este enlace con tu cuenta de Claude. Si no ves tus datos, pedile al consultorio que te invite.</p></div>`;$('#nav').innerHTML='';return}
+ if(!S.got.cfg||!S.got.turnos){app.innerHTML=`<p class="empty">${S.slow?'No pudimos conectar todavía. Revisá tu conexión; seguimos intentando.':'Cargando el consultorio…'}</p>`;return}
+ const r=role();$('#cname').textContent=cfg().nombre;
+ $('#sw').hidden=!isStaff();
+ for(const b of $('#sw').children)b.setAttribute('aria-pressed',b.dataset.r===r);
+ const tabs=TABS[r];if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
+ if(r==='pac'&&!S.me&&S.got.me&&!S.forced){S.forced=1;S.tab='ficha'}
+ const badge={agenda:turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).reduce((a,p)=>a+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0),turno:proximo()?.estado==='reservado'?1:0};
+ $('#nav').innerHTML=tabs.map(([k,l])=>`<a href="#${k}" data-a="tab" data-t="${k}" ${S.tab===k?'aria-current="page"':''}>${svg(k)}${l}${badge[k]?`<b>${badge[k]}</b>`:''}</a>`).join('');
+ const V={inicio:vPacInicio,turno:vPacTurno,trat:vPacTrat,pagos:()=>`<h1>Pagos</h1>`+vPagos(S.myTrat,S.myPagos,S.me?.avisos,0),ficha:vPacFicha,agenda:vAgenda,pacientes:vPacientes,planilla:vPlanilla,ajustes:vAjustes};
+ let h=V[S.tab]();
+ if(S.canWrite===false)h=`<p class="alert">Con tu acceso actual solo podés mirar. Pedile al consultorio que te invite como Editor para sacar turnos.</p>`+h;
+ app.innerHTML=h;
+}
+addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},120));
+
+/* ---------- modal ---------- */
+function modal(title,body){$('#modal').innerHTML=`<div class="ov" data-a="ovclose"><div class="md" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="hd"><h2>${esc(title)}</h2><button class="x" data-a="close" aria-label="Cerrar">×</button></div>${body}</div></div>`;const f=$('#modal input,#modal select,#modal textarea,#modal button.btn');if(f)f.focus()}
+const close=()=>{$('#modal').innerHTML='';if(pend)render()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)close()});
+
+function teeth(sel){const row=a=>a.map(n=>`<label><input type="checkbox" name="piezas" value="${n}" ${sel.includes(String(n))?'checked':''}><span>${n}</span></label>`).join('');
+ return `<p class="sm mute" style="margin:12px 0 0">Piezas tratadas (tocá para marcar). Arriba maxilar superior, abajo inferior.</p><div class="teeth">${row([18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28])}<i class="gap"></i>${row([48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38])}</div>`}
+function mTrat(pid,tid,turnoId){
+ const t=tid?S.ptrat.find(x=>x.id===tid)||{}:{};
+ modal(tid?'Editar tratamiento':'Cargar tratamiento',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="trat" data-p="${esc(pid)}" data-t="${esc(tid||'')}" data-turno="${esc(turnoId||'')}">
+ <div class="f2"><div><label for="tf">Fecha</label><input id="tf" name="fecha" type="date" value="${esc(t.fecha||today())}" required></div>
+ <div><label for="tt">Tratamiento</label><input id="tt" name="titulo" list="tlist" value="${esc(t.titulo||'')}" required placeholder="Elegí o escribí"><datalist id="tlist">${TRATS.map(x=>`<option value="${x}">`).join('')}</datalist></div></div>
+ ${teeth((t.piezas||[]).map(String))}
+ <label for="td">Qué se hizo</label><textarea id="td" name="detalle" placeholder="Ej.: se retiró caries y se colocó resina compuesta.">${esc(t.detalle||'')}</textarea>
+ <label for="ti">Indicaciones para el paciente</label><textarea id="ti" name="indic" placeholder="Ej.: no comer por 2 horas, volver en 15 días.">${esc(t.indic||'')}</textarea>
+ <label for="tph">Fotos del tratamiento</label><input id="tph" name="fotos" type="file" accept="image/*" multiple>
+ ${t.fotos?.length?`<p class="sm mute">Ya tiene ${t.fotos.length} foto(s); las nuevas se suman.</p>`:''}
+ <h2 style="font-size:19px">Costo y pago</h2>
+ <div class="f2"><div><label for="tto">Precio total</label><input id="tto" name="total" type="number" min="0" step="100" inputmode="numeric" value="${esc(t.total??'')}"></div>
+ ${tid?'':`<div><label for="ten">Pagó hoy</label><input id="ten" name="entrega" type="number" min="0" step="100" inputmode="numeric" placeholder="0"></div><div><label for="tme">Medio</label><select id="tme" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>`}
+ <div><label for="tcu">Resto en cuotas mensuales</label><select id="tcu" name="cuotas">${[0,1,2,3,4,5,6,8,10,12,18,24].map(n=>`<option value="${n}" ${+(t.cuotas||0)===n?'selected':''}>${n?n+' cuota'+(n>1?'s':''):'Sin cuotas'}</option>`).join('')}</select></div>
+ <div><label for="tdi">Día de vencimiento de la cuota</label><input id="tdi" name="dia" type="number" min="1" max="28" value="${esc(t.dia||10)}"></div></div>
+ <p class="sm mute" id="tcalc"></p>
+ <div class="row" style="margin-top:14px"><button class="btn acc" type="submit">Guardar tratamiento</button><span class="sm mute" id="tst"></span></div></form>`);
+ const f=$('#modal form');const calc=()=>{const tot=num(f.total.value),en=num(f.entrega?.value),n=+f.cuotas.value;$('#tcalc').textContent=tot&&n?`${n} cuota${n>1?'s':''} de ${money(Math.ceil(Math.max(0,tot-en)/n))} desde el mes que viene.`:(tot?`Saldo ${money(Math.max(0,tot-en))}.`:'')};f.addEventListener('input',calc);calc();
+}
+function mPago(pid,tid){
+ const ts=S.ptrat.filter(t=>plan(t,S.ppagos).saldo>0||t.id===tid);
+ const t=ts.find(x=>x.id===tid)||ts[0];const pl=t?plan(t,S.ppagos):null;
+ modal('Registrar pago',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="pago" data-p="${esc(pid)}">
+ <label for="pt">Tratamiento</label><select id="pt" name="trat">${ts.map(x=>`<option value="${esc(x.id)}" ${x===t?'selected':''}>${esc(x.titulo)} · saldo ${money(plan(x,S.ppagos).saldo)}</option>`).join('')}<option value="">Otro (sin tratamiento)</option></select>
+ <div class="f2"><div><label for="pm">Monto</label><input id="pm" name="monto" type="number" min="1" step="100" required value="${pl?Math.min(pl.cuota||pl.saldo,pl.saldo)||'':''}"></div><div><label for="pf">Fecha</label><input id="pf" name="fecha" type="date" value="${today()}"></div>
+ <div><label for="pme">Medio</label><select id="pme" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div></div>
+ <label for="pc">Concepto</label><input id="pc" name="concepto" value="${pl&&pl.n?'Cuota '+Math.min(pl.pagas+1,pl.n):'Pago'}">
+ <div class="row" style="margin-top:14px"><button class="btn" type="submit">Guardar pago</button></div></form>`);
+}
+function mAvisoPago(tid){
+ const ts=S.myTrat.filter(t=>plan(t,S.myPagos).saldo>0);const t=ts.find(x=>x.id===tid)||ts[0];const pl=t?plan(t,S.myPagos):null;const c=cfg();
+ modal('Informar un pago',`<p class="sm">Transferí${c.alias?` al alias <b>${esc(c.alias)}</b>`:''} y subí el comprobante. La odontóloga lo confirma y se descuenta de tu saldo.</p><form data-form="aviso">
+ <label for="at">Tratamiento</label><select id="at" name="trat">${ts.map(x=>`<option value="${esc(x.id)}" ${x===t?'selected':''}>${esc(x.titulo)} · saldo ${money(plan(x,S.myPagos).saldo)}</option>`).join('')}</select>
+ <div class="f2"><div><label for="am">Monto</label><input id="am" name="monto" type="number" min="1" step="100" required value="${pl?Math.min(pl.cuota||pl.saldo,pl.saldo)||'':''}"></div><div><label for="ame">Medio</label><select id="ame" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div></div>
+ <label for="ac">Foto del comprobante</label><input id="ac" name="comp" type="file" accept="image/*">
+ <div class="row" style="margin-top:14px"><button class="btn" type="submit">Enviar</button><span class="sm mute" id="ast"></span></div></form>`);
+}
+
+/* ---------- subir imágenes ---------- */
+async function achicar(file){
+ if(!/^image\/(jpeg|png|webp)/.test(file.type))return file;
+ try{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));if(k>=1&&file.size<1.5e6)return file;
+  const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(e){return file}
+}
+async function subir(file){
+ if(!assets)throw new Error('Para subir fotos tenés que estar invitada o invitado como Editor.');
+ try{const r=await assets.upload(await achicar(file));return r.id}catch(e){throw new Error(e?.code==='unsupported_type'?e.message:'No se pudo subir la imagen. Probá con otra foto.')}
+}
+
+/* ---------- acciones ---------- */
+async function guardar(fn,okMsg){try{await fn();if(okMsg)toast(okMsg);return true}catch(e){toast(e?.message&&!e.code?e.message:'No se pudo guardar. Probá de nuevo.');console.error(e);return false}}
+const A={
+ tab:el=>{S.tab=el.dataset.t;cerrarPac();S.q='';render();scrollTo(0,0)},
+ role:el=>{S.role=el.dataset.r;S.tab='';S.pid=null;render()},
+ pday:el=>{S.pick.f=el.dataset.f;render()},
+ phora:el=>{S.pick.h=el.dataset.h;S.pick.hf=S.pick.f;render()},
+ reservar:async el=>{
+  const p=el.dataset.p,{f,h}=S.pick,mot=$('#pmot')?.value||'Consulta',pac=p===S.uid&&role()==='pac';
+  if(pac&&proximo())return toast('Ya tenés un turno pedido.');
+  el.disabled=true;const id=idTurno(f,h),ref=db.doc('turnos/'+id);
+  const ok=await guardar(async()=>{const l=await ref.acquire({holder:S.uid,ttlMs:8000});if(!l.acquired)throw new Error('Alguien está tomando ese horario. Elegí otro.');
+   const s=await ref.get();if(s.exists&&s.data()?.p)throw new Error('Ese horario se acaba de ocupar. Elegí otro.');
+   await ref.set({p,fecha:f,hora:h,motivo:mot,estado:pac&&cfg().sena>0?'reservado':'confirmado',creado:Date.now(),por:S.uid})});
+  if(ok){S.pick={};close();toast(pac?'¡Turno reservado!':'Turno dado a '+nombre(p));if(pac)S.tab='inicio';render()}else{el.disabled=false;render()}
+ },
+ cancelar:async el=>{
+  if(!el.dataset.armed){el.dataset.armed=1;el.dataset.txt=el.textContent;el.textContent='Tocá de nuevo para confirmar';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent=el.dataset.txt}},3500);return}
+  await guardar(()=>db.doc('turnos/'+el.dataset.id).delete(),'Turno cancelado');
+ },
+ est:el=>guardar(()=>db.doc('turnos/'+el.dataset.id).update({estado:el.dataset.e,[el.dataset.e+'En']:Date.now()}),{confirmado:'Turno confirmado',atendido:'Asistencia confirmada',ausente:'Marcado como ausente'}[el.dataset.e]),
+ rechsena:el=>guardar(()=>db.doc('turnos/'+el.dataset.id).update({estado:'reservado',comp:''}),'Seña rechazada: el paciente puede subir otro comprobante'),
+ foto:el=>modal('Imagen',`<img class="bigimg" src="${blob(el.dataset.id)}" alt="Imagen ampliada"><p class="sm" style="margin-top:8px"><a href="${blob(el.dataset.id)}" target="_blank" rel="noopener">Abrir en otra pestaña</a></p>`),
+ close,ovclose:(el,e)=>{if(e.target===el)close()},
+ copiar:async el=>{try{await navigator.clipboard.writeText(el.dataset.v);toast('Alias copiado')}catch(e){toast('Alias: '+el.dataset.v)}},
+ avisos:async()=>{lsSet('avisos','1');try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}ding(2);toast('Así suena el aviso de tu turno');render()},
+ ics:async el=>{const t=S.turnos[el.dataset.id];if(!t)return;const c=cfg(),s=at(t.fecha,t.hora),e=new Date(s.getTime()+(+c.dur||30)*60e3);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Consultorio//Turnos//ES','BEGIN:VEVENT','UID:'+el.dataset.id+'@turnos','DTSTAMP:'+fx(new Date()),'DTSTART:'+fx(s),'DTEND:'+fx(e),'SUMMARY:Turno con '+c.nombre,'LOCATION:'+(c.dir||''),'DESCRIPTION:'+(t.motivo||''),'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Mañana tenés turno','END:VALARM','BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Tu turno es en 2 horas','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  if(!downloads)return toast('Usá el botón Google Calendar para agendarlo.');
+  try{await downloads.save({filename:'turno-odontologia.ics',data:ics})}catch(err){if(err?.code!=='declined')toast('No se pudo guardar. Probá con Google Calendar.')}},
+ aday:el=>{S.aday=el.dataset.f;render()},
+ verpac:el=>{abrirPac(el.dataset.p);S.tab='pacientes';render();scrollTo(0,0)},
+ back:()=>{cerrarPac();render()},
+ mtrat:el=>{const pid=el.dataset.p;if(S.pid!==pid)abrirPac(pid);const go=()=>mTrat(pid,el.dataset.t,el.dataset.turno);el.dataset.t&&!S.ptrat.length?setTimeout(go,600):go()},
+ mpago:el=>{const pid=el.dataset.p;if(S.pid!==pid){abrirPac(pid);setTimeout(()=>mPago(pid,el.dataset.t),700)}else mPago(pid,el.dataset.t)},
+ mdar:el=>{S.pick={};const pid=el.dataset.p;modal('Dar turno a '+nombre(pid),`<div id="mpk"></div>`);const draw=()=>{const x=$('#mpk');if(x)x.innerHTML=picker({pac:0,p:pid})};draw();S.redrawPick=draw},
+ mficha:el=>{const p=S.perfiles[el.dataset.p]||{};modal('Ficha médica',`<p class="sm mute">${esc(p.nombre||'')}</p><div class="sm">${[['DNI',p.dni],['Nacimiento',fCorta(p.nac)],['Teléfono',p.tel],['Obra social',[p.os,p.af].filter(Boolean).join(' · ')],['Alergias',p.alergias],['Medicación',p.medic],['Antecedentes',(p.enf||[]).join(', ')],['Otras',p.otras],['Qué quiere resolver',p.motivo]].map(([k,v])=>`<p><b>${k}:</b> ${esc(v||'—')}</p>`).join('')}</div>`)},
+ mavisopago:el=>mAvisoPago(el.dataset.t),
+ avok:async el=>{const pid=el.dataset.p,p=S.perfiles[pid];const a=(p?.avisos||[]).find(x=>x.id===el.dataset.id);if(!a)return;el.disabled=true;
+  await guardar(async()=>{await db.collection(`historia/${pid}/pagos`).doc(a.id).set({fecha:today(),monto:+a.monto,medio:a.medio||'',concepto:'Pago informado por el paciente',trat:a.trat||'',comp:a.comp||'',creado:Date.now()});
+   await db.doc('pacientes/'+pid).update({avisos:(S.perfiles[pid].avisos||[]).map(x=>x.id===a.id?{...x,estado:'aceptado'}:x)})},'Pago aceptado y sumado a su cuenta')},
+ avno:async el=>{const pid=el.dataset.p;if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo';return}
+  await guardar(()=>db.doc('pacientes/'+pid).update({avisos:(S.perfiles[pid].avisos||[]).map(x=>x.id===el.dataset.id?{...x,estado:'rechazado'}:x)}),'Pago rechazado')},
+ staff:async el=>{const c=cfg(),pid=el.dataset.p,st=c.staff.includes(pid)?c.staff.filter(x=>x!==pid):[...c.staff,pid];await guardar(()=>db.doc('clinica/config').set({...(S.cfg||{}),staff:st}),'Listo')},
+ csv:async()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const lines=[['Fecha','Paciente','Teléfono','Tratamiento','Piezas','Detalle','Fotos','Total','Pagado','Saldo','Cuotas','Cuotas pagas','Valor cuota','Próximo vencimiento'].map(q).join(';')];
+  for(const r of S.plan||[])lines.push([r.t.fecha,r.nom,S.perfiles[r.pid]?.tel,r.t.titulo,(r.t.piezas||[]).join(' '),r.t.detalle,(r.t.fotos||[]).length,r.pl.total,r.pl.pagado,r.pl.saldo,r.pl.n,r.pl.pagas,r.pl.cuota,r.pl.prox||''].map(q).join(';'));
+  const data='\ufeff'+lines.join('\r\n');
+  if(downloads){try{await downloads.save({filename:`planilla-tratamientos-${today()}.csv`,data})}catch(e){if(e?.code!=='declined')toast('No se pudo descargar.')}}
+  else{try{await navigator.clipboard.writeText(data);toast('Planilla copiada: pegala en Excel o Google Sheets')}catch(e){toast('No se pudo copiar.')}}},
+ recargar:()=>{S.plan=null;render();cargarPlanilla()}
+};
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT')return;
+ if(el.tagName==='A'&&el.dataset.a==='tab')e.preventDefault();
+ const f=A[el.dataset.a];if(!f)return;
+ const r=f(el,e);
+ if($('#mpk')&&S.redrawPick&&['pday','phora'].includes(el.dataset.a))S.redrawPick();
+ return r;
+});
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.dataset.a==='pq'){S.q=el.value;clearTimeout(S.qt);S.qt=setTimeout(()=>{const id=el.id,pos=el.selectionStart;el.blur();render();const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},350);return}
+ const fm=el.closest('form[data-draft]');if(!fm||!el.name)return;
+ const k=fm.dataset.draft,d=S.draft[k]||(S.draft[k]={});
+ if(el.name==='enf')d.enf=[...fm.querySelectorAll('input[name=enf]:checked')].map(x=>x.value);
+ else d[el.name]=el.type==='checkbox'?(el.checked?1:0):el.value;
+});
+document.addEventListener('change',async e=>{
+ const el=e.target;
+ if(el.dataset.a==='adate'&&el.value){S.aday=el.value;el.blur();render();return}
+ if(el.dataset.a==='comp'&&el.files[0]){
+  const id=el.dataset.id;el.disabled=true;toast('Subiendo comprobante…');
+  await guardar(async()=>{const aid=await subir(el.files[0]);await db.doc('turnos/'+id).update({estado:'sena',comp:aid,senaEn:Date.now()})},'Comprobante enviado. Te avisamos cuando se confirme.');
+  el.blur();render();
+ }
+});
+const F={
+ ficha:async fm=>{const fd=new FormData(fm),d={};for(const k of['nombre','tel','dni','nac','os','af','alergias','medic','otras','motivo'])d[k]=String(fd.get(k)||'').trim();d.enf=fd.getAll('enf');
+  const ref=db.doc('pacientes/'+S.uid);
+  const ok=await guardar(async()=>{if(S.me)await ref.update({...d,editado:Date.now()});else await ref.set({...d,avisos:[],creado:Date.now()})},'Ficha guardada');
+  if(ok){delete S.draft.ficha;document.activeElement?.blur();if(!proximo()&&role()==='pac')S.tab='turno';render()}},
+ cfg:async fm=>{const fd=new FormData(fm),c=cfg(),n={...(S.cfg||{})};
+  for(const k of['nombre','dir','tel','alias','titular'])n[k]=String(fd.get(k)||'').trim();n.dur=Math.max(10,num(fd.get('dur'))||30);n.sena=Math.max(0,num(fd.get('sena')));
+  n.dias={};for(const i of[0,1,2,3,4,5,6])n.dias[i]={on:fd.get('d'+i+'on')?1:0,a:fd.get('d'+i+'a')||'',b:fd.get('d'+i+'b')||'',c:fd.get('d'+i+'c')||'',d:fd.get('d'+i+'d')||''};
+  n.staff=c.staff;
+  if(await guardar(()=>db.doc('clinica/config').set(n),'Ajustes guardados')){delete S.draft.cfg;document.activeElement?.blur();render()}},
+ trat:async fm=>{const pid=fm.dataset.p,tid=fm.dataset.t,turno=fm.dataset.turno,fd=new FormData(fm),st=$('#tst'),btn=fm.querySelector('[type=submit]');btn.disabled=true;
+  const old=tid?S.ptrat.find(x=>x.id===tid)||{}:{};
+  const ok=await guardar(async()=>{
+   const files=[...fm.fotos.files],fotos=[...(old.fotos||[])];
+   for(let i=0;i<files.length;i++){st.textContent=`Subiendo foto ${i+1} de ${files.length}…`;fotos.push({id:await subir(files[i])})}
+   st.textContent='Guardando…';
+   const id=tid||uid8(),d={fecha:fd.get('fecha')||today(),titulo:String(fd.get('titulo')||'').trim()||'Tratamiento',piezas:fd.getAll('piezas'),detalle:String(fd.get('detalle')||'').trim(),indic:String(fd.get('indic')||'').trim(),fotos,total:num(fd.get('total')),cuotas:+fd.get('cuotas')||0,dia:Math.min(28,Math.max(1,+fd.get('dia')||10)),turno:old.turno||turno||'',creado:old.creado||Date.now(),editado:Date.now()};
+   await db.collection(`historia/${pid}/trat`).doc(id).set(d);
+   const en=num(fd.get('entrega'));
+   if(!tid&&en>0)await db.collection(`historia/${pid}/pagos`).doc(uid8()).set({fecha:d.fecha,monto:en,medio:fd.get('medio')||'',concepto:'Entrega · '+d.titulo,trat:id,entrega:true,creado:Date.now()});
+   if(turno&&S.turnos[turno])await db.doc('turnos/'+turno).update({trat:id});
+  },tid?'Tratamiento actualizado':'Tratamiento guardado: ya lo ve el paciente');
+  if(ok){close();S.plan=null}else btn.disabled=false},
+ pago:async fm=>{const pid=fm.dataset.p,fd=new FormData(fm);const m=num(fd.get('monto'));if(!m)return toast('Poné un monto.');
+  if(await guardar(()=>db.collection(`historia/${pid}/pagos`).doc(uid8()).set({fecha:fd.get('fecha')||today(),monto:m,medio:fd.get('medio')||'',concepto:String(fd.get('concepto')||'Pago'),trat:fd.get('trat')||'',creado:Date.now()}),'Pago registrado'))close()},
+ aviso:async fm=>{const fd=new FormData(fm),m=num(fd.get('monto'));if(!m)return toast('Poné un monto.');const btn=fm.querySelector('[type=submit]');btn.disabled=true;
+  const ok=await guardar(async()=>{let comp='';const f=fm.comp.files[0];if(f){$('#ast').textContent='Subiendo comprobante…';comp=await subir(f)}
+   const a={id:uid8(),fecha:today(),monto:m,medio:fd.get('medio')||'',trat:fd.get('trat')||'',comp,estado:'enviado'};
+   await db.doc('pacientes/'+S.uid).update({avisos:[...(S.me?.avisos||[]),a]})},'Pago informado. Te avisamos cuando lo confirme.');
+  if(ok)close();else btn.disabled=false}
+};
+document.addEventListener('submit',e=>{const fm=e.target;const f=F[fm.dataset.form];if(!f)return;e.preventDefault();f(fm)});
+
+/* ---------- datos ---------- */
+const docs=q=>q.docs.map(d=>({id:d.id,...d.data()}));
+const porFecha=a=>a.sort((x,y)=>String(y.fecha).localeCompare(x.fecha)||(y.creado||0)-(x.creado||0));
+const onErr=e=>{console.error(e);if(e?.code==='revoked')toast('Se perdió la conexión con los datos.')};
+function abrirPac(pid){
+ if(S.pid===pid)return;cerrarPac();S.pid=pid;S.ptrat=[];S.ppagos=[];
+ unsubP.push(db.collection(`historia/${pid}/trat`).onSnapshot(q=>{if(S.pid!==pid)return;S.ptrat=porFecha(docs(q));render()},onErr));
+ unsubP.push(db.collection(`historia/${pid}/pagos`).onSnapshot(q=>{if(S.pid!==pid)return;S.ppagos=docs(q);render()},onErr));
+}
+function cerrarPac(){unsubP.forEach(u=>u());unsubP=[];S.pid=null;S.ptrat=[];S.ppagos=[]}
+async function cargarPlanilla(){
+ if(!db||S.planBusy)return;S.planBusy=1;const rows=[],pagosAll=[];
+ await Promise.all(Object.keys(S.perfiles).map(async pid=>{try{const[t,p]=await Promise.all([db.collection(`historia/${pid}/trat`).get(),db.collection(`historia/${pid}/pagos`).get()]);const ps=docs(p);pagosAll.push(...ps);for(const x of docs(t))rows.push({pid,nom:nombre(pid),t:x,pl:plan(x,ps)})}catch(e){console.error(e)}}));
+ S.plan=porFecha(rows.map(r=>({...r,fecha:r.t.fecha}))) ;S.planPagos=pagosAll;S.planBusy=0;render();
+}
+function subPerfiles(){
+ if(subPerf||!isStaff())return;let first=true;
+ subPerf=db.collection('pacientes').onSnapshot(q=>{
+  const prev=S.perfiles;S.perfiles={};for(const d of q.docs)S.perfiles[d.id]=d.data();
+  if(!first){for(const[id,p]of Object.entries(S.perfiles)){const nuevos=(p.avisos||[]).filter(a=>a.estado==='enviado'&&!(prev[id]?.avisos||[]).some(b=>b.id===a.id));if(nuevos.length&&role()==='od')alarma('Pago informado',`${p.nombre||'Un paciente'} informó ${money(nuevos[0].monto)}`);if(!prev[id]&&role()==='od')toast('Nuevo paciente: '+(p.nombre||''))}}
+  first=false;render()},onErr);
+}
+async function boot(hot){
+ S.tab=hot?.tab||'';S.role=hot?.role||'';S.draft=hot?.draft||{};
+ window.claude?.hot?.snapshot?.(()=>({tab:S.tab,role:S.role,draft:S.draft}));
+ const tm=setTimeout(()=>{S.slow=true;render()},10000);
+ if(!window.claude?.use){S.nodb=true;render();return}
+ db=await claude.use('db');user=await claude.use('user');
+ if(!db){S.nodb=true;render();return}
+ S.uid=await user?.id?.()||null;S.owner=(await user?.isOwner?.())??false;
+ try{S.canWrite=await user?.can?.('data.write')}catch(e){}
+ assets=await claude.use('assets');downloads=await claude.use('downloads');
+ db.doc('clinica/config').onSnapshot(s=>{S.cfg=s.exists?s.data():null;S.got.cfg=1;if(!s.metadata.fromCache)clearTimeout(tm);subPerfiles();render()},e=>{S.got.cfg=1;onErr(e);render()});
+ let firstT=true;
+ db.collection('turnos').onSnapshot(q=>{
+  const prev=S.turnos;S.turnos={};for(const d of q.docs){const x=d.data();if(x?.p&&x.fecha)S.turnos[d.id]=x}
+  if(!firstT){for(const ch of q.docChanges()){const t={id:ch.doc.id,...ch.doc.data()},was=prev[t.id];if(!t.p||!t.fecha)continue;
+   if(role()==='od'&&t.por!==S.uid){if(ch.type==='added')alarma('Nuevo turno',`${nombre(t.p)} · ${fCorta(t.fecha)} ${t.hora}`);else if(ch.type==='modified'&&t.estado==='sena'&&was?.estado!=='sena')alarma('Llegó una seña',`${nombre(t.p)} subió el comprobante`);else if(ch.type==='removed'&&was&&activo(was))toast(`${nombre(t.p)} canceló su turno del ${fCorta(t.fecha)} ${t.hora}`)}
+   if(t.p===S.uid&&role()==='pac'&&ch.type==='modified'&&was&&was.estado!==t.estado){if(t.estado==='confirmado')alarma('Turno confirmado',`${fLarga(t.fecha)} a las ${t.hora}`);if(t.estado==='reservado'&&was.estado==='sena')alarma('Revisá tu seña','La odontóloga no pudo verificar el comprobante')}
+   if(t.p===S.uid&&role()==='pac'&&ch.type==='removed'&&was&&was.por!==S.uid&&activo(was))alarma('Turno cancelado','El consultorio canceló tu turno del '+fCorta(was.fecha))}}
+  if(!q.metadata.fromCache)firstT=false;S.got.turnos=1;
+  if(S.redrawPick&&$('#mpk'))S.redrawPick();render();recordar()},e=>{S.got.turnos=1;onErr(e);render()});
+ if(S.uid){
+  db.doc('pacientes/'+S.uid).onSnapshot(s=>{S.me=s.exists?s.data():null;if(!s.metadata.fromCache)S.got.me=1;render()},onErr);
+  let firstTr=true;
+  db.collection(`historia/${S.uid}/trat`).onSnapshot(q=>{const n=porFecha(docs(q));if(!firstTr&&role()==='pac'&&n.length>S.myTrat.length)alarma('Nuevo tratamiento','Ya podés ver el detalle de tu consulta');if(!q.metadata.fromCache)firstTr=false;S.myTrat=n;render()},onErr);
+  db.collection(`historia/${S.uid}/pagos`).onSnapshot(q=>{S.myPagos=docs(q);render()},onErr);
+ }
+}
+const H=window.claude?.hot;H?.ready?H.ready(boot):boot(H?.data??{});
+}
+</script>
+</body>
+</html>
