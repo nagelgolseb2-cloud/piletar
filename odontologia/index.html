@@ -28,6 +28,7 @@ header{background:var(--br);color:#fff;position:sticky;top:0;z-index:20}
 .fold .fc{font-size:22px;opacity:.5;transition:transform .2s;flex:none}.fold[open] .fc{transform:rotate(90deg)}
 .fold dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;padding:10px 14px 4px;border-top:1px solid var(--line);font-size:15px}.fold dt{opacity:.7}.fold dd{margin:0;text-align:right}.fold>.row{padding:0 14px 12px}
 @media(max-width:600px){.folds{display:flex}.wide{display:none}}
+.chip.mot{display:inline-flex;align-items:center;gap:4px;font-size:15px;padding:6px 6px 6px 12px}.chip.mot button{border:0;background:rgba(0,0,0,.08);color:inherit;border-radius:50%;width:28px;height:28px;font-size:18px;cursor:pointer;line-height:1}
 .cond{white-space:pre-wrap;line-height:1.55;font-size:16px}
 @keyframes osb{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.osb .osi{animation:none}}
 @media(max-width:600px){.osb{margin-left:0;width:100%;justify-content:center;flex-wrap:nowrap;padding:5px 10px;font-size:13px}.osb b{white-space:nowrap}.top{padding:8px 12px;gap:8px}}
@@ -195,6 +196,7 @@ const blob=id=>'/_blob/'+encodeURIComponent(id);
 const today=()=>ymd(new Date());
 const ESTADOS={reservado:'Falta la seña',sena:'Seña enviada',confirmado:'Confirmado',atendido:'Atendido',ausente:'No vino'};
 const MOTIVOS=['Primera consulta','Control','Limpieza','Dolor o urgencia','Arreglo','Ortodoncia','Continuar tratamiento','Otro'];
+const motivos=()=>{const m=S.cfg?.motivos;return Array.isArray(m)&&m.length?m:MOTIVOS};
 const TRATS=['Consulta y diagnóstico','Limpieza','Arreglo (restauración)','Tratamiento de conducto','Extracción','Ortodoncia','Implante','Prótesis','Blanqueamiento','Control','Otro'];
 const MEDIOS=['Transferencia','Efectivo','Mercado Pago','Tarjeta de débito','Tarjeta de crédito'];
 const ENF=['Diabetes','Hipertensión','Problemas cardíacos','Toma anticoagulantes','Asma','Embarazo','Fuma','Sangrado al cepillarse'];
@@ -294,7 +296,7 @@ function picker(ctx){
  return `<div class="days" role="group" aria-label="Elegí el día">${dias.map(d=>{const x=at(d.f);return `<button data-a="pday" data-f="${d.f}" aria-pressed="${d.f===p.f}" ${d.libres?'':'disabled'}>${DIAS[x.getDay()].slice(0,3)}<b>${x.getDate()}</b>${MESES[x.getMonth()].slice(0,3)}</button>`}).join('')}</div>
  ${p.f?`<p class="sm mute">${esc(fLarga(p.f))} · tocá un horario</p><div class="slots">${hs.map(h=>`<button data-a="phora" data-h="${h}" aria-pressed="${p.h===h&&p.hf===p.f}" ${libre(p.f,h)?'':'disabled'}>${h}</button>`).join('')}</div>`:''}
  ${p.h&&p.hf===p.f?`<div class="card" style="margin-top:14px"><h3>${esc(fLarga(p.f))} a las ${p.h}</h3>
-  <label for="pmot">Motivo</label><select id="pmot">${MOTIVOS.map(m=>`<option ${p.m===m?'selected':''}>${m}</option>`).join('')}</select>
+  <label for="pmot">Motivo</label><select id="pmot"><option value="" ${p.m?'':'selected'} disabled>Elegí el motivo de la consulta</option>${motivos().map(m=>`<option ${p.m===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
   ${ctx.pac&&cfg().sena>0?`<p class="sm mute" style="margin-top:10px">Para confirmar el turno se pide una seña de <b>${money(cfg().sena)}</b>. Después de reservar te mostramos los datos para transferir y subís el comprobante.</p>`:''}
   <div class="row" style="margin-top:12px"><button class="btn acc" data-a="reservar" data-p="${esc(ctx.p)}">${ctx.pac?'Reservar turno':'Dar este turno'}</button></div></div>`:''}`;
 }
@@ -409,7 +411,7 @@ function solicitudBox(){
  return h+`<div class="card"><p class="sm mute" style="margin-top:0">Pedilo con al menos <b>${+c.antic||10} días de anticipación</b>. La odontóloga lo revisa y te avisa si lo puede tomar.</p>
  <form data-form="sol" data-draft="sol"><div class="f2"><div><label for="sf">Día</label><input id="sf" name="fecha" type="date" required min="${minSol()}" value="${esc(dr.fecha||'')}"></div>
  <div><label for="sh">Horario</label><input id="sh" name="hora" type="time" required step="900" value="${esc(dr.hora||'')}"></div>
- <div><label for="sm">Motivo</label><select id="sm" name="motivo">${MOTIVOS.map(m=>`<option ${dr.motivo===m?'selected':''}>${m}</option>`).join('')}</select></div></div>
+ <div><label for="sm">Motivo</label><select id="sm" name="motivo" required><option value="" ${dr.motivo?'':'selected'} disabled>Elegí el motivo</option>${motivos().map(m=>`<option ${dr.motivo===m?'selected':''}>${esc(m)}</option>`).join('')}</select></div></div>
  <label for="sn">Si no puede ese horario, ¿qué otro te sirve?</label><input id="sn" name="nota" placeholder="Ej.: cualquier hora después de las 17" value="${esc(dr.nota||'')}">
  <div class="row" style="margin-top:12px"><button class="btn" type="submit">Pedir este turno</button></div></form></div>`+misSolicitudes();
 }
@@ -621,6 +623,10 @@ function vAjustes(){
  <div class="f2"><div><label for="d${i}a">Mañana desde</label><input id="d${i}a" name="d${i}a" type="time" value="${esc(dv(i,'a'))}"></div><div><label for="d${i}b">hasta</label><input id="d${i}b" name="d${i}b" type="time" value="${esc(dv(i,'b'))}"></div>
  <div><label for="d${i}c">Tarde desde</label><input id="d${i}c" name="d${i}c" type="time" value="${esc(dv(i,'c'))}"></div><div><label for="d${i}d">hasta</label><input id="d${i}d" name="d${i}d" type="time" value="${esc(dv(i,'d'))}"></div></div></div>`).join('')}
  <div class="row" style="margin-top:14px"><button class="btn" type="submit">Guardar ajustes</button></div></form>
+ <h2>Motivos de consulta</h2><div class="card"><p class="sm mute" style="margin-top:0">Son las opciones que eligen los pacientes al tomar un turno que abriste. Tocá la × para sacar uno.</p>
+ <div class="row" style="gap:8px">${motivos().map((m,i)=>`<span class="chip mot">${esc(m)} <button data-a="motdel" data-i="${i}" aria-label="Quitar ${esc(m)}">×</button></span>`).join('')}</div>
+ <div class="row" style="margin-top:10px"><input id="motnew" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}" placeholder="Nuevo motivo, ej.: Blanqueamiento" maxlength="60" style="flex:1;min-width:180px" aria-label="Nuevo motivo"><button class="btn s" data-a="motadd">Agregar</button></div>
+ <div class="row" style="margin-top:8px">${motivos().length>1?`<button class="btn s line" data-a="motup">Ordenar A-Z</button>`:''}${S.cfg?.motivos?.length?`<button class="btn s line" data-a="motreset">Volver a los de ejemplo</button>`:''}</div></div>
  <h2>Dónde se guardan las imágenes</h2><div class="card"><p class="sm mute">Las fotos, radiografías, panorámicas y comprobantes no ocupan memoria del teléfono: se suben y quedan guardadas en el espacio de la app. Las fotos se achican solas antes de subirse (unos 300 a 500 KB cada una).</p><div class="row"><button class="btn s alt" data-a="espacio">Ver espacio usado</button>${S.espacio?`<b>${esc(S.espacio)}</b>`:''}</div></div>
  <h2>Copia de seguridad</h2><div class="card"><p class="sm mute">Descargá todos los datos del consultorio (pacientes, turnos, tratamientos y pagos) en un archivo. Conviene hacerlo una vez por semana.</p><button class="btn alt" data-a="backup">Descargar copia completa</button></div>
  ${puede('audit')?`<h2>Auditoría</h2><p class="sm mute">Registro de quién abrió, cambió o exportó historias clínicas, turnos y pagos.</p>${vAudit()}`:''}
@@ -798,6 +804,7 @@ function mPago(pid,tid){
  <label for="pc">Concepto</label><input id="pc" name="concepto" value="${pl&&pl.n?(pl.venc>1?`Cuotas ${pl.pagas+1} a ${pl.pagas+pl.venc}`:'Cuota '+Math.min(pl.pagas+1,pl.n)):'Pago'}">
  <div class="row" style="margin-top:14px"><button class="btn" type="submit">Guardar pago</button></div></form>`);
 }
+async function guardarMot(ms,ok){if(await guardar(()=>db.doc('clinica/config').set({...(S.cfg||{}),motivos:ms}),ok)){S.cfg={...(S.cfg||{}),motivos:ms};audit('Editó','Motivos de consulta','','');render()}}
 function mCons(){lsSet('leido_'+S.uid,String(Date.now()));const ms=S.me?.msgs||[];
  modal('Consulta a '+cfg().nombre,`${ms.length?hilo(ms,0):`<p class="sm mute">Escribí tu consulta. Te llega una respuesta automática al instante y después te contesta ${esc(cfg().nombre)} acá mismo.</p>`}
  <form data-form="cons"><label for="cmt">Tu consulta</label><textarea id="cmt" name="txt" rows="3" required maxlength="1500" placeholder="Ej.: ¿Cuánto sale una limpieza?"></textarea><div class="row" style="margin-top:10px"><button class="btn" type="submit">Enviar</button><button class="btn line" type="button" data-a="mcond">Ver condiciones</button></div></form>`);
@@ -884,6 +891,10 @@ const A={
  cobsec:el=>{S.cobsec=el.dataset.s;render()},
  mcons:()=>{if(!S.me)return toast('Primero completá tu ficha.');mCons()},
  mcond:()=>mCond(),
+ motadd:async()=>{const i=$('#motnew'),v=String(i?.value||'').trim().replace(/\s+/g,' ');if(!v)return toast('Escribí el motivo.');const ms=motivos();if(ms.some(m=>m.toLowerCase()===v.toLowerCase()))return toast('Ese motivo ya está.');i.value='';i.blur();await guardarMot([...ms,v],'Motivo agregado')},
+ motdel:async el=>{const ms=motivos().filter((m,i)=>i!==+el.dataset.i);if(!ms.length)return toast('Tiene que quedar al menos un motivo.');await guardarMot(ms,'Motivo quitado')},
+ motup:async()=>guardarMot([...motivos()].sort((a,b)=>a.localeCompare(b)),'Motivos ordenados'),
+ motreset:async()=>guardarMot([],'Volvieron los motivos de ejemplo'),
  quick:el=>{S.pick={f:el.dataset.f,h:el.dataset.h,hf:el.dataset.f};S.tab='turno';render();scrollTo(0,0)},
  oday:el=>{S.oday=el.dataset.f;render()},
  otog:el=>{const f=S.oday,h=el.dataset.h,cur=new Set(slotsDe(f));cur.has(h)?cur.delete(h):cur.add(h);setDia(f,[...cur])},
@@ -895,7 +906,8 @@ const A={
  waimg:async()=>{const b=await imagenEstado();if(!b)return toast('No hay turnos libres para compartir.');if(await bajar(`turnos-libres-${S.oday}.png`,b))toast('Imagen lista: subila a tu estado de WhatsApp')},
  phora:el=>{S.pick.h=el.dataset.h;S.pick.hf=S.pick.f;render()},
  reservar:async el=>{
-  const p=el.dataset.p,{f,h}=S.pick,mot=$('#pmot')?.value||'Consulta',pac=p===S.uid&&role()==='pac';
+  const p=el.dataset.p,{f,h}=S.pick,mot=$('#pmot')?.value||'',pac=p===S.uid&&role()==='pac';
+  if(!mot){$('#pmot')?.focus();return toast('Elegí el motivo de la consulta.')}S.pick.m=mot;
   if(pac&&misActivos().length>=MAXT)return toast(`Ya tenés ${MAXT} turnos pedidos. Cancelá uno para sacar otro.`);
   el.disabled=true;const id=idTurno(f,h),ref=db.doc('turnos/'+id);
   const ok=await guardar(async()=>{const l=await ref.acquire({holder:S.uid,ttlMs:8000});if(!l.acquired)throw new Error('Alguien está tomando ese horario. Elegí otro.');
@@ -960,6 +972,7 @@ document.addEventListener('input',e=>{
  else d[el.name]=el.type==='checkbox'?(el.checked?1:0):el.value;
 });
 document.addEventListener('change',async e=>{
+ if(e.target.id==='pmot'){S.pick.m=e.target.value;return}
  const el=e.target;
  if(el.dataset.a==='estup'&&el.files.length){const fs=[...el.files],id=el.dataset.id;el.disabled=true;
   await guardar(async()=>{const arch=[];for(let i=0;i<fs.length;i++){toast(`Subiendo ${i+1} de ${fs.length}…`);const aid=await subir(fs[i]);arch.push({id:aid,ct:subir.ct||fs[i].type})}
