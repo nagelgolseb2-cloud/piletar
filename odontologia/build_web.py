@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Genera la versión del consultorio (GitHub Pages + Supabase) a partir de la app de prueba.
 
-    python3 odontologia/build_web.py
+    python3 odontologia/build_web.py                      # consultorio de Natalia (carpeta consultorio/)
+    python3 odontologia/build_web.py clientes/perez.json  # otro odontólogo (su propia carpeta)
+    python3 odontologia/build_web.py --todos              # todos los de clientes/*.json
 
-Lee odontologia/index.html y escribe consultorio/index.html. Así las dos versiones
-comparten todas las funciones: cada cambio se hace en odontologia/index.html y se corre esto.
+Lee odontologia/index.html y escribe <carpeta>/index.html. Así todas las versiones
+comparten las mismas funciones: cada cambio se hace en odontologia/index.html y se corre esto.
 """
-import pathlib, re, sys
+import json, pathlib, re, shutil, sys
 
 raiz = pathlib.Path(__file__).resolve().parent.parent
-s = (raiz / 'odontologia' / 'index.html').read_text(encoding='utf-8')
+BASE = (raiz / 'odontologia' / 'index.html').read_text(encoding='utf-8')
+s = BASE
 
 def rep(viejo, nuevo, n=1):
     global s
@@ -31,6 +34,10 @@ rep('<meta name="viewport" content="width=device-width,initial-scale=1">',
 rep('<div id="modal"></div>\n<script>',
     '<div id="modal"></div>\n<script src="config.js"></script>\n<script src="supabase.js"></script>\n'
     '<script src="qrcode.js"></script>\n<script src="supa.js"></script>\n<script>')
+
+# 1b. en la versión real cada uno ve solo lo suyo: sin el selector Odontóloga / Paciente
+rep("const role=()=>isStaff()&&S.role!=='pac'?'od':'pac';", "const role=()=>isStaff()?'od':'pac';")
+rep(" $('#sw').hidden=!isStaff();", " $('#sw').hidden=true;")
 
 # 2. imágenes privadas con enlace firmado
 rep("const blob=id=>'/_blob/'+encodeURIComponent(id);", "const blob=id=>window.__blob(id);")
@@ -81,5 +88,58 @@ rep("</style>", """#login{position:fixed;inset:0;z-index:100;background:var(--bg
 .qrbox{width:220px;max-width:100%;background:#fff;padding:8px;border-radius:12px}.qrbox svg{display:block;width:100%;height:auto}
 </style>""")
 
-(raiz / 'consultorio' / 'index.html').write_text(s, encoding='utf-8')
-print('consultorio/index.html generado')
+WEB = s  # versión web con los datos de Natalia
+COMUNES = ['supa.js', 'supabase.js', 'qrcode.js', 'sw.js', 'supabase.sql', 'titular.sql']
+
+def generar(c):
+    """c: datos del cliente (ver clientes/ejemplo.json)."""
+    destino = raiz / c['carpeta']
+    destino.mkdir(parents=True, exist_ok=True)
+    nombre, titular = c['nombre'], c['titular']
+    t = WEB.replace('Od. Natalia Sanesi', nombre).replace("titular:'Natalia Sanesi'", "titular:" + json.dumps(titular))
+    if c.get('genero', 'f') == 'm':
+        for a, b in [('La odontóloga', 'El odontólogo'), ('la odontóloga', 'el odontólogo'), ('Odontóloga', 'Odontólogo')]:
+            t = t.replace(a, b)
+    color = c.get('color')
+    if color:
+        t = t.replace('--br:#3b3fd8', '--br:' + color)
+    (destino / 'index.html').write_text(t, encoding='utf-8')
+    if destino != raiz / 'consultorio':
+        for f in COMUNES + ['icono-180.png', 'icono-192.png', 'icono-512.png']:
+            shutil.copy(raiz / 'consultorio' / f, destino / f)
+        g = (raiz / 'consultorio' / 'GUIA.md').read_text(encoding='utf-8').replace('Natalia', c['titular'].split()[0]).replace('/piletar/consultorio/', '/piletar/' + c['carpeta'] + '/')
+        (destino / 'GUIA.md').write_text(g, encoding='utf-8')
+    (destino / 'config.js').write_text(
+        '/* Datos de conexión con Supabase de este consultorio (Project Settings → API Keys).\n'
+        '   La clave pública (publishable / anon public) va dentro de la página: no es secreta. */\n'
+        'window.CONSULTORIO = ' + json.dumps({
+            'SUPABASE_URL': c.get('supabase_url') or 'https://TU-PROYECTO.supabase.co',
+            'SUPABASE_ANON_KEY': c.get('supabase_key') or 'PEGAR-ACA-LA-CLAVE-PUBLICA',
+            'NOMBRE': nombre,
+            'DOMINIO_PACIENTES': 'pacientes.consultorio.app'}, ensure_ascii=False, indent=2) + ';\n', encoding='utf-8')
+    (destino / 'manifest.webmanifest').write_text(json.dumps({
+        'name': nombre + ' · Consultorio', 'short_name': c.get('corto') or 'Consultorio',
+        'description': 'Turnos, tratamientos y pagos del consultorio', 'start_url': './', 'scope': './',
+        'display': 'standalone', 'background_color': color or '#3b3fd8', 'theme_color': color or '#3b3fd8', 'lang': 'es-AR',
+        'icons': [{'src': 'icono-192.png', 'sizes': '192x192', 'type': 'image/png'},
+                  {'src': 'icono-512.png', 'sizes': '512x512', 'type': 'image/png'},
+                  {'src': 'icono-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]},
+        ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(f"{c['carpeta']}/ generado para {nombre}")
+
+def leer(p):
+    c = json.loads(pathlib.Path(p).read_text(encoding='utf-8'))
+    if not re.fullmatch(r'[a-z0-9-]+', c.get('carpeta', '')) or c['carpeta'] in ('odontologia', 'clientes', 'img', 'presentacion'):
+        sys.exit(f'{p}: "carpeta" tiene que ser un nombre corto en minúsculas, sin espacios (ej.: od-perez)')
+    return c
+
+args = sys.argv[1:]
+if not args:
+    generar(leer(raiz / 'clientes' / 'sanesi.json'))
+elif args == ['--todos']:
+    for p in sorted((raiz / 'clientes').glob('*.json')):
+        if p.name != 'ejemplo.json':
+            generar(leer(p))
+else:
+    for p in args:
+        generar(leer(p))

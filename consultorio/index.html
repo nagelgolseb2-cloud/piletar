@@ -24,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 pre,.scroll{overflow-x:auto}
 header{background:var(--br);color:#fff;position:sticky;top:0;z-index:20}
 .osb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff6d6;color:#5a4500;border:2px solid #ffd34d;border-radius:18px 18px 18px 4px;padding:6px 12px;font-weight:700;font-size:14px;line-height:1.2;box-shadow:0 3px 0 #e6b300;margin-left:auto;max-width:100%}
-.osb .osi{font-size:18px;animation:osb 2.4s ease-in-out infinite}.osb b{background:#3b3fd8;color:#fff;border-radius:10px;padding:2px 8px;font-size:13px}.osb b:empty{display:none}
+.osb .osi{font-size:18px;animation:osb 2.4s ease-in-out infinite}.osb #ostx{flex:1 1 110px;min-width:0}.osb b{margin-left:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;background:#3b3fd8;color:#fff;border-radius:12px;padding:4px 12px;font-size:15px;line-height:1.15;white-space:nowrap;box-shadow:0 2px 0 #23279e}.osb b small{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.85}.osb b:empty{display:none}
 .wa{--wbg:light-dark(#efeae2,#0b141a);--wme:light-dark(#d9fdd3,#005c4b);--wthem:light-dark(#ffffff,#202c33);--wauto:light-dark(#fff3c4,#3b3416);--wink:light-dark(#111b21,#e9edef)}
 .wa-top{display:flex;align-items:center;gap:10px;padding:10px 4px 12px;border-bottom:1px solid var(--line)}.wa-back{border:0;background:none;color:var(--ink);font-size:34px;line-height:1;cursor:pointer;padding:0 6px;min-height:44px}
 .wa-av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--br);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
@@ -60,7 +60,7 @@ header{background:var(--br);color:#fff;position:sticky;top:0;z-index:20}
 .agp{border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:12px;margin-top:-8px;padding-top:20px;background:var(--card)}
 .cond{white-space:pre-wrap;line-height:1.55;font-size:16px}
 @keyframes osb{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.osb .osi{animation:none}}
-@media(max-width:600px){.osb{margin-left:0;width:100%;justify-content:center;flex-wrap:nowrap;padding:5px 10px;font-size:13px}.osb b{white-space:nowrap}.top{padding:8px 12px;gap:8px}}
+@media(max-width:600px){.osb{margin-left:0;width:100%;padding:6px 8px 6px 12px;font-size:13px}.top{padding:8px 12px;gap:8px}}
 html.big header{position:static}
 .top{max-width:1000px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;line-height:1.1}
@@ -245,7 +245,7 @@ const MEDIOS=['Transferencia','Efectivo','Mercado Pago','Tarjeta de débito','Ta
 const ENF=['Diabetes','Hipertensión','Problemas cardíacos','Toma anticoagulantes','Asma','Embarazo','Fuma','Sangrado al cepillarse'];
 const DEFD={on:1,a:'09:00',b:'13:00',c:'15:00',d:'19:00'};
 const LINK='https://claude.ai/artifact/GCbFX2RSdWwtstmn3nNobg';
-const DEF={interes:1,antic:10,semanal:0,desde:'08:00',hasta:'21:00',nombre:'Od. Natalia Sanesi',dir:'',tel:'',dur:30,sena:5000,alias:'',titular:'Natalia Sanesi',nota:'',staff:[],dias:{0:{...DEFD,on:0},1:DEFD,2:DEFD,3:DEFD,4:DEFD,5:DEFD,6:{on:0,a:'09:00',b:'13:00',c:'',d:''}}};
+const DEF={interes:1,antic:10,semanal:0,desde:'08:00',hasta:'21:00',nombre:'Od. Natalia Sanesi',dir:'',tel:'',dur:30,sena:5000,alias:'',titular:"Natalia Sanesi",nota:'',staff:[],dias:{0:{...DEFD,on:0},1:DEFD,2:DEFD,3:DEFD,4:DEFD,5:DEFD,6:{on:0,a:'09:00',b:'13:00',c:'',d:''}}};
 const ICON={
  inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
  turno:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -274,7 +274,7 @@ const isStaff=()=>!!miRol();
 const waNum=t=>{let d=String(t||'').replace(/\D/g,'').replace(/^0/,'');if(!d)return '';if(!d.startsWith('54'))d='549'+d;return d};
 const waLink=(t,msg)=>'https://wa.me/'+waNum(t)+(msg?'?text='+encodeURIComponent(msg):'');
 const okUrl=u=>/^https:\/\/\S+$/i.test(String(u||''));
-const role=()=>isStaff()&&S.role!=='pac'?'od':'pac';
+const role=()=>isStaff()?'od':'pac';
 const turnosArr=()=>Object.entries(S.turnos).map(([id,t])=>({id,...t})).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
 const tStart=t=>at(t.fecha,t.hora);
 const activo=t=>['reservado','sena','confirmado'].includes(t.estado);
@@ -816,8 +816,8 @@ function render(){
  const app=$('#app');
  if(S.nodb){app.innerHTML=`<div class="hero">${TOOTH}<div class="big">Entrá para usar la app</div><p class="mute">Falta configurar la conexión. Revisá config.js (ver la guía).</p></div>`;$('#nav').innerHTML='';return}
  if(!S.got.cfg||!S.got.turnos){app.innerHTML=`<p class="empty">${S.slow?'No pudimos conectar todavía. Revisá tu conexión; seguimos intentando.':'Cargando el consultorio…'}</p>`;return}
- const r=role();$('#cname').textContent=cfg().nombre;$('#ostx').textContent=(cfg().osTxt||'').trim()||'No atiendo por obras sociales';$('#osc').textContent=+cfg().consulta?'Consulta '+money(+cfg().consulta):'';
- $('#sw').hidden=!isStaff();
+ const r=role();$('#cname').textContent=cfg().nombre;$('#ostx').textContent=(cfg().osTxt||'').trim()||'No atiendo por obras sociales';$('#osc').innerHTML=+cfg().consulta?'<small>Consulta</small>'+esc(money(+cfg().consulta)):'';
+ $('#sw').hidden=true;
  for(const b of $('#sw').children)b.setAttribute('aria-pressed',b.dataset.r===r);
  const tabs=r==='od'?TABS_OD.filter(t=>puede(t[2])):TABS[r];if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  {const g=$('#gear');g.hidden=!(r==='od'&&tabs.some(t=>t[0]==='ajustes'));g.setAttribute('aria-current',S.tab==='ajustes'?'page':'false')}
