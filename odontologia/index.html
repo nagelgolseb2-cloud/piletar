@@ -55,6 +55,18 @@ p{margin:0 0 10px}
 .btn:disabled{opacity:.5;cursor:default}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin:14px 0 6px}.seg button{flex:1;border:0;background:none;color:var(--ink);font:700 16px Figtree,sans-serif;min-height:48px;border-radius:11px;cursor:pointer}.seg button[aria-selected=true]{background:var(--br);color:#fff}.seg b{background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px}
+.b3w{display:grid;gap:22px;margin:8px 0 26px}
+.b3d{position:relative;display:flex;align-items:center;gap:16px;width:100%;text-align:start;border:0;border-radius:24px;padding:22px 20px;min-height:104px;cursor:pointer;color:#fff;font:inherit;transform:translateY(0);transition:transform .08s,box-shadow .08s;background:linear-gradient(180deg,var(--t1),var(--t2));box-shadow:inset 0 2px 0 rgb(255 255 255/.35),inset 0 -4px 0 rgb(0 0 0/.15),0 10px 0 var(--t3),0 18px 26px rgb(10 8 30/.35)}
+.b3d:active,.b3d[aria-pressed=true]{transform:translateY(8px);box-shadow:inset 0 2px 0 rgb(255 255 255/.25),inset 0 -2px 0 rgb(0 0 0/.15),0 2px 0 var(--t3),0 6px 12px rgb(10 8 30/.3)}
+.b3d .b3i{flex:none;width:58px;height:58px;border-radius:18px;background:rgb(255 255 255/.2);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 0 rgb(255 255 255/.3)}
+.b3d .b3i svg{width:32px;height:32px}
+.b3t b{display:block;font-size:22px;font-weight:800;line-height:1.1;text-shadow:0 2px 0 rgb(0 0 0/.18)}
+.b3t small{display:block;font-size:15px;font-weight:600;opacity:.92;margin-top:4px}
+.b3a{position:absolute;top:-8px;inset-inline-end:-6px;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--acc2);font:800 18px/30px Figtree,sans-serif;text-align:center;font-style:normal;box-shadow:0 3px 0 rgb(0 0 0/.25)}
+.b3-turno{--t1:#5a5ef0;--t2:#3b3fd8;--t3:#23269a}
+.b3-saldo{--t1:#ff8a70;--t2:#ff6a4d;--t3:#b83a1f}
+.b3-nuevo{--t1:#4a3d78;--t2:#2e2552;--t3:#160f2e}
+@media(prefers-reduced-motion:reduce){.b3d{transition:none}}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink);white-space:nowrap}
 .chip.reservado{background:light-dark(#fff1d6,#3a2a0c);color:var(--warn)}
 .chip.sena{background:light-dark(#ffe4dd,#3d1e17);color:var(--acc2)}
@@ -285,28 +297,37 @@ function tratCard(t,pagos,od,pid){
 function vPacInicio(){
  const c=cfg(),t=proximo(),me=S.me;
  let h=`<h1>Hola${me?.nombre?', '+esc(me.nombre.split(' ')[0]):''}</h1>`;
+ let b1='',b2='',b3='';
  /* 1. próximo turno */
- if(t){const st=t.estado;h+=`<div class="hero">${TOOTH}<div class="row"><span class="chip ${st}">${ESTADOS[st]}</span></div>
+ if(t){const st=t.estado;b1+=`<div class="hero">${TOOTH}<div class="row"><span class="chip ${st}">${ESTADOS[st]}</span></div>
   <p class="mute" style="margin:10px 0 0">Próximo turno</p><div class="big">${esc(fLarga(t.fecha))}</div><p style="font-size:22px;font-weight:700;margin:0 0 4px">${esc(t.hora)} hs · ${esc(t.motivo||'')}</p>
   <p class="mute">${esc(c.nombre)}${c.dir?' · '+esc(c.dir):''}</p>
   <div class="row" style="position:relative;margin-top:12px"><button class="btn w" data-a="ics" data-id="${esc(t.id)}">Agregar a mi calendario</button><a class="btn ghost" href="${gcal(t)}" target="_blank" rel="noopener">Google Calendar</a><button class="btn ghost" data-a="cancelar" data-id="${esc(t.id)}">Cancelar turno</button></div></div>`;
- }else h+=`<div class="card"><p class="mute sm" style="margin:0">Próximo turno</p><h3 style="font-size:22px">No tenés turnos pedidos</h3></div>`;
+ }else b1+=`<div class="card"><p class="mute sm" style="margin:0">Próximo turno</p><h3 style="font-size:22px">No tenés turnos pedidos</h3></div>`;
  /* 2. saldo pendiente */
  const ds=S.myTrat.map(x=>({x,pl:plan(x,S.myPagos)})).filter(o=>o.pl.saldo>0);
  const sal=ds.reduce((a,o)=>a+o.pl.saldo,0),mora=ds.reduce((a,o)=>a+o.pl.mora,0),venc=ds.reduce((a,o)=>a+o.pl.deuda,0);
  const prox=ds.map(o=>o.pl).filter(p=>p.prox&&!p.venc).sort((a,b)=>a.prox.localeCompare(b.prox))[0];
- h+=`<div class="card ${venc?'pend':''}"><p class="mute sm" style="margin:0">Saldo pendiente</p>`;
- if(!ds.length)h+=`<h3 style="font-size:22px">No tenés saldo pendiente</h3></div>`;
- else{h+=`<div class="row" style="align-items:baseline"><b style="font-size:36px;line-height:1.1">${money(sal+mora)}</b>${mora?`<span class="sm" style="color:var(--acc2)">incluye ${money(mora)} de recargo</span>`:''}</div>
+ b2+=`<div class="card ${venc?'pend':''}"><p class="mute sm" style="margin:0">Saldo pendiente</p>`;
+ if(!ds.length)b2+=`<h3 style="font-size:22px">No tenés saldo pendiente</h3></div>`;
+ else{b2+=`<div class="row" style="align-items:baseline"><b style="font-size:36px;line-height:1.1">${money(sal+mora)}</b>${mora?`<span class="sm" style="color:var(--acc2)">incluye ${money(mora)} de recargo</span>`:''}</div>
   ${venc?`<p class="alert sm">Tenés ${money(venc)} vencido${mora?` + ${money(mora)} de recargo`:''}.</p>`:prox?`<p class="sm mute">Próxima cuota ${money(prox.cuota)} · vence ${esc(fCorta(prox.prox))}</p>`:''}
   ${ds.length>1?`<p class="sm mute">${ds.map(o=>esc(o.x.titulo)+' '+money(o.pl.saldo)).join(' · ')}</p>`:`<p class="sm mute">${esc(ds[0].x.titulo)}${ds[0].pl.n?` · cuota ${Math.min(ds[0].pl.pagas+1,ds[0].pl.n)} de ${ds[0].pl.n}`:''}</p>`}
   <div class="row" style="margin-top:8px"><button class="btn acc" data-a="mavisopago" data-t="${esc(ds[0].x.id)}">${venc?'Pagar lo vencido':ds[0].pl.n?'Pagar cuota':'Pagar'}</button><button class="btn alt" data-a="mavisopago" data-t="${esc(ds[0].x.id)}" data-parcial="1">Pago parcial</button><button class="btn line" data-a="tab" data-t="pagos">Ver detalle</button></div></div>`}
  /* 3. sacar nuevo turno */
  const act=misActivos();
  if(act.length<MAXT){const pr=proxDias().find(d=>d.libres);const hs=pr?slotsDe(pr.f).filter(x=>libre(pr.f,x)):[];
-  h+=`<div class="card"><p class="mute sm" style="margin:0">Sacar nuevo turno</p>`+(pr?`<h3 style="font-size:20px">${esc(pr.f===today()?'Hoy, '+fLarga(pr.f).split(' ').slice(1).join(' '):fLarga(pr.f))}</h3>
+  b3+=`<div class="card"><p class="mute sm" style="margin:0">Sacar nuevo turno</p>`+(pr?`<h3 style="font-size:20px">${esc(pr.f===today()?'Hoy, '+fLarga(pr.f).split(' ').slice(1).join(' '):fLarga(pr.f))}</h3>
   <div class="row" style="margin-top:8px">${hs.map(x=>`<button class="btn alt" data-a="quick" data-f="${pr.f}" data-h="${x}">${x}</button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="btn line" data-a="tab" data-t="turno">Ver otros días o pedir uno especial</button></div>`:`<p class="sm mute">Ahora no hay horarios libres. Podés pedir un día y horario en particular.</p><button class="btn line" data-a="tab" data-t="turno">Pedir un turno</button>`)+`</div>`}
+ /* tres botones 3D */
+ const sumT=t?`${fLarga(t.fecha).replace(/^./,x=>x.toUpperCase())} · ${t.hora} hs`:'No tenés turnos pedidos';
+ const sumS=ds.length?money(sal+mora)+(venc?' · hay cuotas vencidas':''):'Sin saldo pendiente';
+ const pr3=proxDias().find(d=>d.libres),sumN=act.length>=MAXT?`Ya tenés ${MAXT} turnos pedidos`:pr3?`Hay turnos libres ${pr3.f===today()?'hoy':'el '+fCorta(pr3.f)}`:'Pedí un día y horario';
+ const sel=S.home||'';
+ const BT=[['turno','Próximo turno',sumT,'turno',t?.estado==='reservado'],['saldo','Saldo pendiente',sumS,'pagos',!!venc],['nuevo','Sacar nuevo turno',sumN,'abrir',false]];
+ h+=`<div class="b3w">${BT.map(([k,tit,sub,ic,alerta])=>`<button class="b3d b3-${k}" data-a="home" data-k="${k}" aria-pressed="${sel===k}"><span class="b3i">${svg(ic)}</span><span class="b3t"><b>${tit}</b><small>${esc(sub)}</small></span>${alerta?'<i class="b3a" aria-label="Requiere atención">!</i>':''}</button>`).join('')}</div>`;
+ h+=sel==='turno'?b1:sel==='saldo'?b2:sel==='nuevo'?b3:'';
  /* resto */
  if(t)h+=senaBox(t);
  const pe=(S.me?.estudios||[]).filter(e=>e.estado==='pedido');
@@ -769,6 +790,7 @@ const A={
  mpedest:el=>{const pid=el.dataset.p;modal('Pedir un estudio',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="pedest" data-p="${esc(pid)}"><label for="pet">Estudio</label><select id="pet" name="tipo">${ESTUDIOS.map(x=>`<option>${x}</option>`).join('')}</select><label for="pen">Indicaciones (opcional)</label><input id="pen" name="nota" placeholder="Ej.: panorámica digital, traerla antes del próximo turno"><div class="row" style="margin-top:12px"><button class="btn" type="submit">Pedir</button></div></form>`)},
  estdel:async el=>{const pid=el.dataset.p;if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo';return}await guardar(()=>db.doc('pacientes/'+pid).update({estudios:(S.perfiles[pid]?.estudios||[]).filter(e=>e.id!==el.dataset.id)}),'Pedido quitado')},
  espacio:async el=>{if(!assets)return toast('Solo quien edita la app puede ver el espacio.');el.disabled=true;try{const r=await assets.list();const ls=r.assets||[];const b=ls.reduce((a,x)=>a+(+x.sizeBytes||0),0);S.espacio=`${ls.length} archivo${ls.length===1?'':'s'} · ${(b/1048576).toFixed(1)} MB`;render()}catch(e){toast('No se pudo leer el espacio.')}el.disabled=false},
+ home:el=>{S.home=S.home===el.dataset.k?'':el.dataset.k;render()},
  psec:el=>{S.psec=el.dataset.s;render()},
  quick:el=>{S.pick={f:el.dataset.f,h:el.dataset.h,hf:el.dataset.f};S.tab='turno';render();scrollTo(0,0)},
  oday:el=>{S.oday=el.dataset.f;render()},
