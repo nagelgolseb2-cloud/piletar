@@ -161,7 +161,7 @@ const MEDIOS=['Transferencia','Efectivo','Mercado Pago','Tarjeta de débito','Ta
 const ENF=['Diabetes','Hipertensión','Problemas cardíacos','Toma anticoagulantes','Asma','Embarazo','Fuma','Sangrado al cepillarse'];
 const DEFD={on:1,a:'09:00',b:'13:00',c:'15:00',d:'19:00'};
 const LINK='https://claude.ai/artifact/GCbFX2RSdWwtstmn3nNobg';
-const DEF={antic:10,semanal:0,desde:'08:00',hasta:'21:00',nombre:'Od. Natalia Sanesi',dir:'',tel:'',dur:30,sena:5000,alias:'',titular:'Natalia Sanesi',nota:'',staff:[],dias:{0:{...DEFD,on:0},1:DEFD,2:DEFD,3:DEFD,4:DEFD,5:DEFD,6:{on:0,a:'09:00',b:'13:00',c:'',d:''}}};
+const DEF={interes:1,antic:10,semanal:0,desde:'08:00',hasta:'21:00',nombre:'Od. Natalia Sanesi',dir:'',tel:'',dur:30,sena:5000,alias:'',titular:'Natalia Sanesi',nota:'',staff:[],dias:{0:{...DEFD,on:0},1:DEFD,2:DEFD,3:DEFD,4:DEFD,5:DEFD,6:{on:0,a:'09:00',b:'13:00',c:'',d:''}}};
 const ICON={
  inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
  turno:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -210,6 +210,9 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const UMB=[[24*60,'Mañana tenés turno'],[180,'Tu turno es en menos de 3 horas'],[60,'Tu turno es en 1 hora'],[15,'Tu turno es en 15 minutos']];
 function recordar(){
  if(!S.uid)return;
+ if(role()==='pac')for(const x of S.myTrat){const pl=plan(x,S.myPagos);if(pl.saldo<=0||!pl.n)continue;
+  if(pl.venc){const k=`mora_${x.id}_${today()}`;if(!lsGet(k)){lsSet(k,'1');alarma('Cuota vencida',`${x.titulo}: recargo de ${money(pl.mora)} por ${pl.dmax} día(s) de atraso`)}}
+  else if(pl.prox){const d=Math.round((at(pl.prox)-at(today()))/864e5);const k=`venc_${x.id}_${pl.prox}`;if(d>=0&&d<=3&&!lsGet(k)){lsSet(k,'1');alarma(d?`Tu cuota vence en ${d} día${d>1?'s':''}`:'Hoy vence tu cuota',`${x.titulo}: ${money(pl.cuota)}. Después del ${at(pl.prox).getDate()} se suma ${pl.pc}% por día.`)}}}
  const t=proximo();
  if(t){const min=(tStart(t)-Date.now())/60e3;
   if(min>0){let hit=null;for(const[u,txt]of UMB){const k=`rec_${t.id}_${u}`;if(min<=u&&!lsGet(k)){lsSet(k,'1');hit=u===1440?(t.fecha===today()?'Hoy tenés turno':'Mañana tenés turno'):txt}}
@@ -251,7 +254,11 @@ function plan(t,pagos){
  const saldo=Math.max(0,total-pagado),n=+t.cuotas||0,fin=Math.max(0,total-entrega),cuota=n>0?Math.ceil(fin/n):0;
  let pagas=cuota>0?Math.max(0,Math.min(n,Math.floor((pagado-entrega)/cuota+1e-6))):0;if(saldo<=0)pagas=n;
  let prox=null;if(saldo>0){const b=at(t.fecha);prox=ymd(new Date(b.getFullYear(),b.getMonth()+1+(n?pagas:0),Math.min(+t.dia||10,28)))}
- return {pagado,saldo,total,cuota,n,pagas,prox,entrega,pct:total?Math.min(100,pagado/total*100):100};
+ const pc=Number.isFinite(+cfg().interes)?+cfg().interes:1;let mora=0,venc=0,dmax=0,deuda=0;
+ if(n&&cuota>0&&saldo>0){const b=at(t.fecha),hoy=at(today()),parcial=Math.max(0,(pagado-entrega)-pagas*cuota);
+  for(let i=pagas;i<n;i++){const v=new Date(b.getFullYear(),b.getMonth()+1+i,Math.min(+t.dia||10,28)),d=Math.round((hoy-v)/864e5);if(d<=0)break;const resto=i===pagas?Math.max(0,cuota-parcial):cuota;venc++;dmax=Math.max(dmax,d);deuda+=resto;mora+=Math.round(resto*pc/100*d)}}
+ const recPag=ps.reduce((a,x)=>a+(+x.recargo||0),0);
+ return {pagado,saldo,total,cuota,n,pagas,prox,entrega,mora,venc,dmax,deuda:Math.min(deuda,saldo),recPag,pc,pct:total?Math.min(100,pagado/total*100):100};
 }
 function galeria(fs,tit){return fs.length?`<p class="sm" style="margin:10px 0 0"><b>${tit}</b></p><div class="ph" style="margin-top:4px">${fs.map(f=>`<button data-a="foto" data-id="${esc(f.id)}" aria-label="Ver ${tit.toLowerCase()}"><img src="${blob(f.id)}" alt="${tit}" loading="lazy"></button>`).join('')}</div>`:''}
 function odontograma(trats){
@@ -261,6 +268,7 @@ function odontograma(trats){
  return `<h2>Odontograma</h2><div class="card"><div class="teeth og">${cel([18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28])}<i class="gap"></i>${cel([48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38])}</div>
  <div class="sm" style="margin-top:8px">${ks.sort().map(n=>`<p style="margin:2px 0"><b>${esc(n)}:</b> ${m[n].map(t=>esc(t.titulo)+' ('+esc(fCorta(t.fecha))+')').join(' · ')}</p>`).join('')}</div></div>`;
 }
+const moraTxt=pl=>pl.venc?`<p class="alert sm">${pl.venc} cuota${pl.venc>1?'s':''} vencida${pl.venc>1?'s':''} (${money(pl.deuda)}) · ${pl.dmax} día${pl.dmax>1?'s':''} de atraso · recargo por mora <b>${money(pl.mora)}</b> (${pl.pc}% por día)</p>`:'';
 function tratCard(t,pagos,od,pid){
  const pl=plan(t,pagos);
  return `<div class="card"><div class="row"><h3 class="grow">${esc(t.titulo)}</h3><span class="chip">${esc(fCorta(t.fecha))}</span></div>
@@ -288,7 +296,7 @@ function vPacInicio(){
   h+=`<div class="hero">${TOOTH}<p class="mute" style="margin:0">${pr?(pr.f===today()?'Turnos libres para hoy':'Próximos turnos libres'):'No tenés turnos pedidos'}</p><div class="big">${pr?esc(pr.f===today()?'Hoy, '+fLarga(pr.f).split(' ').slice(1).join(' '):fLarga(pr.f)):'Sacá tu turno'}</div>
   ${pr?`<p class="mute">Tocá el horario que querés y confirmalo.</p><div class="row" style="position:relative;margin-top:10px">${hs.map(x=>`<button class="btn w" data-a="quick" data-f="${pr.f}" data-h="${x}">${x}</button>`).join('')}</div><div class="row" style="position:relative;margin-top:10px"><button class="btn ghost" data-a="tab" data-t="turno">Ver otros días</button></div>`:`<p class="mute">Cuando la odontóloga abra turnos te aparecen acá.</p><div class="row" style="margin-top:10px"><button class="btn w" data-a="tab" data-t="turno">Ver turnos</button></div>`}</div>`}
  const deudas=S.myTrat.map(x=>({x,pl:plan(x,S.myPagos)})).filter(o=>o.pl.saldo>0);
- if(deudas.length){h+=`<h2>Tus pagos</h2>`+deudas.map(({x,pl})=>`<div class="card"><div class="row"><h3 class="grow">${esc(x.titulo)}</h3><b>${money(pl.saldo)}</b></div><div class="bar"><i style="width:${pl.pct}%"></i></div><p class="sm mute">${pl.n?`Cuota ${Math.min(pl.pagas+1,pl.n)} de ${pl.n} · ${money(pl.cuota)}`:'Saldo pendiente'}${pl.prox?' · vence '+esc(fCorta(pl.prox)):''}</p><button class="btn s alt" data-a="mavisopago" data-t="${esc(x.id)}">Informar un pago</button></div>`).join('')}
+ if(deudas.length){h+=`<h2>Tus pagos</h2>`+deudas.map(({x,pl})=>`<div class="card"><div class="row"><h3 class="grow">${esc(x.titulo)}</h3><b>${money(pl.saldo)}</b></div><div class="bar"><i style="width:${pl.pct}%"></i></div><p class="sm mute">${pl.n?`Cuota ${Math.min(pl.pagas+1,pl.n)} de ${pl.n} · ${money(pl.cuota)}`:'Saldo pendiente'}${pl.prox?' · vence '+esc(fCorta(pl.prox)):''}</p>${moraTxt(pl)}<button class="btn s alt" data-a="mavisopago" data-t="${esc(x.id)}">Informar un pago</button></div>`).join('')+reglaMora(S.myTrat)}
  const ult=S.myTrat[0];if(ult)h+=`<h2>Último tratamiento</h2>`+tratCard(ult,S.myPagos);
  return h;
 }
@@ -332,23 +340,25 @@ function vPacTrat(){
  if(!S.myTrat.length)return h+`<p class="empty">Acá vas a ver el detalle de cada tratamiento, con las fotos que cargue la odontóloga después de cada consulta.</p>`;
  return h+odontograma(S.myTrat)+`<h2>Detalle de cada consulta</h2><div class="tl">${S.myTrat.map(t=>tratCard(t,S.myPagos)).join('')}</div>`;
 }
+function reglaMora(trats){const t=trats.find(x=>+x.cuotas>0&&plan(x,S.ppagos.concat(S.myPagos)).saldo>0);if(!t)return '';const d=Math.min(+t.dia||10,28),pc=Number.isFinite(+cfg().interes)?+cfg().interes:1;
+ return `<p class="note sm">Las cuotas se pagan del 1 al ${d} de cada mes. Si no se paga hasta el ${d}, se suma un recargo de ${pc}% por día sobre la cuota vencida.</p>`}
 function vPagos(trats,pagos,avisos,od,pid){
  const tot=trats.reduce((a,t)=>a+(+t.total||0),0),pag=pagos.reduce((a,p)=>a+(+p.monto||0),0);
  let h=`<div class="kpi"><div><span>Total de tratamientos</span><b>${money(tot)}</b></div><div><span>Pagado</span><b>${money(pag)}</b></div><div><span>Saldo</span><b style="color:var(--acc2)">${money(Math.max(0,tot-pag))}</b></div></div>`;
  const conSaldo=trats.filter(t=>plan(t,pagos).saldo>0);
- if(conSaldo.length)h+=`<h2>Planes de pago</h2>`+conSaldo.map(t=>{const pl=plan(t,pagos);return `<div class="card"><div class="row"><h3 class="grow">${esc(t.titulo)}</h3><b>${money(pl.saldo)}</b></div><div class="bar"><i style="width:${pl.pct}%"></i></div>
-  <p class="sm mute">Total ${money(pl.total)}${pl.entrega?` · entrega ${money(pl.entrega)}`:''}${pl.n?` · ${pl.n} cuotas de ${money(pl.cuota)} · pagadas ${pl.pagas}`:''}${pl.prox?` · próximo vencimiento <b>${esc(fCorta(pl.prox))}</b>`:''}</p>
+ if(conSaldo.length)h+=`<h2>Planes de pago</h2>`+reglaMora(trats)+conSaldo.map(t=>{const pl=plan(t,pagos);return `<div class="card"><div class="row"><h3 class="grow">${esc(t.titulo)}</h3><b>${money(pl.saldo)}</b></div><div class="bar"><i style="width:${pl.pct}%"></i></div>
+  <p class="sm mute">Total ${money(pl.total)}${pl.entrega?` · entrega ${money(pl.entrega)}`:''}${pl.n?` · ${pl.n} cuotas de ${money(pl.cuota)} · pagadas ${pl.pagas}`:''}${pl.prox?` · próximo vencimiento <b>${esc(fCorta(pl.prox))}</b>`:''}${pl.recPag?` · recargos cobrados ${money(pl.recPag)}`:''}</p>${moraTxt(pl)}
   ${od?`<button class="btn s alt" data-a="mpago" data-p="${esc(pid)}" data-t="${esc(t.id)}">Registrar pago</button>`:`<button class="btn s alt" data-a="mavisopago" data-t="${esc(t.id)}">Informar un pago</button>`}</div>`}).join('');
  const av=(avisos||[]).filter(a=>a.estado==='enviado');
  if(av.length)h+=`<h2>${od?'Pagos informados por el paciente':'Pagos que informaste'}</h2>`+av.map(a=>avisoCard(a,od,pid)).join('');
  h+=`<h2>Pagos registrados</h2>`;
  if(!pagos.length)h+=`<p class="empty">Todavía no hay pagos.</p>`;
- else h+=`<div class="card"><table class="stack"><thead><tr><th>Fecha</th><th>Concepto</th><th>Medio</th><th class="n">Monto</th></tr></thead><tbody>${[...pagos].sort((a,b)=>String(b.fecha).localeCompare(a.fecha)).map(p=>`<tr><td>${esc(fCorta(p.fecha))}</td><td>${esc(p.concepto||'')}${p.comp?` · <a href="${blob(p.comp)}" target="_blank" rel="noopener">comprobante</a>`:''}</td><td>${esc(p.medio||'')}</td><td class="n">${money(p.monto)}</td></tr>`).join('')}</tbody></table></div>`;
+ else h+=`<div class="card"><table class="stack"><thead><tr><th>Fecha</th><th>Concepto</th><th>Medio</th><th class="n">Monto</th></tr></thead><tbody>${[...pagos].sort((a,b)=>String(b.fecha).localeCompare(a.fecha)).map(p=>`<tr><td>${esc(fCorta(p.fecha))}</td><td>${esc(p.concepto||'')}${p.comp?` · <a href="${blob(p.comp)}" target="_blank" rel="noopener">comprobante</a>`:''}</td><td>${esc(p.medio||'')}</td><td class="n">${money(p.monto)}${+p.recargo?`<br><span class="sm" style="color:var(--acc2)">+ ${money(p.recargo)} mora</span>`:''}</td></tr>`).join('')}</tbody></table></div>`;
  return h;
 }
 function avisoCard(a,od,pid){
  const t=(od?S.ptrat:S.myTrat).find(x=>x.id===a.trat);
- return `<div class="card ${od?'pend':''}"><div class="row"><h3 class="grow">${money(a.monto)} · ${esc(a.medio||'')}</h3><span class="chip sena">A revisar</span></div><p class="sm mute">${esc(fCorta(a.fecha))}${t?' · '+esc(t.titulo):''}</p>
+ return `<div class="card ${od?'pend':''}"><div class="row"><h3 class="grow">${money(a.monto)}${+a.recargo?' + '+money(a.recargo)+' mora':''} · ${esc(a.medio||'')}</h3><span class="chip sena">A revisar</span></div><p class="sm mute">${esc(fCorta(a.fecha))}${t?' · '+esc(t.titulo):''}</p>
  <div class="row">${a.comp?`<button class="btn s line" data-a="foto" data-id="${esc(a.comp)}">Ver comprobante</button>`:''}${od?`<button class="btn s" data-a="avok" data-p="${esc(pid)}" data-id="${esc(a.id)}">Aceptar pago</button><button class="btn s del" data-a="avno" data-p="${esc(pid)}" data-id="${esc(a.id)}">Rechazar</button>`:''}</div></div>`;
 }
 function fichaForm(d,od){
@@ -381,7 +391,7 @@ function vAgenda(){
  h+=`<div class="kpi"><div><span>Turnos hoy</span><b>${hoyT.length}</b></div><div><span>Señas a revisar</span><b style="color:var(--acc2)">${senas.length}</b></div><div><span>Pagos informados</span><b>${avisos.length}</b></div><div><span>Falta cargar tratamiento</span><b>${sinT.length}</b></div></div>`;
  if(senas.length)h+=`<h2>Señas a revisar</h2>`+senas.map(t=>turnoRow(t,1)).join('');
  if(sols.length)h+=`<h2>Pedidos de turno</h2>`+sols.map(({pid,x})=>{const oc=S.turnos[idTurno(x.fecha,x.hora)];return `<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))}</h3><span class="chip sena">Pide turno</span></div><p style="margin:4px 0"><b>${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</b> · ${esc(x.motivo||'')}</p>${x.nota?`<p class="sm mute">Alternativa: ${esc(x.nota)}</p>`:''}${oc?`<p class="alert sm">Ese horario ya lo tiene ${esc(nombre(oc.p))}.</p>`:''}<div class="row"><button class="btn s" data-a="solok" data-p="${esc(pid)}" data-id="${esc(x.id)}" ${oc?'disabled':''}>Dar este turno</button><button class="btn s del" data-a="solno" data-p="${esc(pid)}" data-id="${esc(x.id)}">Rechazar o proponer otro</button></div></div>`}).join('');
- if(avisos.length)h+=`<h2>Pagos informados</h2>`+avisos.map(({pid,a})=>`<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))} · ${money(a.monto)}</h3><span class="chip sena">A revisar</span></div><p class="sm mute">${esc(fCorta(a.fecha))} · ${esc(a.medio||'')}</p><div class="row">${a.comp?`<button class="btn s line" data-a="foto" data-id="${esc(a.comp)}">Ver comprobante</button>`:''}<button class="btn s" data-a="avok" data-p="${esc(pid)}" data-id="${esc(a.id)}">Aceptar pago</button><button class="btn s del" data-a="avno" data-p="${esc(pid)}" data-id="${esc(a.id)}">Rechazar</button></div></div>`).join('');
+ if(avisos.length)h+=`<h2>Pagos informados</h2>`+avisos.map(({pid,a})=>`<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))} · ${money(a.monto)}${+a.recargo?' + '+money(a.recargo)+' mora':''}</h3><span class="chip sena">A revisar</span></div><p class="sm mute">${esc(fCorta(a.fecha))} · ${esc(a.medio||'')}</p><div class="row">${a.comp?`<button class="btn s line" data-a="foto" data-id="${esc(a.comp)}">Ver comprobante</button>`:''}<button class="btn s" data-a="avok" data-p="${esc(pid)}" data-id="${esc(a.id)}">Aceptar pago</button><button class="btn s del" data-a="avno" data-p="${esc(pid)}" data-id="${esc(a.id)}">Rechazar</button></div></div>`).join('');
  if(sinT.length)h+=`<h2>Atendidos sin tratamiento cargado</h2>`+sinT.map(t=>turnoRow(t,1)).join('');
  const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-1);const dias=[];
  for(let i=0;i<22;i++){const f=ymd(d);dias.push({f,n:all.filter(t=>t.fecha===f).length,on:slotsDe(f).length});d.setDate(d.getDate()+1)}
@@ -451,9 +461,9 @@ function vPlanilla(){
  h+=`<div class="kpi"><div><span>Cobrado en ${MESES[new Date().getMonth()]}</span><b>${money(cobMes)}</b></div><div><span>Total tratamientos</span><b>${money(tot.t)}</b></div><div><span>Cobrado</span><b>${money(tot.p)}</b></div><div><span>A cobrar</span><b style="color:var(--acc2)">${money(tot.s)}</b></div></div>`;
  if(venc.length)h+=`<div class="note"><b>Cuotas que vencen en los próximos 7 días o ya vencidas:</b> ${venc.map(r=>`${esc(r.nom)} (${esc(fCorta(r.pl.prox))}, ${money(r.pl.cuota||r.pl.saldo)})`).join(' · ')}</div>`;
  h+=`<div class="row" style="margin:10px 0"><input type="search" id="plq" placeholder="Buscar paciente o tratamiento" value="${esc(S.q)}" data-a="pq" style="flex:1;min-width:200px" aria-label="Buscar en la planilla"><button class="btn alt" data-a="csv">Descargar planilla</button><button class="btn line" data-a="recargar">Actualizar</button></div>
- <div class="card scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Paciente</th><th>Tratamiento</th><th>Piezas</th><th class="n">Fotos</th><th class="n">Total</th><th class="n">Pagado</th><th class="n">Saldo</th><th>Cuotas</th><th>Próx. venc.</th></tr></thead>
- <tbody>${rows.map(r=>`<tr><td>${esc(fCorta(r.t.fecha))}</td><td><button data-a="verpac" data-p="${esc(r.pid)}" style="all:unset;cursor:pointer;color:var(--br2);font-weight:600">${esc(r.nom)}</button></td><td>${esc(r.t.titulo)}</td><td>${esc((r.t.piezas||[]).join(', '))}</td><td class="n">${(r.t.fotos||[]).length}</td><td class="n">${money(r.pl.total)}</td><td class="n">${money(r.pl.pagado)}</td><td class="n">${money(r.pl.saldo)}</td><td>${r.pl.n?`${r.pl.pagas}/${r.pl.n} de ${money(r.pl.cuota)}`:''}</td><td>${esc(fCorta(r.pl.prox))}</td></tr>`).join('')||'<tr><td colspan="10">Sin tratamientos todavía.</td></tr>'}</tbody>
- <tfoot><tr><td colspan="5">Totales</td><td class="n">${money(tot.t)}</td><td class="n">${money(tot.p)}</td><td class="n">${money(tot.s)}</td><td colspan="2"></td></tr></tfoot></table></div>`;
+ <div class="card scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Paciente</th><th>Tratamiento</th><th>Piezas</th><th class="n">Fotos</th><th class="n">Total</th><th class="n">Pagado</th><th class="n">Saldo</th><th class="n">Mora</th><th>Cuotas</th><th>Próx. venc.</th></tr></thead>
+ <tbody>${rows.map(r=>`<tr><td>${esc(fCorta(r.t.fecha))}</td><td><button data-a="verpac" data-p="${esc(r.pid)}" style="all:unset;cursor:pointer;color:var(--br2);font-weight:600">${esc(r.nom)}</button></td><td>${esc(r.t.titulo)}</td><td>${esc((r.t.piezas||[]).join(', '))}</td><td class="n">${(r.t.fotos||[]).length}</td><td class="n">${money(r.pl.total)}</td><td class="n">${money(r.pl.pagado)}</td><td class="n">${money(r.pl.saldo)}</td><td class="n">${r.pl.mora?`<b style="color:var(--acc2)">${money(r.pl.mora)}</b><br><span class="sm">${r.pl.dmax} días</span>`:''}</td><td>${r.pl.n?`${r.pl.pagas}/${r.pl.n} de ${money(r.pl.cuota)}`:''}</td><td>${esc(fCorta(r.pl.prox))}</td></tr>`).join('')||'<tr><td colspan="11">Sin tratamientos todavía.</td></tr>'}</tbody>
+ <tfoot><tr><td colspan="5">Totales</td><td class="n">${money(tot.t)}</td><td class="n">${money(tot.p)}</td><td class="n">${money(tot.s)}</td><td class="n">${money(rows.reduce((a,r)=>a+r.pl.mora,0))}</td><td colspan="2"></td></tr></tfoot></table></div>`;
  return h;
 }
 function vAjustes(){
@@ -465,6 +475,7 @@ function vAjustes(){
  <div><label for="ctl">Teléfono</label><input id="ctl" name="tel" value="${v('tel')}"></div>
  <div><label for="cdu">Duración de cada turno (minutos)</label><input id="cdu" name="dur" type="number" min="10" step="5" value="${v('dur')}"></div></div>
  <h2>Pedidos de turno</h2><div class="f2"><div><label for="can">Anticipación mínima para pedir un turno (días)</label><input id="can" name="antic" type="number" min="0" max="90" value="${v('antic')}"></div></div>
+ <h2>Cuotas atrasadas</h2><div class="f2"><div><label for="cin">Recargo por día de atraso (%)</label><input id="cin" name="interes" type="number" min="0" max="10" step="0.1" value="${v('interes')}"></div></div><p class="sm mute">Las cuotas vencen el día que pongas en cada tratamiento (por defecto el 10). Desde el día siguiente se suma este porcentaje por cada día de atraso sobre la cuota vencida.</p>
  <h2>Seña</h2><div class="f2"><div><label for="cs">Monto de la seña (0 = sin seña)</label><input id="cs" name="sena" type="number" min="0" step="500" value="${v('sena')}"></div>
  <div><label for="ca">Alias o CBU</label><input id="ca" name="alias" value="${v('alias')}"></div>
  <div><label for="cti">A nombre de</label><input id="cti" name="titular" value="${v('titular')}"></div>
@@ -568,7 +579,7 @@ function mTrat(pid,tid,turnoId){
  <div class="f2"><div><label for="tto">Precio total</label><input id="tto" name="total" type="number" min="0" step="100" inputmode="numeric" value="${esc(t.total??'')}"></div>
  ${tid?'':`<div><label for="ten">Pagó hoy</label><input id="ten" name="entrega" type="number" min="0" step="100" inputmode="numeric" placeholder="0"></div><div><label for="tme">Medio</label><select id="tme" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>`}
  <div><label for="tcu">Resto en cuotas mensuales</label><select id="tcu" name="cuotas">${[0,1,2,3,4,5,6,8,10,12,18,24].map(n=>`<option value="${n}" ${+(t.cuotas||0)===n?'selected':''}>${n?n+' cuota'+(n>1?'s':''):'Sin cuotas'}</option>`).join('')}</select></div>
- <div><label for="tdi">Día de vencimiento de la cuota</label><input id="tdi" name="dia" type="number" min="1" max="28" value="${esc(t.dia||10)}"></div></div>
+ <div><label for="tdi">Se paga del 1 al (día de vencimiento)</label><input id="tdi" name="dia" type="number" min="1" max="28" value="${esc(t.dia||10)}"></div></div>
  <p class="sm mute" id="tcalc"></p>
  <div class="row" style="margin-top:14px"><button class="btn acc" type="submit">Guardar tratamiento</button><span class="sm mute" id="tst"></span></div></form>`);
  const f=$('#modal form');const calc=()=>{const tot=num(f.total.value),en=num(f.entrega?.value),n=+f.cuotas.value;$('#tcalc').textContent=tot&&n?`${n} cuota${n>1?'s':''} de ${money(Math.ceil(Math.max(0,tot-en)/n))} desde el mes que viene.`:(tot?`Saldo ${money(Math.max(0,tot-en))}.`:'')};f.addEventListener('input',calc);calc();
@@ -578,16 +589,20 @@ function mPago(pid,tid){
  const t=ts.find(x=>x.id===tid)||ts[0];const pl=t?plan(t,S.ppagos):null;
  modal('Registrar pago',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="pago" data-p="${esc(pid)}">
  <label for="pt">Tratamiento</label><select id="pt" name="trat">${ts.map(x=>`<option value="${esc(x.id)}" ${x===t?'selected':''}>${esc(x.titulo)} · saldo ${money(plan(x,S.ppagos).saldo)}</option>`).join('')}<option value="">Otro (sin tratamiento)</option></select>
- <div class="f2"><div><label for="pm">Monto</label><input id="pm" name="monto" type="number" min="1" step="100" required value="${pl?Math.min(pl.cuota||pl.saldo,pl.saldo)||'':''}"></div><div><label for="pf">Fecha</label><input id="pf" name="fecha" type="date" value="${today()}"></div>
- <div><label for="pme">Medio</label><select id="pme" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div></div>
- <label for="pc">Concepto</label><input id="pc" name="concepto" value="${pl&&pl.n?'Cuota '+Math.min(pl.pagas+1,pl.n):'Pago'}">
+ <div class="f2"><div><label for="pm">Monto</label><input id="pm" name="monto" type="number" min="0" step="100" value="${pl?Math.min(Math.max(pl.deuda,pl.cuota)||pl.saldo,pl.saldo)||'':''}"></div><div><label for="pf">Fecha</label><input id="pf" name="fecha" type="date" value="${today()}"></div>
+ <div><label for="pme">Medio</label><select id="pme" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+ <div><label for="prc">Recargo por mora</label><input id="prc" name="recargo" type="number" min="0" step="100" value="${pl?.mora||''}" placeholder="0"></div></div>
+ ${pl?moraTxt(pl):''}
+ <label for="pc">Concepto</label><input id="pc" name="concepto" value="${pl&&pl.n?(pl.venc>1?`Cuotas ${pl.pagas+1} a ${pl.pagas+pl.venc}`:'Cuota '+Math.min(pl.pagas+1,pl.n)):'Pago'}">
  <div class="row" style="margin-top:14px"><button class="btn" type="submit">Guardar pago</button></div></form>`);
 }
 function mAvisoPago(tid){
  const ts=S.myTrat.filter(t=>plan(t,S.myPagos).saldo>0);const t=ts.find(x=>x.id===tid)||ts[0];const pl=t?plan(t,S.myPagos):null;const c=cfg();
  modal('Informar un pago',`<p class="sm">Transferí${c.alias?` al alias <b>${esc(c.alias)}</b>`:''} y subí el comprobante. La odontóloga lo confirma y se descuenta de tu saldo.</p>${okUrl(c.mp)?`<p><a class="btn s acc" href="${esc(c.mp)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a></p>`:''}<form data-form="aviso">
  <label for="at">Tratamiento</label><select id="at" name="trat">${ts.map(x=>`<option value="${esc(x.id)}" ${x===t?'selected':''}>${esc(x.titulo)} · saldo ${money(plan(x,S.myPagos).saldo)}</option>`).join('')}</select>
- <div class="f2"><div><label for="am">Monto</label><input id="am" name="monto" type="number" min="1" step="100" required value="${pl?Math.min(pl.cuota||pl.saldo,pl.saldo)||'':''}"></div><div><label for="ame">Medio</label><select id="ame" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div></div>
+ <div class="f2"><div><label for="am">Monto</label><input id="am" name="monto" type="number" min="0" step="100" value="${pl?Math.min(Math.max(pl.deuda,pl.cuota)||pl.saldo,pl.saldo)||'':''}"></div><div><label for="ame">Medio</label><select id="ame" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+ ${pl?.mora?`<div><label for="arc">Recargo por mora</label><input id="arc" name="recargo" type="number" min="0" value="${pl.mora}" readonly></div>`:''}</div>
+ ${pl?moraTxt(pl):''}${pl?.mora?`<p class="sm"><b>Total a pagar: ${money(Math.min(Math.max(pl.deuda,pl.cuota),pl.saldo)+pl.mora)}</b></p>`:''}
  <label for="ac">Foto del comprobante</label><input id="ac" name="comp" type="file" accept="image/*">
  <div class="row" style="margin-top:14px"><button class="btn" type="submit">Enviar</button><span class="sm mute" id="ast"></span></div></form>`);
 }
@@ -688,7 +703,7 @@ const A={
  mficha:el=>{const p=S.perfiles[el.dataset.p]||{};audit('Vio','Ficha médica',el.dataset.p);modal('Ficha médica',`<p class="sm mute">${esc(p.nombre||'')}</p><div class="sm">${[['DNI',p.dni],['Nacimiento',fCorta(p.nac)],['Alergias',p.alergias],['Medicación',p.medic],['Antecedentes',(p.enf||[]).join(', ')],['Otras',p.otras],['Qué quiere resolver',p.motivo]].map(([k,v])=>`<p><b>${k}:</b> ${esc(v||'—')}</p>`).join('')}</div>`)},
  mavisopago:el=>mAvisoPago(el.dataset.t),
  avok:async el=>{const pid=el.dataset.p,p=S.perfiles[pid];const a=(p?.avisos||[]).find(x=>x.id===el.dataset.id);if(!a)return;el.disabled=true;
-  await guardar(async()=>{await db.collection(`historia/${pid}/pagos`).doc(a.id).set({fecha:today(),monto:+a.monto,medio:a.medio||'',concepto:'Pago informado por el paciente',trat:a.trat||'',comp:a.comp||'',creado:Date.now()});
+  await guardar(async()=>{await db.collection(`historia/${pid}/pagos`).doc(a.id).set({fecha:today(),monto:+a.monto||0,recargo:+a.recargo||0,medio:a.medio||'',concepto:'Pago informado por el paciente',trat:a.trat||'',comp:a.comp||'',creado:Date.now()});
    await db.doc('pacientes/'+pid).update({avisos:(S.perfiles[pid].avisos||[]).map(x=>x.id===a.id?{...x,estado:'aceptado'}:x)})},'Pago aceptado y sumado a su cuenta')&&audit('Aceptó','Pago informado',pid,money(a.monto))},
  avno:async el=>{const pid=el.dataset.p;if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo';return}
   await guardar(()=>db.doc('pacientes/'+pid).update({avisos:(S.perfiles[pid].avisos||[]).map(x=>x.id===el.dataset.id?{...x,estado:'rechazado'}:x)}),'Pago rechazado')&&audit('Rechazó','Pago informado',pid,'')},
@@ -698,8 +713,8 @@ const A={
  backup:async el=>{el.disabled=true;toast('Armando la copia…');const out={consultorio:cfg(),exportado:new Date().toISOString(),pacientes:S.perfiles,turnos:turnosArr(),historia:{}};
   for(const pid of Object.keys(S.perfiles)){try{const[t,p]=await Promise.all([db.collection(`historia/${pid}/trat`).get(),db.collection(`historia/${pid}/pagos`).get()]);out.historia[pid]={tratamientos:docs(t),pagos:docs(p)}}catch(e){}}
   if(await bajar(`copia-consultorio-${today()}.json`,JSON.stringify(out,null,2)))audit('Exportó','Copia de seguridad completa','',Object.keys(S.perfiles).length+' pacientes');el.disabled=false},
- csv:async()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const lines=[['Fecha','Paciente','DNI','Tratamiento','Piezas','Detalle','Fotos','Total','Pagado','Saldo','Cuotas','Cuotas pagas','Valor cuota','Próximo vencimiento'].map(q).join(';')];
-  for(const r of S.plan||[])lines.push([r.t.fecha,r.nom,S.perfiles[r.pid]?.dni,r.t.titulo,(r.t.piezas||[]).join(' '),r.t.detalle,(r.t.fotos||[]).length,r.pl.total,r.pl.pagado,r.pl.saldo,r.pl.n,r.pl.pagas,r.pl.cuota,r.pl.prox||''].map(q).join(';'));
+ csv:async()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const lines=[['Fecha','Paciente','DNI','Tratamiento','Piezas','Detalle','Fotos','Total','Pagado','Saldo','Recargo por mora','Días de atraso','Cuotas','Cuotas pagas','Valor cuota','Próximo vencimiento'].map(q).join(';')];
+  for(const r of S.plan||[])lines.push([r.t.fecha,r.nom,S.perfiles[r.pid]?.dni,r.t.titulo,(r.t.piezas||[]).join(' '),r.t.detalle,(r.t.fotos||[]).length,r.pl.total,r.pl.pagado,r.pl.saldo,r.pl.mora,r.pl.dmax,r.pl.n,r.pl.pagas,r.pl.cuota,r.pl.prox||''].map(q).join(';'));
   const data='\ufeff'+lines.join('\r\n');
   if(await bajar(`planilla-tratamientos-${today()}.csv`,data))audit('Exportó','Planilla de tratamientos','',(S.plan||[]).length+' filas')},
  recargar:()=>{S.plan=null;render();cargarPlanilla()}
@@ -744,7 +759,7 @@ const F={
   const ok=await guardar(async()=>{if(S.me){const b={...S.me};delete b.tel;delete b.mail;await ref.set({...b,...d,editado:Date.now()})}else await ref.set({...d,avisos:[],creado:Date.now()})},'Ficha guardada');
   if(ok){delete S.draft.ficha;document.activeElement?.blur();if(!proximo()&&role()==='pac')S.tab='turno';render()}},
  cfg:async fm=>{const fd=new FormData(fm),c=cfg(),n={...(S.cfg||{})};
-  for(const k of['nombre','dir','tel','alias','titular','mp'])n[k]=String(fd.get(k)||'').trim();n.dur=Math.max(10,num(fd.get('dur'))||30);n.antic=Math.max(0,Math.min(90,num(fd.get('antic'))));n.semanal=fd.get('semanal')?1:0;n.desde=fd.get('desde')||'08:00';n.hasta=fd.get('hasta')||'21:00';n.sena=Math.max(0,num(fd.get('sena')));
+  for(const k of['nombre','dir','tel','alias','titular','mp'])n[k]=String(fd.get(k)||'').trim();n.dur=Math.max(10,num(fd.get('dur'))||30);n.interes=Math.max(0,Math.min(10,num(fd.get('interes'))));n.antic=Math.max(0,Math.min(90,num(fd.get('antic'))));n.semanal=fd.get('semanal')?1:0;n.desde=fd.get('desde')||'08:00';n.hasta=fd.get('hasta')||'21:00';n.sena=Math.max(0,num(fd.get('sena')));
   n.dias={};for(const i of[0,1,2,3,4,5,6])n.dias[i]={on:fd.get('d'+i+'on')?1:0,a:fd.get('d'+i+'a')||'',b:fd.get('d'+i+'b')||'',c:fd.get('d'+i+'c')||'',d:fd.get('d'+i+'d')||''};
   n.staff=c.staff;n.roles=c.roles||{};if(n.mp&&!okUrl(n.mp)){toast('El link de pago tiene que empezar con https://');return}
   if(await guardar(()=>db.doc('clinica/config').set(n),'Ajustes guardados')){audit('Editó','Ajustes del consultorio','','');delete S.draft.cfg;document.activeElement?.blur();render()}},
@@ -763,11 +778,11 @@ const F={
    audit(tid?'Editó':'Creó','Tratamiento',pid,d.titulo+(files.length?` · ${files.length} imagen(es)`:'')+(d.total?' · '+money(d.total):''));
   },tid?'Tratamiento actualizado':'Tratamiento guardado: ya lo ve el paciente');
   if(ok){close();S.plan=null}else btn.disabled=false},
- pago:async fm=>{const pid=fm.dataset.p,fd=new FormData(fm);const m=num(fd.get('monto'));if(!m)return toast('Poné un monto.');
-  if(await guardar(()=>db.collection(`historia/${pid}/pagos`).doc(uid8()).set({fecha:fd.get('fecha')||today(),monto:m,medio:fd.get('medio')||'',concepto:String(fd.get('concepto')||'Pago'),trat:fd.get('trat')||'',creado:Date.now()}),'Pago registrado')){audit('Registró','Pago',pid,money(m)+' · '+(fd.get('medio')||''));close()}},
- aviso:async fm=>{const fd=new FormData(fm),m=num(fd.get('monto'));if(!m)return toast('Poné un monto.');const btn=fm.querySelector('[type=submit]');btn.disabled=true;
+ pago:async fm=>{const pid=fm.dataset.p,fd=new FormData(fm);const m=num(fd.get('monto')),rc=num(fd.get('recargo'));if(!m&&!rc)return toast('Poné un monto.');
+  if(await guardar(()=>db.collection(`historia/${pid}/pagos`).doc(uid8()).set({fecha:fd.get('fecha')||today(),monto:m,recargo:rc,medio:fd.get('medio')||'',concepto:String(fd.get('concepto')||'Pago'),trat:fd.get('trat')||'',creado:Date.now()}),'Pago registrado')){audit('Registró','Pago',pid,money(m)+(rc?' + mora '+money(rc):'')+' · '+(fd.get('medio')||''));close()}},
+ aviso:async fm=>{const fd=new FormData(fm),m=num(fd.get('monto')),rc=num(fd.get('recargo'));if(!m&&!rc)return toast('Poné un monto.');const btn=fm.querySelector('[type=submit]');btn.disabled=true;
   const ok=await guardar(async()=>{let comp='';const f=fm.comp.files[0];if(f){$('#ast').textContent='Subiendo comprobante…';comp=await subir(f)}
-   const a={id:uid8(),fecha:today(),monto:m,medio:fd.get('medio')||'',trat:fd.get('trat')||'',comp,estado:'enviado'};
+   const a={id:uid8(),fecha:today(),monto:m,recargo:rc,medio:fd.get('medio')||'',trat:fd.get('trat')||'',comp,estado:'enviado'};
    await db.doc('pacientes/'+S.uid).update({avisos:[...(S.me?.avisos||[]),a]})},'Pago informado. Te avisamos cuando lo confirme.');
   if(ok)close();else btn.disabled=false}
 };
