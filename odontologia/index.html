@@ -18,7 +18,24 @@ pre,.scroll{overflow-x:auto}
 header{background:var(--br);color:#fff;position:sticky;top:0;z-index:20}
 .osb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff6d6;color:#5a4500;border:2px solid #ffd34d;border-radius:18px 18px 18px 4px;padding:6px 12px;font-weight:700;font-size:14px;line-height:1.2;box-shadow:0 3px 0 #e6b300;margin-left:auto;max-width:100%}
 .osb .osi{font-size:18px;animation:osb 2.4s ease-in-out infinite}.osb b{background:#3b3fd8;color:#fff;border-radius:10px;padding:2px 8px;font-size:13px}.osb b:empty{display:none}
-.chat{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin-bottom:10px}.msg{max-width:88%;padding:8px 12px;border-radius:14px;background:var(--soft)}.msg p{margin:2px 0 0;white-space:pre-wrap}.msg small{font-size:12px;opacity:.7}.msg.pac{align-self:flex-end;background:#e7e8ff}.msg.auto{background:#fff6d6;border:1px dashed #e6b300}.msg.od{background:#e8f7ee}
+.wa{--wbg:light-dark(#efeae2,#0b141a);--wme:light-dark(#d9fdd3,#005c4b);--wthem:light-dark(#ffffff,#202c33);--wauto:light-dark(#fff3c4,#3b3416);--wink:light-dark(#111b21,#e9edef)}
+.wa-top{display:flex;align-items:center;gap:10px;padding:10px 4px 12px;border-bottom:1px solid var(--line)}.wa-back{border:0;background:none;color:var(--ink);font-size:34px;line-height:1;cursor:pointer;padding:0 6px;min-height:44px}
+.wa-av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--br);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.wa-mid{flex:1;min-width:0;text-align:left}.wa-mid b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wa-mid small{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa-body{background:var(--wbg);border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;gap:6px;min-height:50vh;margin-top:10px}
+.wa-m .wa-body{min-height:0;max-height:46vh;overflow:auto;margin:0 0 12px}
+.wa-day{text-align:center;margin:6px 0}.wa-day span{background:var(--wthem);color:var(--wink);font-size:12px;padding:3px 10px;border-radius:8px;opacity:.85}
+.msg{max-width:84%;padding:7px 10px 18px;border-radius:10px;position:relative;color:var(--wink);box-shadow:0 1px 1px rgba(0,0,0,.15);min-width:80px}
+.msg p{margin:0;white-space:pre-wrap;font-size:16px;line-height:1.35;color:var(--wink)}
+.msg.me{align-self:flex-end;background:var(--wme);border-top-right-radius:2px}.msg.them{align-self:flex-start;background:var(--wthem);border-top-left-radius:2px}
+.msg.auto{background:var(--wauto);border:1px dashed #c9a400}.wa-who{display:block;font-size:12px;font-weight:700;color:light-dark(#8a6d00,#ffd34d);margin-bottom:2px}
+.wa-t{position:absolute;right:8px;bottom:3px;font-size:11px;color:var(--wink);opacity:.6}
+.wa-send{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;padding:8px 0;background:var(--bg)}
+.wa-send textarea{flex:1;border-radius:22px;min-height:46px;max-height:140px;padding:11px 16px;resize:none;font-size:16px}.wa-send button{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:#00a884;color:#fff;font-size:20px;cursor:pointer}
+.wa-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.wa-it{display:flex;align-items:center;gap:12px;padding:12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left;min-height:68px}.wa-it:last-child{border-bottom:0}
+.wa-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.wa-r small{font-size:12px;color:var(--mute)}.wa-it.pend .wa-r small{color:#00a884;font-weight:700}.wa-r b{background:#00a884;color:#fff;border-radius:99px;font-size:12px;min-width:22px;height:22px;display:grid;place-items:center}
+.wa-it.pend .wa-mid small{color:var(--ink);font-weight:600}
 .folds{display:none;flex-direction:column;gap:10px}
 .fold{background:var(--card,#fff);border:1px solid var(--line);border-left:6px solid var(--br);border-radius:14px;box-shadow:0 2px 6px rgba(20,20,60,.08)}
 .fold.bad{border-left-color:var(--acc2)}.fold.good{border-left-color:#2f9e5b}.fold.warn{border-left-color:#e6b300}
@@ -213,6 +230,7 @@ const ICON={
  pacientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2 .7 3.3 2.7 3.5 6"/>',
  planilla:'<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M3.5 14h17M9.5 4v16"/>',
  abrir:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
+ consultas:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
  ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const TOOTH='<svg class="deco" viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M32 12c-6-5-17-5-21 3-4 8 0 15 2 22 2 6 2 15 7 15 4 0 5-7 7-12 1-3 3-4 5-4s4 1 5 4c2 5 3 12 7 12 5 0 5-9 7-15 2-7 6-14 2-22-4-8-15-8-21-3z"/></svg>';
@@ -254,7 +272,22 @@ const COND_DEF='• La consulta para evaluación, diagnóstico y tratamiento se 
 function relleno(x){const c=cfg();return String(x||'').replace(/\{consulta\}/g,+c.consulta?money(+c.consulta):'a consultar').replace(/\{sena\}/g,money(+c.sena||0)).replace(/\{interes\}/g,c.interes??1).replace(/\{antic\}/g,c.antic??10).replace(/\{dir\}/g,c.dir||'a confirmar').replace(/\{nombre\}/g,c.nombre||'').replace(/\{tel\}/g,c.tel||'')}
 const respAuto=()=>relleno((cfg().autoResp||'').trim()||RESP_DEF),condTxt=()=>relleno((cfg().cond||'').trim()||COND_DEF);
 const msgPend=p=>{const m=p?.msgs||[];let i=m.length-1;while(i>=0&&m[i].de==='auto')i--;return i>=0&&m[i].de==='pac'};
-function hilo(ms,od){if(!ms?.length)return `<p class="empty">Todavía no hay mensajes.</p>`;return `<div class="chat">${ms.map(m=>`<div class="msg ${m.de}"><small>${m.de==='pac'?(od?'Paciente':'Vos'):m.de==='auto'?'Respuesta automática':esc(cfg().nombre)} · ${esc(fCorta(ymd(new Date(m.ts))))} ${pad(new Date(m.ts).getHours())}:${pad(new Date(m.ts).getMinutes())}</small><p>${esc(m.txt)}</p></div>`).join('')}</div>`}
+function hilo(ms,od){if(!ms?.length)return `<p class="empty">Todavía no hay mensajes.</p>`;let dPrev='';
+ return `<div class="wa-body">${ms.map(m=>{const d=new Date(m.ts),dia=ymd(d),mine=od?m.de==='od':m.de==='pac';let sep='';if(dia!==dPrev){dPrev=dia;sep=`<div class="wa-day"><span>${dia===today()?'Hoy':esc(fCorta(dia))}</span></div>`}
+  return sep+`<div class="msg ${m.de} ${mine?'me':'them'}">${m.de==='auto'?'<small class="wa-who">Respuesta automática</small>':''}<p>${esc(m.txt)}</p><span class="wa-t">${pad(d.getHours())}:${pad(d.getMinutes())}${mine?' ✓✓':''}</span></div>`}).join('')}</div>`}
+function vConsultas(){
+ if(S.chat&&S.perfiles[S.chat])return chatView(S.chat);
+ const cs=Object.entries(S.perfiles).filter(([,p])=>(p.msgs||[]).length).map(([pid,p])=>({pid,p,ult:p.msgs[p.msgs.length-1],pend:msgPend(p)})).sort((a,b)=>b.ult.ts-a.ult.ts);
+ const it=c=>{const u=c.p.msgs.filter(m=>m.de!=='auto').pop()||c.ult,d=new Date(c.ult.ts),hoy=ymd(d)===today();const ini=(nombre(c.pid)||'?').trim()[0]||'?';
+  return `<button class="wa-it ${c.pend?'pend':''}" data-a="chat" data-p="${esc(c.pid)}"><span class="wa-av">${esc(ini.toUpperCase())}</span><span class="wa-mid"><b>${esc(nombre(c.pid))}</b><small>${u.de==='od'?'Vos: ':''}${esc(u.txt.slice(0,80))}</small></span><span class="wa-r"><small>${hoy?pad(d.getHours())+':'+pad(d.getMinutes()):esc(fCorta(ymd(d)))}</small>${c.pend?'<b>1</b>':''}</span></button>`};
+ const pe=cs.filter(c=>c.pend),re=cs.filter(c=>!c.pend);
+ return `<h1>Consultas</h1><h2>Consultas a responder${pe.length?` (${pe.length})`:''}</h2>${pe.length?`<div class="wa-list">${pe.map(it).join('')}</div>`:'<p class="empty">No hay consultas sin responder.</p>'}
+ ${re.length?`<h2>Respondidas</h2><div class="wa-list">${re.map(it).join('')}</div>`:''}<p class="sm mute">Cada paciente recibe la respuesta automática al instante. Podés cambiarla en Ajustes.</p>`;
+}
+function chatView(pid){const p=S.perfiles[pid]||{};const ini=(nombre(pid)||'?').trim()[0]||'?';
+ return `<div class="wa"><div class="wa-top"><button class="wa-back" data-a="chatback" aria-label="Volver a consultas">‹</button><span class="wa-av">${esc(ini.toUpperCase())}</span><span class="wa-mid"><b>${esc(nombre(pid))}</b><small>${p.dni?'DNI '+esc(p.dni):'Paciente'}</small></span><button class="btn s line" data-a="verpac" data-p="${esc(pid)}">Ficha</button></div>
+ ${hilo(p.msgs||[],1)}
+ <form class="wa-send" data-form="resp" data-p="${esc(pid)}"><textarea name="txt" rows="1" required maxlength="1500" placeholder="Escribí una respuesta" aria-label="Respuesta"></textarea><button type="submit" aria-label="Enviar">➤</button></form></div>`}
 const AVISO_DEF='Tenés un turno asignado el {dia} a las {hora} con {nombre}. La dirección es {dir}.';
 function textoAviso(t,o){const c={...cfg(),...(o||{})};let x=(c.avisoTxt||'').trim()||AVISO_DEF;if(!c.dir)x=x.replace(/\s*La dirección es \{dir\}\.?/,'');return x.replace(/\{dia\}/g,fLarga(t.fecha)).replace(/\{hora\}/g,t.hora).replace(/\{dir\}/g,c.dir||'').replace(/\{nombre\}/g,c.nombre||'').replace(/\{tel\}/g,c.tel||'').replace(/\{motivo\}/g,t.motivo||'')}
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -487,6 +520,7 @@ function vAgenda(){
  if(senas.length)h+=`<h2>Señas a revisar</h2>`+senas.map(t=>turnoRow(t,1)).join('');
  if(sols.length)h+=`<h2>Pedidos de turno</h2>`+sols.map(({pid,x})=>{const oc=S.turnos[idTurno(x.fecha,x.hora)];return `<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))}</h3><span class="chip sena">Pide turno</span></div><p style="margin:4px 0"><b>${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</b> · ${esc(x.motivo||'')}</p>${x.nota?`<p class="sm mute">Alternativa: ${esc(x.nota)}</p>`:''}${oc?`<p class="alert sm">Ese horario ya lo tiene ${esc(nombre(oc.p))}.</p>`:''}<div class="row"><button class="btn s" data-a="solok" data-p="${esc(pid)}" data-id="${esc(x.id)}" ${oc?'disabled':''}>Dar este turno</button><button class="btn s del" data-a="solno" data-p="${esc(pid)}" data-id="${esc(x.id)}">Rechazar o proponer otro</button></div></div>`}).join('');
  const cons=Object.entries(S.perfiles).filter(([,p])=>msgPend(p));
+ if(cons.length)h+=`<div class="card pend"><div class="row"><h3 class="grow">💬 ${cons.length} consulta${cons.length>1?'s':''} a responder</h3><button class="btn s" data-a="tab" data-t="consultas">Ver</button></div></div>`;
  if(cons.length)h+=`<h2>Consultas sin responder</h2>`+cons.map(([pid,p])=>{const m=p.msgs.filter(x=>x.de==='pac').pop();return `<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))}</h3><span class="chip sena">Ya recibió la respuesta automática</span></div><p>${esc(m.txt)}</p><button class="btn s" data-a="verpac" data-p="${esc(pid)}">Responder</button></div>`}).join('');
  if(avisos.length)h+=`<h2>Pagos informados</h2>`+avisos.map(({pid,a})=>`<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))} · ${money(a.monto)}${+a.recargo?' + '+money(a.recargo)+' mora':''}</h3><span class="chip sena">A revisar</span></div><p class="sm mute">${esc(fCorta(a.fecha))} · ${esc(a.medio||'')}</p><div class="row">${a.comp?`<button class="btn s line" data-a="foto" data-id="${esc(a.comp)}">Ver comprobante</button>`:''}<button class="btn s" data-a="avok" data-p="${esc(pid)}" data-id="${esc(a.id)}">Aceptar pago</button><button class="btn s del" data-a="avno" data-p="${esc(pid)}" data-id="${esc(a.id)}">Rechazar</button></div></div>`).join('');
  if(sinT.length)h+=`<h2>Atendidos sin tratamiento cargado</h2>`+sinT.map(t=>turnoRow(t,1)).join('');
@@ -542,7 +576,7 @@ function vPaciente(pid){
  if(clin)h+=odontograma(S.ptrat)+`<h2>Tratamientos</h2>`+(S.ptrat.length?`<div class="tl">${S.ptrat.map(t=>tratCard(t,S.ppagos,1,pid)).join('')}</div>`:'<p class="empty">Sin tratamientos cargados.</p>');
  const pas=ts.filter(t=>!fut.includes(t)).reverse();
  if(pas.length)h+=`<h2>Visitas</h2><div class="card list">${pas.map(x=>`<div class="it"><div class="grow"><b>${esc(fCorta(x.fecha))}</b> · ${esc(x.hora)} · ${esc(x.motivo||'')}</div><span class="chip ${x.estado}">${ESTADOS[x.estado]||esc(x.estado)}</span></div>`).join('')}</div>`;
- return h+consBox(pid)+rolBox(pid);
+ return h+((p.msgs||[]).length?`<div class="row" style="margin-top:14px"><button class="btn alt" data-a="chat" data-p="${esc(pid)}">💬 Ver chat de consultas${msgPend(p)?' · sin responder':''}</button></div>`:'')+rolBox(pid);
 }
 function rolBox(pid){let h='';
  if(S.owner&&pid!==S.uid){const r=rolDe(pid)||'';h+=`<h2>Rol en el consultorio</h2><div class="card"><p class="sm mute">Si esta persona trabaja en el consultorio, elegí su rol. La odontóloga ve y carga historias clínicas; asistente maneja agenda, señas y pagos sin ver lo clínico; administración ve agenda, pagos, planilla y auditoría. Tiene que estar invitada como Editor en Compartir.</p><label for="rolsel">Rol</label><select id="rolsel" data-a="setrol" data-p="${esc(pid)}"><option value="" ${r?'':'selected'}>Paciente (sin acceso al consultorio)</option>${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${r===k?'selected':''}>${l}</option>`).join('')}</select></div>`}
@@ -741,7 +775,7 @@ async function presImg(x,pid){
 }
 
 /* ---------- render ---------- */
-const TABS_OD=[['abrir','Abrir turnos','agenda'],['agenda','Agenda','agenda'],['pacientes','Pacientes','agenda'],['planilla','Cobros','planilla'],['ajustes','Ajustes','ajustes']];
+const TABS_OD=[['abrir','Abrir','agenda'],['agenda','Agenda','agenda'],['pacientes','Pacientes','agenda'],['consultas','Consultas','agenda'],['planilla','Cobros','planilla'],['ajustes','Ajustes','ajustes']];
 const TABS={pac:[['inicio','Inicio'],['turno','Turnos'],['trat','Tratamientos'],['pagos','Pagos'],['ficha','Mi ficha']],od:[['agenda','Agenda'],['pacientes','Pacientes'],['planilla','Planilla'],['ajustes','Ajustes']]};
 let pend=false;
 function render(){
@@ -756,12 +790,13 @@ function render(){
  for(const b of $('#sw').children)b.setAttribute('aria-pressed',b.dataset.r===r);
  const tabs=r==='od'?TABS_OD.filter(t=>puede(t[2])):TABS[r];if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  if(r==='pac'&&!S.me&&S.got.me&&!S.forced){S.forced=1;S.tab='ficha'}
- const badge={trat:(S.me?.estudios||[]).filter(e=>e.estado==='pedido').length,agenda:turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).filter(msgPend).length+Object.values(S.perfiles).reduce((a,p)=>a+(p.sol||[]).filter(x=>x.estado==='pendiente').length,0)+Object.values(S.perfiles).reduce((a,p)=>a+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0),turno:proximo()?.estado==='reservado'?1:0};
+ const badge={trat:(S.me?.estudios||[]).filter(e=>e.estado==='pedido').length,consultas:Object.values(S.perfiles).filter(msgPend).length,agenda:turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).reduce((a,p)=>a+(p.sol||[]).filter(x=>x.estado==='pendiente').length,0)+Object.values(S.perfiles).reduce((a,p)=>a+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0),turno:proximo()?.estado==='reservado'?1:0};
  $('#nav').innerHTML=tabs.map(([k,l])=>`<a href="#${k}" data-a="tab" data-t="${k}" ${S.tab===k?'aria-current="page"':''}>${svg(k)}${l}${badge[k]?`<b>${badge[k]}</b>`:''}</a>`).join('');
- const V={abrir:vAbrir,inicio:vPacInicio,turno:vPacTurno,trat:vPacTrat,pagos:()=>`<h1>Pagos</h1>`+presList(S.mypres,0)+vPagos(S.myTrat,S.myPagos,S.me?.avisos,0),ficha:vPacFicha,agenda:vAgenda,pacientes:vPacientes,planilla:vPlanilla,ajustes:vAjustes};
+ const V={abrir:vAbrir,inicio:vPacInicio,turno:vPacTurno,trat:vPacTrat,pagos:()=>`<h1>Pagos</h1>`+presList(S.mypres,0)+vPagos(S.myTrat,S.myPagos,S.me?.avisos,0),ficha:vPacFicha,agenda:vAgenda,pacientes:vPacientes,planilla:vPlanilla,ajustes:vAjustes,consultas:vConsultas};
  let h=V[S.tab]();
  if(S.canWrite===false)h=`<p class="alert">Con tu acceso actual solo podés mirar. Pedile al consultorio que te invite como Editor para sacar turnos.</p>`+h;
  app.innerHTML=h;
+ const wb=$('.wa-body');if(wb)requestAnimationFrame(()=>{wb.scrollIntoView({block:'end'});scrollTo(0,document.body.scrollHeight)});
 }
 addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},120));
 
@@ -806,12 +841,10 @@ function mPago(pid,tid){
 }
 async function guardarMot(ms,ok){if(await guardar(()=>db.doc('clinica/config').set({...(S.cfg||{}),motivos:ms}),ok)){S.cfg={...(S.cfg||{}),motivos:ms};audit('Editó','Motivos de consulta','','');render()}}
 function mCons(){lsSet('leido_'+S.uid,String(Date.now()));const ms=S.me?.msgs||[];
- modal('Consulta a '+cfg().nombre,`${ms.length?hilo(ms,0):`<p class="sm mute">Escribí tu consulta. Te llega una respuesta automática al instante y después te contesta ${esc(cfg().nombre)} acá mismo.</p>`}
+ modal('Consulta a '+cfg().nombre,`${ms.length?'<div class="wa wa-m">'+hilo(ms,0)+'</div>':`<p class="sm mute">Escribí tu consulta. Te llega una respuesta automática al instante y después te contesta ${esc(cfg().nombre)} acá mismo.</p>`}
  <form data-form="cons"><label for="cmt">Tu consulta</label><textarea id="cmt" name="txt" rows="3" required maxlength="1500" placeholder="Ej.: ¿Cuánto sale una limpieza?"></textarea><div class="row" style="margin-top:10px"><button class="btn" type="submit">Enviar</button><button class="btn line" type="button" data-a="mcond">Ver condiciones</button></div></form>`);
- setTimeout(()=>{const c=document.querySelector('#modal .chat');if(c)c.scrollTop=c.scrollHeight},30)}
+ setTimeout(()=>{const c=document.querySelector('#modal .wa-body');if(c)c.scrollTop=c.scrollHeight},30)}
 function mCond(){modal('Condiciones de atención',`<div class="cond">${esc(condTxt())}</div><div class="row" style="margin-top:12px"><button class="btn" data-a="close">Entendido</button></div>`)}
-function consBox(pid){const p=S.perfiles[pid]||{},ms=p.msgs||[];
- return `<h2>Consultas${msgPend(p)?' <span class="chip sena">Sin responder</span>':''}</h2><div class="card">${hilo(ms,1)}<form data-form="resp" data-p="${esc(pid)}" style="margin-top:10px"><label for="rsp">Responder</label><textarea id="rsp" name="txt" rows="2" required maxlength="1500"></textarea><div class="row" style="margin-top:8px"><button class="btn s" type="submit">Enviar respuesta</button></div></form></div>`}
 function mAvisoPago(tid,parcial){
  const ts=S.myTrat.filter(t=>plan(t,S.myPagos).saldo>0);const t=ts.find(x=>x.id===tid)||ts[0];const pl=t?plan(t,S.myPagos):null;const c=cfg();
  modal(parcial?'Pago parcial':'Informar un pago',`${parcial?`<p class="note sm">Pagá lo que puedas: se descuenta de tu saldo${pl?` (${money(pl.saldo)})`:''}.${pl?.mora?` Tenés ${money(pl.mora)} de recargo que podés sumar o pagar después.`:''}</p>`:''}<p class="sm">Transferí${c.alias?` al alias <b>${esc(c.alias)}</b>`:''} y subí el comprobante. La odontóloga lo confirma y se descuenta de tu saldo.</p>${okUrl(c.mp)?`<p><a class="btn s acc" href="${esc(c.mp)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a></p>`:''}<form data-form="aviso">
@@ -891,6 +924,8 @@ const A={
  cobsec:el=>{S.cobsec=el.dataset.s;render()},
  mcons:()=>{if(!S.me)return toast('Primero completá tu ficha.');mCons()},
  mcond:()=>mCond(),
+ chat:el=>{S.chat=el.dataset.p;S.tab='consultas';close();render()},
+ chatback:()=>{S.chat=null;render();scrollTo(0,0)},
  motadd:async()=>{const i=$('#motnew'),v=String(i?.value||'').trim().replace(/\s+/g,' ');if(!v)return toast('Escribí el motivo.');const ms=motivos();if(ms.some(m=>m.toLowerCase()===v.toLowerCase()))return toast('Ese motivo ya está.');i.value='';i.blur();await guardarMot([...ms,v],'Motivo agregado')},
  motdel:async el=>{const ms=motivos().filter((m,i)=>i!==+el.dataset.i);if(!ms.length)return toast('Tiene que quedar al menos un motivo.');await guardarMot(ms,'Motivo quitado')},
  motup:async()=>guardarMot([...motivos()].sort((a,b)=>a.localeCompare(b)),'Motivos ordenados'),
