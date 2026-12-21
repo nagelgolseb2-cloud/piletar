@@ -73,6 +73,27 @@ Los pacientes entran con su DNI, así que la app no manda mails.
    - **Android (Chrome):** tocar ⋮ → **Instalar app** o **Agregar a la pantalla principal**.
    - **iPhone (Safari):** tocar **Compartir** → **Agregar a inicio**.
 
+## 8. Avisos en el celular aunque la app esté cerrada
+
+Así a Natalia le suena el celular cuando un paciente saca turno, sube la seña, escribe una consulta, informa un pago o pide un turno.
+Y al paciente le llega la confirmación, las respuestas y un **recordatorio el día anterior a las 10 de la mañana**.
+
+**A. Crear la función que manda los avisos** (una sola vez)
+1. Supabase → menú → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Nombre: `avisar` (así, en minúscula).
+3. Borrá el ejemplo que aparece y pegá todo el contenido del archivo `avisar.ts`.
+4. Tocá **Deploy function**.
+5. Entrá a la función → **Details** (o Settings) → apagá **Verify JWT** / **Enforce JWT verification** → **Save**.
+
+**B. Cargar la parte de la base de datos**
+1. **SQL Editor** → **New query** → pegá todo `push.sql` → **Run**. Tiene que decir **Success**.
+
+**C. Activar en el celular**
+1. Natalia abre la app (mejor instalada en la pantalla de inicio) y toca **Activar avisos** → **Permitir**.
+2. En Ajustes ⚙️ → **Avisos en este celular** → **Mandar un aviso de prueba**. Tiene que llegar la notificación.
+3. A los pacientes les aparece el mismo cartel la primera vez que entran.
+   En iPhone, el paciente tiene que agregar la app a la pantalla de inicio y abrirla desde ese ícono.
+
 ## Para tener en cuenta
 
 - **Fotos e imágenes:** quedan en un espacio privado. Cada paciente ve solo las suyas y Natalia ve todas. Cada enlace a una imagen vence a las 6 horas, así que si alguien lo reenvía, deja de funcionar.

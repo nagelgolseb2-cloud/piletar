@@ -112,9 +112,36 @@ const downloads={save:async({filename,data,mimeType})=>{
  if(/\.(png|jpe?g)$/i.test(filename)&&navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f]});return {status:'saved'}}catch(e){if(e?.name==='AbortError'){const x=new Error('cancelado');x.code='declined';throw x}}}
  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60e3);return {status:'saved'}}};
 
-window.__supa={salir:async()=>{await sb.auth.signOut();location.reload()},dni:()=>{try{return localStorage.getItem('dni')||''}catch(e){return ''}},url:()=>location.href.split('#')[0].split('?')[0].replace(/index\.html$/,'')};
+/* ---------- avisos en el celular aunque la app esté cerrada (notificaciones push) ---------- */
+const PUSH=sb&&('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window)&&window.isSecureContext;
+const bu=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((x.length+3)%4)),c=>c.charCodeAt(0));
+const ub=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function clavePush(){let{data}=await sb.rpc('push_clave');if(data)return data;
+ const{data:st}=await sb.rpc('is_staff');if(!st)return null; // la crea la app del consultorio la primera vez
+ const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+ const pub=ub(await crypto.subtle.exportKey('raw',k.publicKey)),priv=await crypto.subtle.exportKey('jwk',k.privateKey);
+ await sb.rpc('push_vapid',{pub,priv,web:window.__supa.url(),fn:C.SUPABASE_URL.replace(/\/+$/,'')+'/functions/v1/avisar'});
+ ({data}=await sb.rpc('push_clave'));return data||null}
+async function suscribir(){const clave=await clavePush();if(!clave)throw new Error('sin clave');
+ const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+ if(s&&s.options?.applicationServerKey&&ub(s.options.applicationServerKey)!==clave){await s.unsubscribe();s=null}
+ if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bu(clave)});
+ const{error}=await sb.rpc('push_guardar',{s:s.toJSON()});if(error)throw err(error);return true}
+const pushEstado=()=>PUSH?Notification.permission:(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone?'ios':'no');
+async function activarPush(){if(!PUSH)return pushEstado();const p=await Notification.requestPermission();if(p!=='granted')return p;await suscribir();return 'granted'}
+function cartelPush(){if($('#pushc'))return;const d=document.createElement('div');d.id='pushc';d.setAttribute('role','dialog');
+ d.innerHTML='<p><b>🔔 Activá los avisos</b>Te llega una notificación con sonido aunque la app esté cerrada: turnos, mensajes y novedades.</p><div><button type="button" data-k="si">Activar avisos</button><button type="button" data-k="no">Ahora no</button></div>';
+ d.querySelector('[data-k=si]').onclick=async()=>{d.remove();let r='err';try{r=await activarPush()}catch(e){}if(typeof toast==='function')toast(r==='granted'?'Avisos activados ✅':r==='denied'?'Los avisos quedaron bloqueados':'No se pudieron activar los avisos');if(typeof render==='function')render()};
+ d.querySelector('[data-k=no]').onclick=()=>{d.remove();try{localStorage.setItem('pushno',Date.now()+3*864e5)}catch(e){}};
+ document.body.append(d)}
+async function pushAuto(){if(!PUSH||!sesion)return;try{if(Notification.permission==='granted')await suscribir();
+ else if(Notification.permission==='default'&&!(+(localStorage.getItem('pushno')||0)>Date.now()))cartelPush()}catch(e){}}
+sesionLista.then(()=>setTimeout(pushAuto,2500));
+async function olvidarPush(){try{if(!PUSH)return;const r=await navigator.serviceWorker.getRegistration();const s=await r?.pushManager.getSubscription();if(s){await sb.rpc('push_borrar',{e:s.endpoint});await s.unsubscribe()}}catch(e){}}
+
+window.__supa={salir:async()=>{await olvidarPush();await sb.auth.signOut();location.reload()},push:{estado:pushEstado,activar:activarPush,probar:async()=>{const{data,error}=await sb.rpc('push_probar');if(error)throw err(error);return +data||0}},dni:()=>{try{return localStorage.getItem('dni')||''}catch(e){return ''}},url:()=>location.href.split('#')[0].split('?')[0].replace(/index\.html$/,'')};
 window.claude={use:async n=>{
  if(!sb){pantalla(`<p class="lgm">Falta configurar la conexión con Supabase. Completá <b>config.js</b> con la dirección del proyecto y la clave pública (ver la guía).</p>`);return null}
  await sesionLista;return {db,user,assets,downloads}[n]||null}};
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&window.isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
