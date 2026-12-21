@@ -1,19 +1,15 @@
 -- ============================================================
 --  App del consultorio · configuración de Supabase
 --  Pegá TODO este archivo en Supabase → SQL Editor → New query → Run.
---  Se puede correr de nuevo sin romper nada.
---
---  ANTES DE CORRER: cambiá el mail de la línea marcada con  <<<<<
---  por el mail con el que Natalia va a entrar a la app.
+--  No hay que cambiarle nada. Se puede correr de nuevo sin romper nada.
+--  Después corré titular.sql con el mail de Natalia.
 -- ============================================================
 
 create extension if not exists pgcrypto;
 
--- Mail de la odontóloga titular (ve y maneja todo el consultorio)
+-- Acá se guarda el mail de la odontóloga titular (se carga en el paso 2b, con titular.sql)
 create table if not exists public.ajustes_privados(k text primary key, v text not null);
 alter table public.ajustes_privados enable row level security;
-insert into public.ajustes_privados(k,v) values ('email_titular','CAMBIAR-POR-EL-MAIL-DE-NATALIA@gmail.com')   -- <<<<<
-  on conflict (k) do update set v = excluded.v;
 
 -- Un documento JSON por ruta: clinica/config, turnos/<id>, pacientes/<uid>, historia/<uid>/trat/<id>, ...
 create table if not exists public.docs(

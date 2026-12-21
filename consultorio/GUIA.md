@@ -19,12 +19,9 @@ Se hace **una sola vez** y lleva unos 20 minutos.
 
 ## 2. Cargar la base de datos
 
-1. Abrí el archivo **`supabase.sql`** de esta carpeta y cambiá el mail de esta línea por **el mail con el que va a entrar Natalia**:
-   ```
-   insert into public.ajustes_privados(k,v) values ('email_titular','CAMBIAR-POR-EL-MAIL-DE-NATALIA@gmail.com')
-   ```
-2. En Supabase, en el menú de la izquierda, entrá a **SQL Editor** → **New query**.
-3. Pegá **todo** el contenido de `supabase.sql` y tocá **Run**. Tiene que decir *Success*.
+**2a.** En Supabase, menú de la izquierda, **SQL Editor** → **New query**. Pegá **todo** el contenido de `supabase.sql` (no hay que cambiarle nada) y tocá **Run**. Tiene que decir *Success*.
+
+**2b.** Otra **New query**. Pegá el contenido de `titular.sql`, cambiá **solo el mail** entre comillas por el mail con el que va a entrar Natalia, y tocá **Run**.
 
 Esto crea las tablas, las reglas de acceso (cada paciente ve solo lo suyo y Natalia ve todo) y el espacio privado para las fotos.
 
