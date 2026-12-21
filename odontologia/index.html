@@ -161,7 +161,7 @@ const MEDIOS=['Transferencia','Efectivo','Mercado Pago','Tarjeta de débito','Ta
 const ENF=['Diabetes','Hipertensión','Problemas cardíacos','Toma anticoagulantes','Asma','Embarazo','Fuma','Sangrado al cepillarse'];
 const DEFD={on:1,a:'09:00',b:'13:00',c:'15:00',d:'19:00'};
 const LINK='https://claude.ai/artifact/GCbFX2RSdWwtstmn3nNobg';
-const DEF={semanal:0,desde:'08:00',hasta:'21:00',nombre:'Od. Natalia Sanesi',dir:'',tel:'',dur:30,sena:5000,alias:'',titular:'Natalia Sanesi',nota:'',staff:[],dias:{0:{...DEFD,on:0},1:DEFD,2:DEFD,3:DEFD,4:DEFD,5:DEFD,6:{on:0,a:'09:00',b:'13:00',c:'',d:''}}};
+const DEF={antic:10,semanal:0,desde:'08:00',hasta:'21:00',nombre:'Od. Natalia Sanesi',dir:'',tel:'',dur:30,sena:5000,alias:'',titular:'Natalia Sanesi',nota:'',staff:[],dias:{0:{...DEFD,on:0},1:DEFD,2:DEFD,3:DEFD,4:DEFD,5:DEFD,6:{on:0,a:'09:00',b:'13:00',c:'',d:''}}};
 const ICON={
  inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
  turno:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -306,10 +306,26 @@ function vPacTurno(){
  const t=proximo();let h=`<h1>Turnos</h1>`;
  if(!S.me?.nombre)return h+`<div class="card"><h3>Primero completá tu ficha</h3><p class="mute">La odontóloga necesita tus datos y tu historia médica antes del primer turno.</p><button class="btn" data-a="tab" data-t="ficha">Completar ficha</button></div>`;
  if(t)h+=`<div class="card"><p class="mute sm" style="margin:0">Tu turno</p><h3 style="font-size:22px">${esc(fLarga(t.fecha))} · ${esc(t.hora)} hs</h3><span class="chip ${t.estado}">${ESTADOS[t.estado]}</span></div>`+senaBox(t)+`<div class="row"><button class="btn del" data-a="cancelar" data-id="${esc(t.id)}">Cancelar turno</button></div><p class="sm mute" style="margin-top:8px">Para cambiar el día, cancelá este turno y sacá otro.</p>`;
- else h+=`<p class="mute">Elegí el día y el horario que te quede cómodo.</p>`+picker({pac:1,p:S.uid});
+ else h+=`<p class="mute">Elegí el día y el horario que te quede cómodo.</p>`+picker({pac:1,p:S.uid})+solicitudBox();
+ if(t)h+=misSolicitudes();
  const pas=myTurnos().filter(x=>x!==t).reverse();
  if(pas.length)h+=`<h2>Historial de visitas</h2><div class="card list">${pas.map(x=>`<div class="it"><div class="grow"><b>${esc(fCorta(x.fecha))}</b> · ${esc(x.hora)} · ${esc(x.motivo||'')}</div><span class="chip ${x.estado}">${ESTADOS[x.estado]||esc(x.estado)}</span></div>`).join('')}</div>`;
  return h;
+}
+const minSol=()=>{const d=new Date();d.setDate(d.getDate()+(+cfg().antic||10));return ymd(d)};
+const SOLEST={pendiente:['Esperando respuesta','sena'],aceptada:['Aceptada','atendido'],rechazada:['No se pudo','ausente']};
+function misSolicitudes(){const ls=[...(S.me?.sol||[])].reverse();if(!ls.length)return '';
+ return `<h2>Tus pedidos de turno</h2>`+ls.slice(0,5).map(x=>`<div class="card"><div class="row"><h3 class="grow">${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</h3><span class="chip ${SOLEST[x.estado]?.[1]||''}">${SOLEST[x.estado]?.[0]||esc(x.estado)}</span></div><p class="sm mute">${esc(x.motivo||'')}${x.nota?' · '+esc(x.nota):''}${x.resp?' · Respuesta: '+esc(x.resp):''}</p>${x.estado==='pendiente'?`<button class="btn s del" data-a="solcancel" data-id="${esc(x.id)}">Retirar pedido</button>`:''}</div>`).join('');}
+function solicitudBox(){
+ const pend=(S.me?.sol||[]).find(x=>x.estado==='pendiente'),dr=S.draft.sol||{},c=cfg();
+ let h=`<h2>¿Necesitás un día y horario en particular?</h2>`;
+ if(pend)return h+`<p class="mute">Ya tenés un pedido esperando respuesta.</p>`+misSolicitudes();
+ return h+`<div class="card"><p class="sm mute" style="margin-top:0">Pedilo con al menos <b>${+c.antic||10} días de anticipación</b>. La odontóloga lo revisa y te avisa si lo puede tomar.</p>
+ <form data-form="sol" data-draft="sol"><div class="f2"><div><label for="sf">Día</label><input id="sf" name="fecha" type="date" required min="${minSol()}" value="${esc(dr.fecha||'')}"></div>
+ <div><label for="sh">Horario</label><input id="sh" name="hora" type="time" required step="900" value="${esc(dr.hora||'')}"></div>
+ <div><label for="sm">Motivo</label><select id="sm" name="motivo">${MOTIVOS.map(m=>`<option ${dr.motivo===m?'selected':''}>${m}</option>`).join('')}</select></div></div>
+ <label for="sn">Si no puede ese horario, ¿qué otro te sirve?</label><input id="sn" name="nota" placeholder="Ej.: cualquier hora después de las 17" value="${esc(dr.nota||'')}">
+ <div class="row" style="margin-top:12px"><button class="btn" type="submit">Pedir este turno</button></div></form></div>`+misSolicitudes();
 }
 function vPacTrat(){
  let h=`<h1>Mis tratamientos</h1>`;
@@ -359,10 +375,12 @@ function vAgenda(){
  const all=turnosArr(),hoy=today();if(!S.aday)S.aday=hoy;
  const senas=all.filter(t=>t.estado==='sena'),sinT=all.filter(t=>t.estado==='atendido'&&!t.trat);
  const avisos=[];for(const[pid,p]of Object.entries(S.perfiles))for(const a of p.avisos||[])if(a.estado==='enviado')avisos.push({pid,a});
+ const sols=[];for(const[pid,p]of Object.entries(S.perfiles))for(const x of p.sol||[])if(x.estado==='pendiente')sols.push({pid,x});sols.sort((a,b)=>(a.x.fecha+a.x.hora).localeCompare(b.x.fecha+b.x.hora));
  let h=`<h1>Agenda</h1>`;
  const hoyT=all.filter(t=>t.fecha===hoy&&t.estado!=='ausente');
  h+=`<div class="kpi"><div><span>Turnos hoy</span><b>${hoyT.length}</b></div><div><span>Señas a revisar</span><b style="color:var(--acc2)">${senas.length}</b></div><div><span>Pagos informados</span><b>${avisos.length}</b></div><div><span>Falta cargar tratamiento</span><b>${sinT.length}</b></div></div>`;
  if(senas.length)h+=`<h2>Señas a revisar</h2>`+senas.map(t=>turnoRow(t,1)).join('');
+ if(sols.length)h+=`<h2>Pedidos de turno</h2>`+sols.map(({pid,x})=>{const oc=S.turnos[idTurno(x.fecha,x.hora)];return `<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))}</h3><span class="chip sena">Pide turno</span></div><p style="margin:4px 0"><b>${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</b> · ${esc(x.motivo||'')}</p>${x.nota?`<p class="sm mute">Alternativa: ${esc(x.nota)}</p>`:''}${oc?`<p class="alert sm">Ese horario ya lo tiene ${esc(nombre(oc.p))}.</p>`:''}<div class="row"><button class="btn s" data-a="solok" data-p="${esc(pid)}" data-id="${esc(x.id)}" ${oc?'disabled':''}>Dar este turno</button><button class="btn s del" data-a="solno" data-p="${esc(pid)}" data-id="${esc(x.id)}">Rechazar o proponer otro</button></div></div>`}).join('');
  if(avisos.length)h+=`<h2>Pagos informados</h2>`+avisos.map(({pid,a})=>`<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))} · ${money(a.monto)}</h3><span class="chip sena">A revisar</span></div><p class="sm mute">${esc(fCorta(a.fecha))} · ${esc(a.medio||'')}</p><div class="row">${a.comp?`<button class="btn s line" data-a="foto" data-id="${esc(a.comp)}">Ver comprobante</button>`:''}<button class="btn s" data-a="avok" data-p="${esc(pid)}" data-id="${esc(a.id)}">Aceptar pago</button><button class="btn s del" data-a="avno" data-p="${esc(pid)}" data-id="${esc(a.id)}">Rechazar</button></div></div>`).join('');
  if(sinT.length)h+=`<h2>Atendidos sin tratamiento cargado</h2>`+sinT.map(t=>turnoRow(t,1)).join('');
  const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-1);const dias=[];
@@ -446,6 +464,7 @@ function vAjustes(){
  <div><label for="cd">Dirección</label><input id="cd" name="dir" value="${v('dir')}"></div>
  <div><label for="ctl">Teléfono</label><input id="ctl" name="tel" value="${v('tel')}"></div>
  <div><label for="cdu">Duración de cada turno (minutos)</label><input id="cdu" name="dur" type="number" min="10" step="5" value="${v('dur')}"></div></div>
+ <h2>Pedidos de turno</h2><div class="f2"><div><label for="can">Anticipación mínima para pedir un turno (días)</label><input id="can" name="antic" type="number" min="0" max="90" value="${v('antic')}"></div></div>
  <h2>Seña</h2><div class="f2"><div><label for="cs">Monto de la seña (0 = sin seña)</label><input id="cs" name="sena" type="number" min="0" step="500" value="${v('sena')}"></div>
  <div><label for="ca">Alias o CBU</label><input id="ca" name="alias" value="${v('alias')}"></div>
  <div><label for="cti">A nombre de</label><input id="cti" name="titular" value="${v('titular')}"></div>
@@ -518,7 +537,7 @@ function render(){
  for(const b of $('#sw').children)b.setAttribute('aria-pressed',b.dataset.r===r);
  const tabs=r==='od'?TABS_OD.filter(t=>puede(t[2])):TABS[r];if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  if(r==='pac'&&!S.me&&S.got.me&&!S.forced){S.forced=1;S.tab='ficha'}
- const badge={agenda:turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).reduce((a,p)=>a+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0),turno:proximo()?.estado==='reservado'?1:0};
+ const badge={agenda:turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).reduce((a,p)=>a+(p.sol||[]).filter(x=>x.estado==='pendiente').length,0)+Object.values(S.perfiles).reduce((a,p)=>a+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0),turno:proximo()?.estado==='reservado'?1:0};
  $('#nav').innerHTML=tabs.map(([k,l])=>`<a href="#${k}" data-a="tab" data-t="${k}" ${S.tab===k?'aria-current="page"':''}>${svg(k)}${l}${badge[k]?`<b>${badge[k]}</b>`:''}</a>`).join('');
  const V={abrir:vAbrir,inicio:vPacInicio,turno:vPacTurno,trat:vPacTrat,pagos:()=>`<h1>Pagos</h1>`+vPagos(S.myTrat,S.myPagos,S.me?.avisos,0),ficha:vPacFicha,agenda:vAgenda,pacientes:vPacientes,planilla:vPlanilla,ajustes:vAjustes};
  let h=V[S.tab]();
@@ -616,6 +635,16 @@ const A={
  tab:el=>{S.tab=el.dataset.t;cerrarPac();S.q='';render();scrollTo(0,0)},
  role:el=>{S.role=el.dataset.r;S.tab='';S.pid=null;render()},
  pday:el=>{S.pick.f=el.dataset.f;render()},
+ solcancel:async el=>{if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo';return}
+  await guardar(()=>db.doc('pacientes/'+S.uid).update({sol:(S.me.sol||[]).filter(x=>x.id!==el.dataset.id)}),'Pedido retirado')},
+ solok:async el=>{const pid=el.dataset.p,x=(S.perfiles[pid]?.sol||[]).find(y=>y.id===el.dataset.id);if(!x)return;el.disabled=true;
+  const id=idTurno(x.fecha,x.hora),ref=db.doc('turnos/'+id);
+  const ok=await guardar(async()=>{const l=await ref.acquire({holder:S.uid,ttlMs:8000});if(!l.acquired)throw new Error('Ese horario se está ocupando. Probá de nuevo.');
+   const sn=await ref.get();if(sn.exists&&sn.data()?.p)throw new Error('Ese horario ya está ocupado. Rechazá el pedido y proponé otro.');
+   await ref.set({p:pid,fecha:x.fecha,hora:x.hora,motivo:x.motivo||'Consulta',estado:cfg().sena>0?'reservado':'confirmado',creado:Date.now(),por:S.uid,sol:x.id});
+   await db.doc('pacientes/'+pid).update({sol:(S.perfiles[pid].sol||[]).map(y=>y.id===x.id?{...y,estado:'aceptada',resp:''}:y)})},'Turno dado: el paciente recibe el aviso');
+  if(ok)audit('Aceptó','Pedido de turno',pid,`${fCorta(x.fecha)} ${x.hora}`);else el.disabled=false},
+ solno:el=>{const pid=el.dataset.p,id=el.dataset.id;modal('Responder pedido',`<form data-form="solno" data-p="${esc(pid)}" data-id="${esc(id)}"><label for="sr">Mensaje para el paciente (opcional)</label><input id="sr" name="resp" placeholder="Ej.: ese día no atiendo, te puedo dar el jueves a las 10"><div class="row" style="margin-top:12px"><button class="btn del" type="submit">Rechazar pedido</button></div></form>`)},
  psec:el=>{S.psec=el.dataset.s;render()},
  quick:el=>{S.pick={f:el.dataset.f,h:el.dataset.h,hf:el.dataset.f};S.tab='turno';render();scrollTo(0,0)},
  oday:el=>{S.oday=el.dataset.f;render()},
@@ -703,12 +732,19 @@ document.addEventListener('change',async e=>{
  }
 });
 const F={
+ solno:async fm=>{const pid=fm.dataset.p,id=fm.dataset.id,resp=String(new FormData(fm).get('resp')||'').trim();
+  if(await guardar(()=>db.doc('pacientes/'+pid).update({sol:(S.perfiles[pid]?.sol||[]).map(y=>y.id===id?{...y,estado:'rechazada',resp}:y)}),'Pedido respondido')){audit('Rechazó','Pedido de turno',pid,resp);close()}},
+ sol:async fm=>{const fd=new FormData(fm),f=String(fd.get('fecha')||''),h=String(fd.get('hora')||'');
+  if(!f||!h)return toast('Elegí día y horario.');if(f<minSol())return toast(`El pedido tiene que ser con al menos ${+cfg().antic||10} días de anticipación (desde el ${fCorta(minSol())}).`);
+  if(!S.me)return toast('Primero completá tu ficha.');
+  const x={id:uid8(),fecha:f,hora:h,motivo:String(fd.get('motivo')||''),nota:String(fd.get('nota')||'').trim(),estado:'pendiente',creado:Date.now()};
+  if(await guardar(()=>db.doc('pacientes/'+S.uid).update({sol:[...(S.me.sol||[]),x]}),'Pedido enviado. Te avisamos cuando responda.')){delete S.draft.sol;document.activeElement?.blur();render()}},
  ficha:async fm=>{const fd=new FormData(fm),d={};for(const k of['nom','ape','dni','nac','alergias','medic','otras','motivo'])d[k]=String(fd.get(k)||'').trim();d.nombre=(d.nom+' '+d.ape).trim();d.enf=fd.getAll('enf');
   const ref=db.doc('pacientes/'+S.uid);
   const ok=await guardar(async()=>{if(S.me){const b={...S.me};delete b.tel;delete b.mail;await ref.set({...b,...d,editado:Date.now()})}else await ref.set({...d,avisos:[],creado:Date.now()})},'Ficha guardada');
   if(ok){delete S.draft.ficha;document.activeElement?.blur();if(!proximo()&&role()==='pac')S.tab='turno';render()}},
  cfg:async fm=>{const fd=new FormData(fm),c=cfg(),n={...(S.cfg||{})};
-  for(const k of['nombre','dir','tel','alias','titular','mp'])n[k]=String(fd.get(k)||'').trim();n.dur=Math.max(10,num(fd.get('dur'))||30);n.semanal=fd.get('semanal')?1:0;n.desde=fd.get('desde')||'08:00';n.hasta=fd.get('hasta')||'21:00';n.sena=Math.max(0,num(fd.get('sena')));
+  for(const k of['nombre','dir','tel','alias','titular','mp'])n[k]=String(fd.get(k)||'').trim();n.dur=Math.max(10,num(fd.get('dur'))||30);n.antic=Math.max(0,Math.min(90,num(fd.get('antic'))));n.semanal=fd.get('semanal')?1:0;n.desde=fd.get('desde')||'08:00';n.hasta=fd.get('hasta')||'21:00';n.sena=Math.max(0,num(fd.get('sena')));
   n.dias={};for(const i of[0,1,2,3,4,5,6])n.dias[i]={on:fd.get('d'+i+'on')?1:0,a:fd.get('d'+i+'a')||'',b:fd.get('d'+i+'b')||'',c:fd.get('d'+i+'c')||'',d:fd.get('d'+i+'d')||''};
   n.staff=c.staff;n.roles=c.roles||{};if(n.mp&&!okUrl(n.mp)){toast('El link de pago tiene que empezar con https://');return}
   if(await guardar(()=>db.doc('clinica/config').set(n),'Ajustes guardados')){audit('Editó','Ajustes del consultorio','','');delete S.draft.cfg;document.activeElement?.blur();render()}},
@@ -756,7 +792,7 @@ function subPerfiles(){
  if(subPerf||!isStaff())return;let first=true;
  subPerf=db.collection('pacientes').onSnapshot(q=>{
   const prev=S.perfiles;S.perfiles={};for(const d of q.docs)S.perfiles[d.id]=d.data();
-  if(!first){for(const[id,p]of Object.entries(S.perfiles)){const nuevos=(p.avisos||[]).filter(a=>a.estado==='enviado'&&!(prev[id]?.avisos||[]).some(b=>b.id===a.id));if(nuevos.length&&role()==='od')alarma('Pago informado',`${p.nombre||'Un paciente'} informó ${money(nuevos[0].monto)}`);if(!prev[id]&&role()==='od')toast('Nuevo paciente: '+(p.nombre||''))}}
+  if(!first){for(const[id,p]of Object.entries(S.perfiles)){const ns=(p.sol||[]).filter(x=>x.estado==='pendiente'&&!(prev[id]?.sol||[]).some(y=>y.id===x.id));if(ns.length&&role()==='od')alarma('Pedido de turno',`${p.nombre||'Un paciente'} pide el ${fCorta(ns[0].fecha)} a las ${ns[0].hora}`);const nuevos=(p.avisos||[]).filter(a=>a.estado==='enviado'&&!(prev[id]?.avisos||[]).some(b=>b.id===a.id));if(nuevos.length&&role()==='od')alarma('Pago informado',`${p.nombre||'Un paciente'} informó ${money(nuevos[0].monto)}`);if(!prev[id]&&role()==='od')toast('Nuevo paciente: '+(p.nombre||''))}}
   first=false;render()},onErr);
 }
 async function boot(hot){
@@ -781,7 +817,7 @@ async function boot(hot){
   if(!q.metadata.fromCache)firstT=false;S.got.turnos=1;
   if(S.redrawPick&&$('#mpk'))S.redrawPick();render();recordar()},e=>{S.got.turnos=1;onErr(e);render()});
  if(S.uid){
-  db.doc('pacientes/'+S.uid).onSnapshot(s=>{S.me=s.exists?s.data():null;if(!s.metadata.fromCache)S.got.me=1;render()},onErr);
+  db.doc('pacientes/'+S.uid).onSnapshot(s=>{const old=S.me;S.me=s.exists?s.data():null;if(old&&S.me&&role()==='pac')for(const x of S.me.sol||[]){const o=(old.sol||[]).find(y=>y.id===x.id);if(o&&o.estado==='pendiente'&&x.estado!=='pendiente')x.estado==='aceptada'?alarma('Pedido aceptado',`Tenés turno el ${fLarga(x.fecha)} a las ${x.hora}`):alarma('Respuesta a tu pedido',x.resp||'Ese horario no se pudo; elegí otro.')}if(!s.metadata.fromCache)S.got.me=1;render()},onErr);
   let firstTr=true;
   db.collection(`historia/${S.uid}/trat`).onSnapshot(q=>{const n=porFecha(docs(q));if(!firstTr&&role()==='pac'&&n.length>S.myTrat.length)alarma('Nuevo tratamiento','Ya podés ver el detalle de tu consulta');if(!q.metadata.fromCache)firstTr=false;S.myTrat=n;render()},onErr);
   db.collection(`historia/${S.uid}/pagos`).onSnapshot(q=>{S.myPagos=docs(q);render()},onErr);
