@@ -561,7 +561,7 @@ function presTexto(x,pid){const c=cfg(),pc=Number.isFinite(+c.interes)?+c.intere
 function presList(ls,od,pid){if(!ls.length)return '';
  return `<h2>Presupuestos</h2>`+ls.map(x=>`<div class="card"><div class="row"><h3 class="grow">${esc(x.items.map(i=>i.d).join(' + '))}</h3><b>${money(x.total)}</b></div>
  <p class="sm mute">${esc(fCorta(x.fecha))} · válido hasta ${esc(fCorta(presVence(x)))}${x.cuotas>0?` · ${x.anticipo?'anticipo '+money(x.anticipo)+' + ':''}${x.cuotas} cuotas de ${money(presCuota(x))}`:' · contado'}${x.estado==='aceptado'?' · <b style="color:var(--ok)">Aceptado</b>':x.estado==='rechazado'?' · No aceptado':''}</p>
- <div class="row"><button class="btn s alt" data-a="presver" data-id="${esc(x.id)}" data-p="${esc(pid||'')}">Ver y enviar</button><button class="btn s line" data-a="prespdf" data-id="${esc(x.id)}" data-p="${esc(pid||'')}">PDF para imprimir</button></div></div>`).join('');}
+ <div class="row"><button class="btn s alt" data-a="presver" data-id="${esc(x.id)}" data-p="${esc(pid||'')}">Ver y enviar</button><button class="btn s line" data-a="presimg" data-id="${esc(x.id)}" data-p="${esc(pid||'')}">Descargar imagen</button></div></div>`).join('');}
 function presRow(i){return `<div class="pit f2" style="grid-template-columns:minmax(0,1fr) 130px 44px;gap:8px;align-items:end"><div><label>Tratamiento</label><input name="pd" list="tlist2" value="${esc(i.d||'')}" required placeholder="Ej.: Arreglo pieza 16"></div><div><label>Precio</label><input name="pp" type="number" min="0" step="100" value="${esc(i.p??'')}" required></div><button type="button" class="x" data-a="presdel" aria-label="Quitar">×</button></div>`}
 function presCalc(){const f=$('#modal form[data-form=pres]');if(!f)return;const tot=[...f.querySelectorAll('input[name=pp]')].reduce((a,x)=>a+num(x.value),0),an=num(f.anticipo.value),n=+f.cuotas.value;$('#ptot').textContent=`Total ${money(tot)}`+(n?` · ${n} cuota${n>1?'s':''} de ${money(Math.ceil(Math.max(0,tot-an)/n))}`:'')}
 function mPres(pid){
@@ -577,29 +577,44 @@ function mPres(pid){
 }
 function verPres(x,pid,od){
  const t=presTexto(x,pid);
- modal('Presupuesto',`<pre style="white-space:pre-wrap;font:15px/1.5 Figtree,sans-serif;background:var(--soft);padding:14px;border-radius:12px;margin:0">${esc(t)}</pre>
- <div class="row" style="margin-top:12px"><a class="btn acc" href="${esc('https://wa.me/?text='+encodeURIComponent(t))}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn alt" data-a="prespdf" data-id="${esc(x.id)}" data-p="${esc(pid)}">PDF para imprimir</button><button class="btn line" data-a="prescopy" data-id="${esc(x.id)}" data-p="${esc(pid)}">Copiar</button></div>
+ modal('Presupuesto '+presNum(x),`<div id="pimg" style="background:var(--soft);border-radius:12px;min-height:200px;display:flex;align-items:center;justify-content:center"><span class="sm mute">Armando la imagen…</span></div>
+ <div class="row" style="margin-top:12px"><button class="btn acc" data-a="presimg" data-id="${esc(x.id)}" data-p="${esc(pid)}">Descargar imagen</button><a class="btn alt" href="${esc('https://wa.me/?text='+encodeURIComponent(t))}" target="_blank" rel="noopener">Enviar texto por WhatsApp</a></div>
+ <p class="sm mute" style="margin-top:8px">Para mandarlo como imagen: descargala y adjuntala en el chat de WhatsApp del paciente. También se puede imprimir desde la galería.</p>
  ${od?`<div class="row" style="margin-top:10px"><button class="btn s" data-a="mtrat" data-p="${esc(pid)}" data-pre="${esc(x.id)}">Aceptado: cargar como tratamiento</button><button class="btn s line" data-a="presok" data-p="${esc(pid)}" data-id="${esc(x.id)}" data-e="aceptado">Marcar aceptado</button><button class="btn s del" data-a="presok" data-p="${esc(pid)}" data-id="${esc(x.id)}" data-e="rechazado">No aceptado</button></div>`:''}`);
+ presImg(x,pid).then(b=>{const w=$('#pimg');if(!w||!b)return;const u=URL.createObjectURL(b);w.innerHTML='';const im=new Image();im.src=u;im.alt='Imagen del presupuesto';im.className='bigimg';w.append(im)}).catch(()=>{const w=$('#pimg');if(w)w.innerHTML=`<pre style="white-space:pre-wrap;padding:14px;margin:0">${esc(t)}</pre>`});
 }
-let jsPDFp=null;
-const cargarPDF=()=>jsPDFp||(jsPDFp=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>ok(window.jspdf.jsPDF);sc.onerror=()=>{jsPDFp=null;ko(new Error('pdf'))};document.head.append(sc)}));
-async function presPDF(x,pid){
- const J=await cargarPDF(),d=new J({unit:'mm',format:'a4'}),c=cfg(),W=210,pc=Number.isFinite(+c.interes)?+c.interes:1;
- const tx=s=>String(s??'').normalize('NFC');
- d.setFillColor(59,63,216);d.rect(0,0,W,38,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(20);d.text(tx(c.nombre),16,18);
- d.setFont('helvetica','normal');d.setFontSize(11);d.text(tx([c.dir,c.tel].filter(Boolean).join('  ·  ')||'Consultorio odontológico'),16,27);
- d.setFontSize(13);d.setFont('helvetica','bold');d.text('PRESUPUESTO',W-16,18,{align:'right'});d.setFont('helvetica','normal');d.setFontSize(10);d.text(tx('Fecha '+fCorta(x.fecha)),W-16,26,{align:'right'});
- d.setTextColor(27,24,48);let y=52;d.setFontSize(11);d.text(tx('Paciente: '+nombre(pid)),16,y);const pf=S.perfiles[pid]||(pid===S.uid?S.me:null)||{};if(pf.dni)d.text(tx('DNI '+pf.dni),W-16,y,{align:'right'});
- y+=12;d.setFillColor(243,241,251);d.rect(16,y-6,W-32,10,'F');d.setFont('helvetica','bold');d.text('Tratamiento',20,y);d.text('Precio',W-20,y,{align:'right'});d.setFont('helvetica','normal');y+=10;
- for(const i of x.items){const ls=d.splitTextToSize(tx(i.d),W-80);d.text(ls,20,y);d.text(tx(money(i.p)),W-20,y,{align:'right'});y+=ls.length*6+3;d.setDrawColor(228,225,238);d.line(16,y-4,W-16,y-4)}
- y+=4;d.setFont('helvetica','bold');d.setFontSize(14);d.text('TOTAL',20,y);d.text(tx(money(x.total)),W-20,y,{align:'right'});y+=12;
- d.setFontSize(11);d.text('Forma de pago',16,y);d.setFont('helvetica','normal');y+=7;
- const fp=x.cuotas>0?`${x.anticipo?'Anticipo de '+money(x.anticipo)+' y ':''}${x.cuotas} cuota${x.cuotas>1?'s':''} mensual${x.cuotas>1?'es':''} de ${money(presCuota(x))}. Las cuotas se pagan del 1 al 10 de cada mes; después del 10 se suma un recargo de ${pc}% por día de atraso sobre la cuota.`:`Contado${x.anticipo?', con anticipo de '+money(x.anticipo):''}.`;
- const fl=d.splitTextToSize(tx(fp),W-32);d.text(fl,16,y);y+=fl.length*6+6;
- if(x.notas){d.setFont('helvetica','bold');d.text('Notas',16,y);d.setFont('helvetica','normal');y+=7;const nl=d.splitTextToSize(tx(x.notas),W-32);d.text(nl,16,y);y+=nl.length*6+6}
- d.setTextColor(93,88,114);d.setFontSize(10);d.text(tx(`Presupuesto válido hasta el ${fCorta(presVence(x))}.`),16,Math.max(y+4,262));
- d.setDrawColor(27,24,48);d.line(W-86,276,W-16,276);d.text(tx(c.nombre),W-51,282,{align:'center'});
- return d.output('blob');
+const presNum=x=>'P-'+String(x.fecha).replace(/-/g,'').slice(2)+'-'+String(x.id||'').slice(-4).toUpperCase();
+async function presImg(x,pid){
+ const c=cfg(),W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),pc=Number.isFinite(+c.interes)?+c.interes:1;
+ try{await Promise.all(['400','700','800'].map(w=>document.fonts.load(w+' 40px Figtree')))}catch(e){}
+ const F=(w,sz)=>g.font=`${w} ${sz}px Figtree,Arial,sans-serif`;
+ const wrap=(t,x0,y,maxW,lh)=>{const ws=String(t).split(/\s+/);let line='';for(const w of ws){const tst=line?line+' '+w:w;if(g.measureText(tst).width>maxW&&line){g.fillText(line,x0,y);y+=lh;line=w}else line=tst}if(line){g.fillText(line,x0,y);y+=lh}return y};
+ const M=80,ink='#1b1830',mute='#5d5872',br='#3b3fd8',soft='#f3f1fb',line='#d9d5ea';
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ g.fillStyle=br;g.fillRect(0,0,W,230);
+ g.fillStyle='#fff';g.save();g.translate(M,62);g.scale(1.6,1.6);g.fill(new Path2D('M32 12c-6-5-17-5-21 3-4 8 0 15 2 22 2 6 2 15 7 15 4 0 5-7 7-12 1-3 3-4 5-4s4 1 5 4c2 5 3 12 7 12 5 0 5-9 7-15 2-7 6-14 2-22-4-8-15-8-21-3z'));g.restore();
+ F(800,46);g.fillText(c.nombre,M+125,118);F(400,26);g.fillStyle='#d9daff';g.fillText([c.dir,c.tel].filter(Boolean).join('  ·  ')||'Consultorio odontológico',M+125,160);
+ g.textAlign='right';g.fillStyle='#fff';F(800,44);g.fillText('PRESUPUESTO',W-M,108);F(400,26);g.fillText('N° '+presNum(x),W-M,148);g.fillText('Fecha '+fCorta(x.fecha),W-M,184);g.textAlign='left';
+ let y=300;const pf=S.perfiles[pid]||(pid===S.uid?S.me:null)||{};
+ g.fillStyle=soft;g.fillRect(M,y-50,W-2*M,120);g.fillStyle=mute;F(700,22);g.fillText('PACIENTE',M+30,y-12);g.fillStyle=ink;F(700,34);g.fillText(nombre(pid),M+30,y+32);
+ F(400,24);g.fillStyle=mute;g.textAlign='right';g.fillText([pf.dni?'DNI '+pf.dni:'',pf.nac?'Nac. '+fCorta(pf.nac):''].filter(Boolean).join('   ·   '),W-M-30,y+30);g.textAlign='left';
+ y+=150;g.fillStyle=br;g.fillRect(M,y-40,W-2*M,60);g.fillStyle='#fff';F(700,24);g.fillText('Detalle',M+24,y);g.textAlign='right';g.fillText('Importe',W-M-24,y);g.textAlign='left';y+=62;
+ F(400,28);for(const it of x.items){g.fillStyle=ink;const y0=y;y=wrap(it.d,M+24,y,W-2*M-300,38);g.textAlign='right';F(700,28);g.fillText(money(it.p),W-M-24,y0);F(400,28);g.textAlign='left';g.strokeStyle=line;g.lineWidth=2;g.beginPath();g.moveTo(M,y-12);g.lineTo(W-M,y-12);g.stroke();y+=26}
+ y+=10;const bx=W-M-470;g.fillStyle=soft;g.fillRect(bx,y-34,470,x.anticipo||x.cuotas?190:80);
+ g.fillStyle=ink;F(800,36);g.fillText('TOTAL',bx+24,y+18);g.textAlign='right';g.fillText(money(x.total),W-M-24,y+18);g.textAlign='left';
+ F(400,24);g.fillStyle=mute;let yy=y+70;
+ if(x.anticipo){g.fillText('Anticipo',bx+24,yy);g.textAlign='right';g.fillText(money(x.anticipo),W-M-24,yy);g.textAlign='left';yy+=38}
+ if(x.cuotas){g.fillText(`${x.cuotas} cuota${x.cuotas>1?'s':''} de`,bx+24,yy);g.textAlign='right';g.fillText(money(presCuota(x)),W-M-24,yy);g.textAlign='left'}
+ y+=(x.anticipo||x.cuotas?210:110);
+ g.fillStyle=ink;F(700,28);g.fillText('Forma de pago',M,y);y+=42;F(400,26);g.fillStyle=ink;
+ y=wrap(x.cuotas>0?`${x.anticipo?'Anticipo de '+money(x.anticipo)+' y ':''}${x.cuotas} cuota${x.cuotas>1?'s':''} mensual${x.cuotas>1?'es':''} de ${money(presCuota(x))}. Las cuotas se pagan del 1 al 10 de cada mes; después del 10 se suma un recargo de ${pc}% por día de atraso sobre la cuota.`:`Contado${x.anticipo?', con anticipo de '+money(x.anticipo):''}.`,M,y,W-2*M,38);
+ if(c.alias){y+=6;g.fillStyle=mute;g.fillText('Alias para transferir: '+c.alias+(c.titular?' · a nombre de '+c.titular:''),M,y);y+=38}
+ if(x.notas){y+=24;g.fillStyle=ink;F(700,28);g.fillText('Notas',M,y);y+=42;F(400,26);y=wrap(x.notas,M,y,W-2*M,38)}
+ const fy=H-230;g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.moveTo(W-M-420,fy);g.lineTo(W-M,fy);g.stroke();
+ g.fillStyle=ink;F(700,26);g.textAlign='center';g.fillText(c.nombre,W-M-210,fy+40);g.textAlign='left';
+ g.fillStyle=mute;F(400,24);g.fillText(`Válido hasta el ${fCorta(presVence(x))}.`,M,fy+10);
+ g.fillStyle=br;g.fillRect(0,H-90,W,90);g.fillStyle='#fff';F(700,24);g.textAlign='center';g.fillText('Documento no válido como factura',W/2,H-38);g.textAlign='left';
+ return await new Promise(r=>cv.toBlob(r,'image/png'));
 }
 
 /* ---------- render ---------- */
@@ -732,7 +747,7 @@ const A={
  solno:el=>{const pid=el.dataset.p,id=el.dataset.id;modal('Responder pedido',`<form data-form="solno" data-p="${esc(pid)}" data-id="${esc(id)}"><label for="sr">Mensaje para el paciente (opcional)</label><input id="sr" name="resp" placeholder="Ej.: ese día no atiendo, te puedo dar el jueves a las 10"><div class="row" style="margin-top:12px"><button class="btn del" type="submit">Rechazar pedido</button></div></form>`)},
  mpres:el=>{const pid=el.dataset.p;if(S.pid!==pid)abrirPac(pid);mPres(pid)},
  presver:el=>{const x=(S.pid?S.ppres:S.mypres).find(y=>y.id===el.dataset.id);if(x)verPres(x,el.dataset.p||S.uid,!!S.pid&&role()==='od')},
- prespdf:async el=>{const x=(S.pid?S.ppres:S.mypres).find(y=>y.id===el.dataset.id);if(!x)return;el.disabled=true;try{const b=await presPDF(x,el.dataset.p||S.uid);if(await bajar(`presupuesto-${String(nombre(el.dataset.p||S.uid)).replace(/[^\wáéíóúñ]+/gi,'-')}-${x.fecha}.pdf`,b)&&role()==='od')audit('Exportó','Presupuesto',el.dataset.p,money(x.total))}catch(e){console.error(e);toast('No se pudo armar el PDF.')}el.disabled=false},
+ presimg:async el=>{const x=(S.pid?S.ppres:S.mypres).find(y=>y.id===el.dataset.id);if(!x)return;el.disabled=true;try{const b=await presImg(x,el.dataset.p||S.uid);if(await bajar(`presupuesto-${presNum(x)}-${String(nombre(el.dataset.p||S.uid)).replace(/[^\wáéíóúñ]+/gi,'-')}.png`,b)){toast('Imagen guardada: mandala por WhatsApp o imprimila');if(role()==='od')audit('Exportó','Presupuesto',el.dataset.p,money(x.total))}}catch(e){console.error(e);toast('No se pudo armar la imagen.')}el.disabled=false},
  prescopy:async el=>{const x=(S.pid?S.ppres:S.mypres).find(y=>y.id===el.dataset.id);if(!x)return;try{await navigator.clipboard.writeText(presTexto(x,el.dataset.p||S.uid));toast('Presupuesto copiado')}catch(e){toast('No se pudo copiar.')}},
  presok:async el=>{const pid=el.dataset.p,id=el.dataset.id;if(await guardar(()=>db.doc(`historia/${pid}/presup/${id}`).update({estado:el.dataset.e}),el.dataset.e==='aceptado'?'Marcado como aceptado':'Marcado como no aceptado'))audit('Cambió','Presupuesto',pid,el.dataset.e)},
  presadd:()=>{const w=$('#pitems');if(!w)return;w.insertAdjacentHTML('beforeend',presRow({}));w.lastElementChild.querySelector('input').focus()},
