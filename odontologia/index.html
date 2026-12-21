@@ -195,6 +195,7 @@ const tStart=t=>at(t.fecha,t.hora);
 const activo=t=>['reservado','sena','confirmado'].includes(t.estado);
 const myTurnos=()=>turnosArr().filter(t=>t.p===S.uid);
 const proximo=()=>myTurnos().find(t=>activo(t)&&tStart(t)>Date.now()-60*60e3);
+const MAXT=2,misActivos=()=>myTurnos().filter(t=>activo(t)&&tStart(t)>Date.now()-60*60e3);
 const nombre=pid=>S.perfiles[pid]?.nombre||(pid===S.uid&&S.me?.nombre)||'Paciente sin ficha';
 
 /* ---------- toast + sonido ---------- */
@@ -284,22 +285,33 @@ function tratCard(t,pagos,od,pid){
 function vPacInicio(){
  const c=cfg(),t=proximo(),me=S.me;
  let h=`<h1>Hola${me?.nombre?', '+esc(me.nombre.split(' ')[0]):''}</h1>`;
+ /* 1. próximo turno */
  if(t){const st=t.estado;h+=`<div class="hero">${TOOTH}<div class="row"><span class="chip ${st}">${ESTADOS[st]}</span></div>
-  <p class="mute" style="margin:10px 0 0">Tu próximo turno</p><div class="big">${esc(fLarga(t.fecha))}</div><p style="font-size:22px;font-weight:700;margin:0 0 4px">${esc(t.hora)} hs · ${esc(t.motivo||'')}</p>
+  <p class="mute" style="margin:10px 0 0">Próximo turno</p><div class="big">${esc(fLarga(t.fecha))}</div><p style="font-size:22px;font-weight:700;margin:0 0 4px">${esc(t.hora)} hs · ${esc(t.motivo||'')}</p>
   <p class="mute">${esc(c.nombre)}${c.dir?' · '+esc(c.dir):''}</p>
-  <div class="row" style="margin-top:12px"><button class="btn w" data-a="ics" data-id="${esc(t.id)}">Agregar a mi calendario</button><a class="btn ghost" href="${gcal(t)}" target="_blank" rel="noopener">Google Calendar</a></div></div>`;
-  h+=senaBox(t);
-  h+=`<div class="card"><h3>Recordatorios con sonido</h3><p class="sm mute">Mientras la app esté abierta suena un aviso el día anterior, 3 horas, 1 hora y 15 minutos antes. Para que te avise con la app cerrada, agregá el turno a tu calendario.</p>
-  <div class="row"><button class="btn alt" data-a="avisos">${lsGet('avisos')?'Avisos activados · probar sonido':'Activar avisos sonoros'}</button>
-  <button class="btn del" data-a="cancelar" data-id="${esc(t.id)}">Cancelar turno</button></div></div>`;
- }else{const pr=proxDias().find(d=>d.libres);const hs=pr?slotsDe(pr.f).filter(x=>libre(pr.f,x)):[];
-  h+=`<div class="hero">${TOOTH}<p class="mute" style="margin:0">${pr?(pr.f===today()?'Turnos libres para hoy':'Próximos turnos libres'):'No tenés turnos pedidos'}</p><div class="big">${pr?esc(pr.f===today()?'Hoy, '+fLarga(pr.f).split(' ').slice(1).join(' '):fLarga(pr.f)):'Sacá tu turno'}</div>
-  ${pr?`<p class="mute">Tocá el horario que querés y confirmalo.</p><div class="row" style="position:relative;margin-top:10px">${hs.map(x=>`<button class="btn w" data-a="quick" data-f="${pr.f}" data-h="${x}">${x}</button>`).join('')}</div><div class="row" style="position:relative;margin-top:10px"><button class="btn ghost" data-a="tab" data-t="turno">Ver otros días</button></div>`:`<p class="mute">Cuando la odontóloga abra turnos te aparecen acá.</p><div class="row" style="margin-top:10px"><button class="btn w" data-a="tab" data-t="turno">Ver turnos</button></div>`}</div>`}
+  <div class="row" style="position:relative;margin-top:12px"><button class="btn w" data-a="ics" data-id="${esc(t.id)}">Agregar a mi calendario</button><a class="btn ghost" href="${gcal(t)}" target="_blank" rel="noopener">Google Calendar</a><button class="btn ghost" data-a="cancelar" data-id="${esc(t.id)}">Cancelar turno</button></div></div>`;
+ }else h+=`<div class="card"><p class="mute sm" style="margin:0">Próximo turno</p><h3 style="font-size:22px">No tenés turnos pedidos</h3></div>`;
+ /* 2. saldo pendiente */
+ const ds=S.myTrat.map(x=>({x,pl:plan(x,S.myPagos)})).filter(o=>o.pl.saldo>0);
+ const sal=ds.reduce((a,o)=>a+o.pl.saldo,0),mora=ds.reduce((a,o)=>a+o.pl.mora,0),venc=ds.reduce((a,o)=>a+o.pl.deuda,0);
+ const prox=ds.map(o=>o.pl).filter(p=>p.prox&&!p.venc).sort((a,b)=>a.prox.localeCompare(b.prox))[0];
+ h+=`<div class="card ${venc?'pend':''}"><p class="mute sm" style="margin:0">Saldo pendiente</p>`;
+ if(!ds.length)h+=`<h3 style="font-size:22px">No tenés saldo pendiente</h3></div>`;
+ else{h+=`<div class="row" style="align-items:baseline"><b style="font-size:36px;line-height:1.1">${money(sal+mora)}</b>${mora?`<span class="sm" style="color:var(--acc2)">incluye ${money(mora)} de recargo</span>`:''}</div>
+  ${venc?`<p class="alert sm">Tenés ${money(venc)} vencido${mora?` + ${money(mora)} de recargo`:''}.</p>`:prox?`<p class="sm mute">Próxima cuota ${money(prox.cuota)} · vence ${esc(fCorta(prox.prox))}</p>`:''}
+  ${ds.length>1?`<p class="sm mute">${ds.map(o=>esc(o.x.titulo)+' '+money(o.pl.saldo)).join(' · ')}</p>`:`<p class="sm mute">${esc(ds[0].x.titulo)}${ds[0].pl.n?` · cuota ${Math.min(ds[0].pl.pagas+1,ds[0].pl.n)} de ${ds[0].pl.n}`:''}</p>`}
+  <div class="row" style="margin-top:8px"><button class="btn acc" data-a="mavisopago" data-t="${esc(ds[0].x.id)}">${venc?'Pagar lo vencido':ds[0].pl.n?'Pagar cuota':'Pagar'}</button><button class="btn alt" data-a="mavisopago" data-t="${esc(ds[0].x.id)}" data-parcial="1">Pago parcial</button><button class="btn line" data-a="tab" data-t="pagos">Ver detalle</button></div></div>`}
+ /* 3. sacar nuevo turno */
+ const act=misActivos();
+ if(act.length<MAXT){const pr=proxDias().find(d=>d.libres);const hs=pr?slotsDe(pr.f).filter(x=>libre(pr.f,x)):[];
+  h+=`<div class="card"><p class="mute sm" style="margin:0">Sacar nuevo turno</p>`+(pr?`<h3 style="font-size:20px">${esc(pr.f===today()?'Hoy, '+fLarga(pr.f).split(' ').slice(1).join(' '):fLarga(pr.f))}</h3>
+  <div class="row" style="margin-top:8px">${hs.map(x=>`<button class="btn alt" data-a="quick" data-f="${pr.f}" data-h="${x}">${x}</button>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="btn line" data-a="tab" data-t="turno">Ver otros días o pedir uno especial</button></div>`:`<p class="sm mute">Ahora no hay horarios libres. Podés pedir un día y horario en particular.</p><button class="btn line" data-a="tab" data-t="turno">Pedir un turno</button>`)+`</div>`}
+ /* resto */
+ if(t)h+=senaBox(t);
  const pe=(S.me?.estudios||[]).filter(e=>e.estado==='pedido');
  if(pe.length)h+=`<div class="card pend"><h3>La odontóloga te pidió ${pe.length>1?'estudios':'un estudio'}</h3><p>${pe.map(e=>esc(e.tipo)).join(' · ')}</p><button class="btn s acc" data-a="tab" data-t="trat">Subirlo ahora</button></div>`;
- const deudas=S.myTrat.map(x=>({x,pl:plan(x,S.myPagos)})).filter(o=>o.pl.saldo>0);
- if(deudas.length){h+=`<h2>Tus pagos</h2>`+deudas.map(({x,pl})=>`<div class="card"><div class="row"><h3 class="grow">${esc(x.titulo)}</h3><b>${money(pl.saldo)}</b></div><div class="bar"><i style="width:${pl.pct}%"></i></div><p class="sm mute">${pl.n?`Cuota ${Math.min(pl.pagas+1,pl.n)} de ${pl.n} · ${money(pl.cuota)}`:'Saldo pendiente'}${pl.prox?' · vence '+esc(fCorta(pl.prox)):''}</p>${moraTxt(pl)}<button class="btn s alt" data-a="mavisopago" data-t="${esc(x.id)}">Informar un pago</button></div>`).join('')+reglaMora(S.myTrat)}
- const ult=S.myTrat[0];if(ult)h+=`<h2>Último tratamiento</h2>`+tratCard(ult,S.myPagos);
+ if(t)h+=`<div class="card"><h3>Recordatorios con sonido</h3><p class="sm mute">Con la app abierta suena un aviso el día anterior, 3 horas, 1 hora y 15 minutos antes. Para que te avise con la app cerrada, agregá el turno a tu calendario.</p><button class="btn s alt" data-a="avisos">${lsGet('avisos')?'Avisos activados · probar sonido':'Activar avisos sonoros'}</button></div>`;
  return h;
 }
 function gcal(t){const c=cfg(),s=at(t.fecha,t.hora),e=new Date(s.getTime()+(+c.dur||30)*60e3);let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
@@ -316,9 +328,11 @@ function vPacTurno(){
  const t=proximo();let h=`<h1>Turnos</h1>`;
  if(!S.me?.nombre)return h+`<div class="card"><h3>Primero completá tu ficha</h3><p class="mute">La odontóloga necesita tus datos y tu historia médica antes del primer turno.</p><button class="btn" data-a="tab" data-t="ficha">Completar ficha</button></div>`;
  if(t)h+=`<div class="card"><p class="mute sm" style="margin:0">Tu turno</p><h3 style="font-size:22px">${esc(fLarga(t.fecha))} · ${esc(t.hora)} hs</h3><span class="chip ${t.estado}">${ESTADOS[t.estado]}</span></div>`+senaBox(t)+`<div class="row"><button class="btn del" data-a="cancelar" data-id="${esc(t.id)}">Cancelar turno</button></div><p class="sm mute" style="margin-top:8px">Para cambiar el día, cancelá este turno y sacá otro.</p>`;
- else h+=`<p class="mute">Elegí el día y el horario que te quede cómodo.</p>`+picker({pac:1,p:S.uid})+solicitudBox();
- if(t)h+=misSolicitudes();
- const pas=myTurnos().filter(x=>x!==t).reverse();
+ const act=misActivos();
+ for(const x of act.slice(1))h+=`<div class="card"><p class="mute sm" style="margin:0">Otro turno</p><h3>${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</h3><div class="row"><span class="chip ${x.estado}">${ESTADOS[x.estado]}</span><button class="btn s del" data-a="cancelar" data-id="${esc(x.id)}">Cancelar</button></div></div>`+senaBox(x);
+ if(act.length<MAXT)h+=`<h2>${t?'Sacar otro turno':'Sacar turno'}</h2><p class="mute">Elegí el día y el horario que te quede cómodo.</p>`+picker({pac:1,p:S.uid})+solicitudBox();
+ else h+=misSolicitudes();
+ const pas=myTurnos().filter(x=>!act.includes(x)).reverse();
  if(pas.length)h+=`<h2>Historial de visitas</h2><div class="card list">${pas.map(x=>`<div class="it"><div class="grow"><b>${esc(fCorta(x.fecha))}</b> · ${esc(x.hora)} · ${esc(x.motivo||'')}</div><span class="chip ${x.estado}">${ESTADOS[x.estado]||esc(x.estado)}</span></div>`).join('')}</div>`;
  return h;
 }
@@ -681,13 +695,13 @@ function mPago(pid,tid){
  <label for="pc">Concepto</label><input id="pc" name="concepto" value="${pl&&pl.n?(pl.venc>1?`Cuotas ${pl.pagas+1} a ${pl.pagas+pl.venc}`:'Cuota '+Math.min(pl.pagas+1,pl.n)):'Pago'}">
  <div class="row" style="margin-top:14px"><button class="btn" type="submit">Guardar pago</button></div></form>`);
 }
-function mAvisoPago(tid){
+function mAvisoPago(tid,parcial){
  const ts=S.myTrat.filter(t=>plan(t,S.myPagos).saldo>0);const t=ts.find(x=>x.id===tid)||ts[0];const pl=t?plan(t,S.myPagos):null;const c=cfg();
- modal('Informar un pago',`<p class="sm">Transferí${c.alias?` al alias <b>${esc(c.alias)}</b>`:''} y subí el comprobante. La odontóloga lo confirma y se descuenta de tu saldo.</p>${okUrl(c.mp)?`<p><a class="btn s acc" href="${esc(c.mp)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a></p>`:''}<form data-form="aviso">
+ modal(parcial?'Pago parcial':'Informar un pago',`${parcial?`<p class="note sm">Pagá lo que puedas: se descuenta de tu saldo${pl?` (${money(pl.saldo)})`:''}.${pl?.mora?` Tenés ${money(pl.mora)} de recargo que podés sumar o pagar después.`:''}</p>`:''}<p class="sm">Transferí${c.alias?` al alias <b>${esc(c.alias)}</b>`:''} y subí el comprobante. La odontóloga lo confirma y se descuenta de tu saldo.</p>${okUrl(c.mp)?`<p><a class="btn s acc" href="${esc(c.mp)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a></p>`:''}<form data-form="aviso">
  <label for="at">Tratamiento</label><select id="at" name="trat">${ts.map(x=>`<option value="${esc(x.id)}" ${x===t?'selected':''}>${esc(x.titulo)} · saldo ${money(plan(x,S.myPagos).saldo)}</option>`).join('')}</select>
- <div class="f2"><div><label for="am">Monto</label><input id="am" name="monto" type="number" min="0" step="100" value="${pl?Math.min(Math.max(pl.deuda,pl.cuota)||pl.saldo,pl.saldo)||'':''}"></div><div><label for="ame">Medio</label><select id="ame" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>
- ${pl?.mora?`<div><label for="arc">Recargo por mora</label><input id="arc" name="recargo" type="number" min="0" value="${pl.mora}" readonly></div>`:''}</div>
- ${pl?moraTxt(pl):''}${pl?.mora?`<p class="sm"><b>Total a pagar: ${money(Math.min(Math.max(pl.deuda,pl.cuota),pl.saldo)+pl.mora)}</b></p>`:''}
+ <div class="f2"><div><label for="am">${parcial?'¿Cuánto vas a pagar?':'Monto'}</label><input id="am" name="monto" type="number" min="0" step="100" ${parcial?`max="${pl?.saldo||''}" placeholder="Ej.: 10000"`:''} value="${parcial?'':pl?Math.min(Math.max(pl.deuda,pl.cuota)||pl.saldo,pl.saldo)||'':''}"></div><div><label for="ame">Medio</label><select id="ame" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+ ${pl?.mora?`<div><label for="arc">Recargo por mora</label><input id="arc" name="recargo" type="number" min="0" value="${parcial?0:pl.mora}" ${parcial?'':'readonly'}></div>`:''}</div>
+ ${pl?moraTxt(pl):''}${pl?.mora&&!parcial?`<p class="sm"><b>Total a pagar: ${money(Math.min(Math.max(pl.deuda,pl.cuota),pl.saldo)+pl.mora)}</b></p>`:''}
  <label for="ac">Foto del comprobante</label><input id="ac" name="comp" type="file" accept="image/*">
  <div class="row" style="margin-top:14px"><button class="btn" type="submit">Enviar</button><span class="sm mute" id="ast"></span></div></form>`);
 }
@@ -768,7 +782,7 @@ const A={
  phora:el=>{S.pick.h=el.dataset.h;S.pick.hf=S.pick.f;render()},
  reservar:async el=>{
   const p=el.dataset.p,{f,h}=S.pick,mot=$('#pmot')?.value||'Consulta',pac=p===S.uid&&role()==='pac';
-  if(pac&&proximo())return toast('Ya tenés un turno pedido.');
+  if(pac&&misActivos().length>=MAXT)return toast(`Ya tenés ${MAXT} turnos pedidos. Cancelá uno para sacar otro.`);
   el.disabled=true;const id=idTurno(f,h),ref=db.doc('turnos/'+id);
   const ok=await guardar(async()=>{const l=await ref.acquire({holder:S.uid,ttlMs:8000});if(!l.acquired)throw new Error('Alguien está tomando ese horario. Elegí otro.');
    const s=await ref.get();if(s.exists&&s.data()?.p)throw new Error('Ese horario se acaba de ocupar. Elegí otro.');
@@ -796,7 +810,7 @@ const A={
  mpago:el=>{const pid=el.dataset.p;if(S.pid!==pid){abrirPac(pid);S.psec='pagos';setTimeout(()=>mPago(pid,el.dataset.t),700)}else mPago(pid,el.dataset.t)},
  mdar:el=>{S.pick={};const pid=el.dataset.p;modal('Dar turno a '+nombre(pid),`<div id="mpk"></div>`);const draw=()=>{const x=$('#mpk');if(x)x.innerHTML=picker({pac:0,p:pid})};draw();S.redrawPick=draw},
  mficha:el=>{const p=S.perfiles[el.dataset.p]||{};audit('Vio','Ficha médica',el.dataset.p);modal('Ficha médica',`<p class="sm mute">${esc(p.nombre||'')}</p><div class="sm">${[['DNI',p.dni],['Nacimiento',fCorta(p.nac)],['Alergias',p.alergias],['Medicación',p.medic],['Antecedentes',(p.enf||[]).join(', ')],['Otras',p.otras],['Qué quiere resolver',p.motivo]].map(([k,v])=>`<p><b>${k}:</b> ${esc(v||'—')}</p>`).join('')}</div>`)},
- mavisopago:el=>mAvisoPago(el.dataset.t),
+ mavisopago:el=>mAvisoPago(el.dataset.t,!!el.dataset.parcial),
  avok:async el=>{const pid=el.dataset.p,p=S.perfiles[pid];const a=(p?.avisos||[]).find(x=>x.id===el.dataset.id);if(!a)return;el.disabled=true;
   await guardar(async()=>{await db.collection(`historia/${pid}/pagos`).doc(a.id).set({fecha:today(),monto:+a.monto||0,recargo:+a.recargo||0,medio:a.medio||'',concepto:'Pago informado por el paciente',trat:a.trat||'',comp:a.comp||'',creado:Date.now()});
    await db.doc('pacientes/'+pid).update({avisos:(S.perfiles[pid].avisos||[]).map(x=>x.id===a.id?{...x,estado:'aceptado'}:x)})},'Pago aceptado y sumado a su cuenta')&&audit('Aceptó','Pago informado',pid,money(a.monto))},
