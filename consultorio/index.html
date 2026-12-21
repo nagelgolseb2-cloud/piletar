@@ -274,7 +274,7 @@ const isStaff=()=>!!miRol();
 const waNum=t=>{let d=String(t||'').replace(/\D/g,'').replace(/^0/,'');if(!d)return '';if(!d.startsWith('54'))d='549'+d;return d};
 const waLink=(t,msg)=>'https://wa.me/'+waNum(t)+(msg?'?text='+encodeURIComponent(msg):'');
 const okUrl=u=>/^https:\/\/\S+$/i.test(String(u||''));
-const role=()=>isStaff()&&S.role!=='pac'?'od':'pac';
+const role=()=>isStaff()?'od':'pac';
 const turnosArr=()=>Object.entries(S.turnos).map(([id,t])=>({id,...t})).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
 const tStart=t=>at(t.fecha,t.hora);
 const activo=t=>['reservado','sena','confirmado'].includes(t.estado);
@@ -817,7 +817,7 @@ function render(){
  if(S.nodb){app.innerHTML=`<div class="hero">${TOOTH}<div class="big">Entrá para usar la app</div><p class="mute">Falta configurar la conexión. Revisá config.js (ver la guía).</p></div>`;$('#nav').innerHTML='';return}
  if(!S.got.cfg||!S.got.turnos){app.innerHTML=`<p class="empty">${S.slow?'No pudimos conectar todavía. Revisá tu conexión; seguimos intentando.':'Cargando el consultorio…'}</p>`;return}
  const r=role();$('#cname').textContent=cfg().nombre;$('#ostx').textContent=(cfg().osTxt||'').trim()||'No atiendo por obras sociales';$('#osc').innerHTML=+cfg().consulta?'<small>Consulta</small>'+esc(money(+cfg().consulta)):'';
- $('#sw').hidden=!isStaff();
+ $('#sw').hidden=true;
  for(const b of $('#sw').children)b.setAttribute('aria-pressed',b.dataset.r===r);
  const tabs=r==='od'?TABS_OD.filter(t=>puede(t[2])):TABS[r];if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  {const g=$('#gear');g.hidden=!(r==='od'&&tabs.some(t=>t[0]==='ajustes'));g.setAttribute('aria-current',S.tab==='ajustes'?'page':'false')}

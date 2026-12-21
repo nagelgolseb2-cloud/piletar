@@ -35,6 +35,10 @@ rep('<div id="modal"></div>\n<script>',
     '<div id="modal"></div>\n<script src="config.js"></script>\n<script src="supabase.js"></script>\n'
     '<script src="qrcode.js"></script>\n<script src="supa.js"></script>\n<script>')
 
+# 1b. en la versión real cada uno ve solo lo suyo: sin el selector Odontóloga / Paciente
+rep("const role=()=>isStaff()&&S.role!=='pac'?'od':'pac';", "const role=()=>isStaff()?'od':'pac';")
+rep(" $('#sw').hidden=!isStaff();", " $('#sw').hidden=true;")
+
 # 2. imágenes privadas con enlace firmado
 rep("const blob=id=>'/_blob/'+encodeURIComponent(id);", "const blob=id=>window.__blob(id);")
 # 3. cada archivo se guarda en la carpeta del paciente al que pertenece
