@@ -57,12 +57,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin:14px 0 6px}.seg button{flex:1;border:0;background:none;color:var(--ink);font:700 16px Figtree,sans-serif;min-height:48px;border-radius:11px;cursor:pointer}.seg button[aria-selected=true]{background:var(--br);color:#fff}.seg b{background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px}
 .b3w{display:grid;gap:22px;margin:8px 0 26px}
 .b3d{position:relative;display:flex;align-items:center;gap:16px;width:100%;text-align:start;border:0;border-radius:24px;padding:22px 20px;min-height:104px;cursor:pointer;color:#fff;font:inherit;transform:translateY(0);transition:transform .08s,box-shadow .08s;background:linear-gradient(180deg,var(--t1),var(--t2));box-shadow:inset 0 2px 0 rgb(255 255 255/.35),inset 0 -4px 0 rgb(0 0 0/.15),0 10px 0 var(--t3),0 18px 26px rgb(10 8 30/.35)}
-.b3d:active,.b3d[aria-pressed=true]{transform:translateY(8px);box-shadow:inset 0 2px 0 rgb(255 255 255/.25),inset 0 -2px 0 rgb(0 0 0/.15),0 2px 0 var(--t3),0 6px 12px rgb(10 8 30/.3)}
+.b3d:active,.b3d[aria-expanded=true]{transform:translateY(8px);box-shadow:inset 0 2px 0 rgb(255 255 255/.25),inset 0 -2px 0 rgb(0 0 0/.15),0 2px 0 var(--t3),0 6px 12px rgb(10 8 30/.3)}
 .b3d .b3i{flex:none;width:58px;height:58px;border-radius:18px;background:rgb(255 255 255/.2);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 0 rgb(255 255 255/.3)}
 .b3d .b3i svg{width:32px;height:32px}
 .b3t b{display:block;font-size:22px;font-weight:800;line-height:1.1;text-shadow:0 2px 0 rgb(0 0 0/.18)}
 .b3t small{display:block;font-size:15px;font-weight:600;opacity:.92;margin-top:4px}
 .b3a{position:absolute;top:-8px;inset-inline-end:-6px;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--acc2);font:800 18px/30px Figtree,sans-serif;text-align:center;font-style:normal;box-shadow:0 3px 0 rgb(0 0 0/.25)}
+.b3c{margin-inline-start:auto;font-size:34px;font-weight:800;line-height:1;transition:transform .2s;opacity:.9}.b3d[aria-expanded=true] .b3c{transform:rotate(90deg)}
+.b3p{margin-top:18px}.b3p>.hero:first-child,.b3p>.card:first-child{margin-top:0}
+@media(prefers-reduced-motion:no-preference){.b3p{animation:b3in .22s ease-out}@keyframes b3in{from{opacity:0;transform:translateY(-10px)}}}
 .b3-turno{--t1:#5a5ef0;--t2:#3b3fd8;--t3:#23269a}
 .b3-saldo{--t1:#ff8a70;--t2:#ff6a4d;--t3:#b83a1f}
 .b3-nuevo{--t1:#4a3d78;--t2:#2e2552;--t3:#160f2e}
@@ -320,16 +323,16 @@ function vPacInicio(){
   b3+=`<div class="card"><p class="mute sm" style="margin:0">Sacar nuevo turno</p>`+(pr?`<h3 style="font-size:20px">${esc(pr.f===today()?'Hoy, '+fLarga(pr.f).split(' ').slice(1).join(' '):fLarga(pr.f))}</h3>
   <div class="row" style="margin-top:8px">${hs.map(x=>`<button class="btn alt" data-a="quick" data-f="${pr.f}" data-h="${x}">${x}</button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="btn line" data-a="tab" data-t="turno">Ver otros días o pedir uno especial</button></div>`:`<p class="sm mute">Ahora no hay horarios libres. Podés pedir un día y horario en particular.</p><button class="btn line" data-a="tab" data-t="turno">Pedir un turno</button>`)+`</div>`}
+ if(t)b1+=senaBox(t);
  /* tres botones 3D */
  const sumT=t?`${fLarga(t.fecha).replace(/^./,x=>x.toUpperCase())} · ${t.hora} hs`:'No tenés turnos pedidos';
  const sumS=ds.length?money(sal+mora)+(venc?' · hay cuotas vencidas':''):'Sin saldo pendiente';
  const pr3=proxDias().find(d=>d.libres),sumN=act.length>=MAXT?`Ya tenés ${MAXT} turnos pedidos`:pr3?`Hay turnos libres ${pr3.f===today()?'hoy':'el '+fCorta(pr3.f)}`:'Pedí un día y horario';
  const sel=S.home||'';
  const BT=[['turno','Próximo turno',sumT,'turno',t?.estado==='reservado'],['saldo','Saldo pendiente',sumS,'pagos',!!venc],['nuevo','Sacar nuevo turno',sumN,'abrir',false]];
- h+=`<div class="b3w">${BT.map(([k,tit,sub,ic,alerta])=>`<button class="b3d b3-${k}" data-a="home" data-k="${k}" aria-pressed="${sel===k}"><span class="b3i">${svg(ic)}</span><span class="b3t"><b>${tit}</b><small>${esc(sub)}</small></span>${alerta?'<i class="b3a" aria-label="Requiere atención">!</i>':''}</button>`).join('')}</div>`;
- h+=sel==='turno'?b1:sel==='saldo'?b2:sel==='nuevo'?b3:'';
+ const PAN={turno:b1,saldo:b2,nuevo:b3};
+ h+=`<div class="b3w">${BT.map(([k,tit,sub,ic,alerta])=>`<div><button class="b3d b3-${k}" data-a="home" data-k="${k}" aria-expanded="${sel===k}" aria-controls="pan-${k}"><span class="b3i">${svg(ic)}</span><span class="b3t"><b>${tit}</b><small>${esc(sub)}</small></span><span class="b3c" aria-hidden="true">›</span>${alerta?'<i class="b3a" aria-label="Requiere atención">!</i>':''}</button>${sel===k?`<div class="b3p" id="pan-${k}">${PAN[k]}</div>`:''}</div>`).join('')}</div>`;
  /* resto */
- if(t)h+=senaBox(t);
  const pe=(S.me?.estudios||[]).filter(e=>e.estado==='pedido');
  if(pe.length)h+=`<div class="card pend"><h3>La odontóloga te pidió ${pe.length>1?'estudios':'un estudio'}</h3><p>${pe.map(e=>esc(e.tipo)).join(' · ')}</p><button class="btn s acc" data-a="tab" data-t="trat">Subirlo ahora</button></div>`;
  if(t)h+=`<div class="card"><h3>Recordatorios con sonido</h3><p class="sm mute">Con la app abierta suena un aviso el día anterior, 3 horas, 1 hora y 15 minutos antes. Para que te avise con la app cerrada, agregá el turno a tu calendario.</p><button class="btn s alt" data-a="avisos">${lsGet('avisos')?'Avisos activados · probar sonido':'Activar avisos sonoros'}</button></div>`;
@@ -790,7 +793,7 @@ const A={
  mpedest:el=>{const pid=el.dataset.p;modal('Pedir un estudio',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="pedest" data-p="${esc(pid)}"><label for="pet">Estudio</label><select id="pet" name="tipo">${ESTUDIOS.map(x=>`<option>${x}</option>`).join('')}</select><label for="pen">Indicaciones (opcional)</label><input id="pen" name="nota" placeholder="Ej.: panorámica digital, traerla antes del próximo turno"><div class="row" style="margin-top:12px"><button class="btn" type="submit">Pedir</button></div></form>`)},
  estdel:async el=>{const pid=el.dataset.p;if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo';return}await guardar(()=>db.doc('pacientes/'+pid).update({estudios:(S.perfiles[pid]?.estudios||[]).filter(e=>e.id!==el.dataset.id)}),'Pedido quitado')},
  espacio:async el=>{if(!assets)return toast('Solo quien edita la app puede ver el espacio.');el.disabled=true;try{const r=await assets.list();const ls=r.assets||[];const b=ls.reduce((a,x)=>a+(+x.sizeBytes||0),0);S.espacio=`${ls.length} archivo${ls.length===1?'':'s'} · ${(b/1048576).toFixed(1)} MB`;render()}catch(e){toast('No se pudo leer el espacio.')}el.disabled=false},
- home:el=>{S.home=S.home===el.dataset.k?'':el.dataset.k;render()},
+ home:el=>{S.home=S.home===el.dataset.k?'':el.dataset.k;render();if(S.home)requestAnimationFrame(()=>document.querySelector(`[data-a=home][data-k=${S.home}]`)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))},
  psec:el=>{S.psec=el.dataset.s;render()},
  quick:el=>{S.pick={f:el.dataset.f,h:el.dataset.h,hf:el.dataset.f};S.tab='turno';render();scrollTo(0,0)},
  oday:el=>{S.oday=el.dataset.f;render()},
