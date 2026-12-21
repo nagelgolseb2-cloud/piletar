@@ -176,7 +176,7 @@ const ICON={
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const TOOTH='<svg class="deco" viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M32 12c-6-5-17-5-21 3-4 8 0 15 2 22 2 6 2 15 7 15 4 0 5-7 7-12 1-3 3-4 5-4s4 1 5 4c2 5 3 12 7 12 5 0 5-9 7-15 2-7 6-14 2-22-4-8-15-8-21-3z"/></svg>';
 
-const S={dias:{},oday:'',tab:'',role:'',draft:{},turnos:{},me:null,myTrat:[],myPagos:[],perfiles:{},pid:null,ptrat:[],ppagos:[],plan:null,pick:{},aday:'',got:{},q:''};
+const S={ppres:[],mypres:[],dias:{},oday:'',tab:'',role:'',draft:{},turnos:{},me:null,myTrat:[],myPagos:[],perfiles:{},pid:null,ptrat:[],ppagos:[],plan:null,pick:{},aday:'',got:{},q:''};
 let db=null,user=null,assets=null,downloads=null,unsubP=[],subPerf=null;
 
 const cfg=()=>{const c=S.cfg||{};return {...DEF,...c,dias:{...DEF.dias,...(c.dias||{})},staff:c.staff||[]}};
@@ -272,7 +272,7 @@ const moraTxt=pl=>pl.venc?`<p class="alert sm">${pl.venc} cuota${pl.venc>1?'s':'
 function tratCard(t,pagos,od,pid){
  const pl=plan(t,pagos);
  return `<div class="card"><div class="row"><h3 class="grow">${esc(t.titulo)}</h3><span class="chip">${esc(fCorta(t.fecha))}</span></div>
- ${t.piezas?.length?`<p class="sm"><b>Piezas:</b> ${t.piezas.map(esc).join(', ')}</p>`:''}
+ ${od&&t.piezas?.length?`<p class="sm"><b>Piezas:</b> ${t.piezas.map(esc).join(', ')}</p>`:''}
  ${t.detalle?`<p>${esc(t.detalle)}</p>`:''}
  ${t.indic?`<div class="note sm"><b>Indicaciones:</b> ${esc(t.indic)}</div>`:''}
  ${galeria((t.fotos||[]).filter(f=>f.tipo!=='rx'),'Fotos')}${galeria((t.fotos||[]).filter(f=>f.tipo==='rx'),'Radiografías')}
@@ -295,6 +295,8 @@ function vPacInicio(){
  }else{const pr=proxDias().find(d=>d.libres);const hs=pr?slotsDe(pr.f).filter(x=>libre(pr.f,x)):[];
   h+=`<div class="hero">${TOOTH}<p class="mute" style="margin:0">${pr?(pr.f===today()?'Turnos libres para hoy':'Próximos turnos libres'):'No tenés turnos pedidos'}</p><div class="big">${pr?esc(pr.f===today()?'Hoy, '+fLarga(pr.f).split(' ').slice(1).join(' '):fLarga(pr.f)):'Sacá tu turno'}</div>
   ${pr?`<p class="mute">Tocá el horario que querés y confirmalo.</p><div class="row" style="position:relative;margin-top:10px">${hs.map(x=>`<button class="btn w" data-a="quick" data-f="${pr.f}" data-h="${x}">${x}</button>`).join('')}</div><div class="row" style="position:relative;margin-top:10px"><button class="btn ghost" data-a="tab" data-t="turno">Ver otros días</button></div>`:`<p class="mute">Cuando la odontóloga abra turnos te aparecen acá.</p><div class="row" style="margin-top:10px"><button class="btn w" data-a="tab" data-t="turno">Ver turnos</button></div>`}</div>`}
+ const pe=(S.me?.estudios||[]).filter(e=>e.estado==='pedido');
+ if(pe.length)h+=`<div class="card pend"><h3>La odontóloga te pidió ${pe.length>1?'estudios':'un estudio'}</h3><p>${pe.map(e=>esc(e.tipo)).join(' · ')}</p><button class="btn s acc" data-a="tab" data-t="trat">Subirlo ahora</button></div>`;
  const deudas=S.myTrat.map(x=>({x,pl:plan(x,S.myPagos)})).filter(o=>o.pl.saldo>0);
  if(deudas.length){h+=`<h2>Tus pagos</h2>`+deudas.map(({x,pl})=>`<div class="card"><div class="row"><h3 class="grow">${esc(x.titulo)}</h3><b>${money(pl.saldo)}</b></div><div class="bar"><i style="width:${pl.pct}%"></i></div><p class="sm mute">${pl.n?`Cuota ${Math.min(pl.pagas+1,pl.n)} de ${pl.n} · ${money(pl.cuota)}`:'Saldo pendiente'}${pl.prox?' · vence '+esc(fCorta(pl.prox)):''}</p>${moraTxt(pl)}<button class="btn s alt" data-a="mavisopago" data-t="${esc(x.id)}">Informar un pago</button></div>`).join('')+reglaMora(S.myTrat)}
  const ult=S.myTrat[0];if(ult)h+=`<h2>Último tratamiento</h2>`+tratCard(ult,S.myPagos);
@@ -335,10 +337,25 @@ function solicitudBox(){
  <label for="sn">Si no puede ese horario, ¿qué otro te sirve?</label><input id="sn" name="nota" placeholder="Ej.: cualquier hora después de las 17" value="${esc(dr.nota||'')}">
  <div class="row" style="margin-top:12px"><button class="btn" type="submit">Pedir este turno</button></div></form></div>`+misSolicitudes();
 }
+const ESTUDIOS=['Radiografía panorámica','Radiografía periapical','Tomografía','Fotos','Análisis de laboratorio','Otro'];
+function archivos(fs){return `<div class="ph">${fs.map(f=>/pdf/i.test(f.ct||'')?`<a class="btn s line" href="${blob(f.id)}" target="_blank" rel="noopener">Ver PDF</a>`:`<button data-a="foto" data-id="${esc(f.id)}" aria-label="Ver estudio"><img src="${blob(f.id)}" alt="Estudio" loading="lazy"></button>`).join('')}</div>`}
+function estudiosView(p,od,pid){
+ const es=[...(p?.estudios||[])].reverse(),pend=es.filter(e=>e.estado==='pedido'),hechos=es.filter(e=>e.estado!=='pedido');
+ let h=`<h2>Estudios</h2>`;
+ if(od)h+=`<div class="row" style="margin-bottom:10px"><button class="btn s alt" data-a="mpedest" data-p="${esc(pid)}">Pedir un estudio</button></div>`;
+ h+=pend.map(e=>`<div class="card pend"><div class="row"><h3 class="grow">${esc(e.tipo)}</h3><span class="chip sena">${od?'Esperando que lo suba':'Te lo pidió la odontóloga'}</span></div>${e.nota?`<p class="sm">${esc(e.nota)}</p>`:''}<p class="sm mute">Pedido el ${esc(fCorta(e.fecha))}</p>
+  ${od?`<button class="btn s del" data-a="estdel" data-p="${esc(pid)}" data-id="${esc(e.id)}">Quitar pedido</button>`:`<label for="eu${esc(e.id)}">Subir foto o archivo</label><input id="eu${esc(e.id)}" type="file" accept="image/*,application/pdf" multiple data-a="estup" data-id="${esc(e.id)}">`}</div>`).join('');
+ h+=hechos.map(e=>`<div class="card"><div class="row"><h3 class="grow">${esc(e.tipo)}</h3><span class="chip">${esc(fCorta(e.subido||e.fecha))}</span></div>${e.nota?`<p class="sm mute">${esc(e.nota)}</p>`:''}${archivos(e.archivos||[])}</div>`).join('');
+ if(!od)h+=`<div class="card"><h3>Subir un estudio</h3><p class="sm mute">Si te hiciste una panorámica u otro estudio, sacale una foto y subila. La odontóloga la va a tener siempre a mano.</p>
+  <label for="etp">Qué estudio es</label><select id="etp">${ESTUDIOS.map(x=>`<option>${x}</option>`).join('')}</select>
+  <label for="enew">Foto o archivo</label><input id="enew" type="file" accept="image/*,application/pdf" multiple data-a="estup" data-id=""></div>`;
+ else if(!es.length)h+=`<p class="empty">Todavía no hay estudios.</p>`;
+ return h;
+}
 function vPacTrat(){
- let h=`<h1>Mis tratamientos</h1>`;
+ let h=`<h1>Mis tratamientos</h1>`+estudiosView(S.me,0);
  if(!S.myTrat.length)return h+`<p class="empty">Acá vas a ver el detalle de cada tratamiento, con las fotos que cargue la odontóloga después de cada consulta.</p>`;
- return h+odontograma(S.myTrat)+`<h2>Detalle de cada consulta</h2><div class="tl">${S.myTrat.map(t=>tratCard(t,S.myPagos)).join('')}</div>`;
+ return h+`<h2>Detalle de cada consulta</h2><div class="tl">${S.myTrat.map(t=>tratCard(t,S.myPagos)).join('')}</div>`;
 }
 function reglaMora(trats){const t=trats.find(x=>+x.cuotas>0&&plan(x,S.ppagos.concat(S.myPagos)).saldo>0);if(!t)return '';const d=Math.min(+t.dia||10,28),pc=Number.isFinite(+cfg().interes)?+cfg().interes:1;
  return `<p class="note sm">Las cuotas se pagan del 1 al ${d} de cada mes. Si no se paga hasta el ${d}, se suma un recargo de ${pc}% por día sobre la cuota vencida.</p>`}
@@ -436,11 +453,12 @@ function vPaciente(pid){
  const sec=S.psec||'aten',av=(p.avisos||[]).filter(a=>a.estado==='enviado').length,sal=S.ptrat.reduce((a,t)=>a+plan(t,S.ppagos).saldo,0);
  h+=`<div class="seg" role="tablist" aria-label="Sección del paciente"><button role="tab" data-a="psec" data-s="aten" aria-selected="${sec==='aten'}">Atención</button><button role="tab" data-a="psec" data-s="pagos" aria-selected="${sec==='pagos'}">Pagos${sal?` · ${money(sal)}`:''}${av?` <b>${av}</b>`:''}</button></div>`;
  if(sec==='pagos'){
-  h+=`<div class="row" style="margin-top:4px"><button class="btn acc" data-a="mpago" data-p="${esc(pid)}">Registrar pago</button></div>`+vPagos(S.ptrat,S.ppagos,p.avisos,1,pid);
+  h+=`<div class="row" style="margin-top:4px"><button class="btn acc" data-a="mpago" data-p="${esc(pid)}">Registrar pago</button><button class="btn alt" data-a="mpres" data-p="${esc(pid)}">Nuevo presupuesto</button></div>`+presList(S.ppres,1,pid)+vPagos(S.ptrat,S.ppagos,p.avisos,1,pid);
   return h+rolBox(pid);
  }
- h+=`<div class="row" style="margin-top:4px">${clin?`<button class="btn acc" data-a="mtrat" data-p="${esc(pid)}">Cargar tratamiento</button>`:''}<button class="btn alt" data-a="mdar" data-p="${esc(pid)}">Dar turno</button>${clin?`<button class="btn line" data-a="mficha" data-p="${esc(pid)}">Ficha médica</button><button class="btn line" data-a="exphist" data-p="${esc(pid)}">Exportar historia</button>`:''}</div>`;
+ h+=`<div class="row" style="margin-top:4px">${clin?`<button class="btn acc" data-a="mtrat" data-p="${esc(pid)}">Cargar tratamiento</button>`:''}<button class="btn alt" data-a="mdar" data-p="${esc(pid)}">Dar turno</button>${clin?`<button class="btn alt" data-a="mpres" data-p="${esc(pid)}">Presupuesto</button><button class="btn line" data-a="mficha" data-p="${esc(pid)}">Ficha médica</button><button class="btn line" data-a="exphist" data-p="${esc(pid)}">Exportar historia</button>`:''}</div>`;
  if(fut.length)h+=`<h2>Próximos turnos</h2>`+fut.map(t=>turnoRow(t,1)).join('');
+ if(clin)h+=estudiosView(p,1,pid);
  if(clin)h+=odontograma(S.ptrat)+`<h2>Tratamientos</h2>`+(S.ptrat.length?`<div class="tl">${S.ptrat.map(t=>tratCard(t,S.ppagos,1,pid)).join('')}</div>`:'<p class="empty">Sin tratamientos cargados.</p>');
  const pas=ts.filter(t=>!fut.includes(t)).reverse();
  if(pas.length)h+=`<h2>Visitas</h2><div class="card list">${pas.map(x=>`<div class="it"><div class="grow"><b>${esc(fCorta(x.fecha))}</b> · ${esc(x.hora)} · ${esc(x.motivo||'')}</div><span class="chip ${x.estado}">${ESTADOS[x.estado]||esc(x.estado)}</span></div>`).join('')}</div>`;
@@ -486,6 +504,7 @@ function vAjustes(){
  <div class="f2"><div><label for="d${i}a">Mañana desde</label><input id="d${i}a" name="d${i}a" type="time" value="${esc(dv(i,'a'))}"></div><div><label for="d${i}b">hasta</label><input id="d${i}b" name="d${i}b" type="time" value="${esc(dv(i,'b'))}"></div>
  <div><label for="d${i}c">Tarde desde</label><input id="d${i}c" name="d${i}c" type="time" value="${esc(dv(i,'c'))}"></div><div><label for="d${i}d">hasta</label><input id="d${i}d" name="d${i}d" type="time" value="${esc(dv(i,'d'))}"></div></div></div>`).join('')}
  <div class="row" style="margin-top:14px"><button class="btn" type="submit">Guardar ajustes</button></div></form>
+ <h2>Dónde se guardan las imágenes</h2><div class="card"><p class="sm mute">Las fotos, radiografías, panorámicas y comprobantes no ocupan memoria del teléfono: se suben y quedan guardadas en el espacio de la app. Las fotos se achican solas antes de subirse (unos 300 a 500 KB cada una).</p><div class="row"><button class="btn s alt" data-a="espacio">Ver espacio usado</button>${S.espacio?`<b>${esc(S.espacio)}</b>`:''}</div></div>
  <h2>Copia de seguridad</h2><div class="card"><p class="sm mute">Descargá todos los datos del consultorio (pacientes, turnos, tratamientos y pagos) en un archivo. Conviene hacerlo una vez por semana.</p><button class="btn alt" data-a="backup">Descargar copia completa</button></div>
  ${puede('audit')?`<h2>Auditoría</h2><p class="sm mute">Registro de quién abrió, cambió o exportó historias clínicas, turnos y pagos.</p>${vAudit()}`:''}
  <h2>Cómo probarla con otra persona</h2><div class="note sm"><p>1. Tocá <b>Compartir</b> arriba de la app e invitá a la otra persona por mail como <b>Editor</b> (así puede subir fotos de comprobantes).</p><p>2. Ella abre el enlace, completa su ficha y saca un turno: a vos te suena un aviso.</p><p>3. Arriba a la derecha podés pasar a la vista <b>Paciente</b> para ver lo mismo que ve ella.</p></div>`;
@@ -532,6 +551,57 @@ function vAbrir(){
  <p class="sm mute" style="margin-top:10px">Azul: abierto para reservar. Naranja: ya lo tomó un paciente. Tocá de nuevo para cerrar un horario.</p>`;
 }
 
+/* ---------- presupuestos ---------- */
+const presCuota=x=>x.cuotas>0?Math.ceil(Math.max(0,x.total-(x.anticipo||0))/x.cuotas):0;
+const presVence=x=>{const d=at(x.fecha);d.setDate(d.getDate()+(+x.valido||15));return ymd(d)};
+function presTexto(x,pid){const c=cfg(),pc=Number.isFinite(+c.interes)?+c.interes:1;
+ return [`PRESUPUESTO · ${c.nombre}`,`Paciente: ${nombre(pid)}`,`Fecha: ${fCorta(x.fecha)} · válido hasta el ${fCorta(presVence(x))}`,'',...x.items.map(i=>`• ${i.d}: ${money(i.p)}`),'',`TOTAL: ${money(x.total)}`,
+ x.cuotas>0?`Forma de pago: ${x.anticipo?'anticipo de '+money(x.anticipo)+' y ':''}${x.cuotas} cuota${x.cuotas>1?'s':''} de ${money(presCuota(x))}. Las cuotas se pagan del 1 al 10 de cada mes; después del 10 se suma ${pc}% por día de atraso.`:`Forma de pago: contado${x.anticipo?' (anticipo de '+money(x.anticipo)+')':''}.`,
+ x.notas?'\n'+x.notas:'',c.dir||c.tel?'\n'+[c.dir,c.tel].filter(Boolean).join(' · '):''].filter(v=>v!=='').join('\n').replace(/\n{3,}/g,'\n\n')}
+function presList(ls,od,pid){if(!ls.length)return '';
+ return `<h2>Presupuestos</h2>`+ls.map(x=>`<div class="card"><div class="row"><h3 class="grow">${esc(x.items.map(i=>i.d).join(' + '))}</h3><b>${money(x.total)}</b></div>
+ <p class="sm mute">${esc(fCorta(x.fecha))} · válido hasta ${esc(fCorta(presVence(x)))}${x.cuotas>0?` · ${x.anticipo?'anticipo '+money(x.anticipo)+' + ':''}${x.cuotas} cuotas de ${money(presCuota(x))}`:' · contado'}${x.estado==='aceptado'?' · <b style="color:var(--ok)">Aceptado</b>':x.estado==='rechazado'?' · No aceptado':''}</p>
+ <div class="row"><button class="btn s alt" data-a="presver" data-id="${esc(x.id)}" data-p="${esc(pid||'')}">Ver y enviar</button><button class="btn s line" data-a="prespdf" data-id="${esc(x.id)}" data-p="${esc(pid||'')}">PDF para imprimir</button></div></div>`).join('');}
+function presRow(i){return `<div class="pit f2" style="grid-template-columns:minmax(0,1fr) 130px 44px;gap:8px;align-items:end"><div><label>Tratamiento</label><input name="pd" list="tlist2" value="${esc(i.d||'')}" required placeholder="Ej.: Arreglo pieza 16"></div><div><label>Precio</label><input name="pp" type="number" min="0" step="100" value="${esc(i.p??'')}" required></div><button type="button" class="x" data-a="presdel" aria-label="Quitar">×</button></div>`}
+function presCalc(){const f=$('#modal form[data-form=pres]');if(!f)return;const tot=[...f.querySelectorAll('input[name=pp]')].reduce((a,x)=>a+num(x.value),0),an=num(f.anticipo.value),n=+f.cuotas.value;$('#ptot').textContent=`Total ${money(tot)}`+(n?` · ${n} cuota${n>1?'s':''} de ${money(Math.ceil(Math.max(0,tot-an)/n))}`:'')}
+function mPres(pid){
+ modal('Nuevo presupuesto',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="pres" data-p="${esc(pid)}"><datalist id="tlist2">${TRATS.map(x=>`<option value="${x}">`).join('')}</datalist>
+ <div id="pitems">${presRow({})}</div><button type="button" class="btn s line" data-a="presadd" style="margin-top:10px">+ Agregar otro tratamiento</button>
+ <div class="f2"><div><label for="pran">Anticipo</label><input id="pran" name="anticipo" type="number" min="0" step="100" placeholder="0"></div>
+ <div><label for="prcu">Cuotas mensuales</label><select id="prcu" name="cuotas">${[0,1,2,3,4,5,6,8,10,12,18,24].map(n=>`<option value="${n}">${n?n+' cuota'+(n>1?'s':''):'Contado'}</option>`).join('')}</select></div>
+ <div><label for="prva">Válido por (días)</label><input id="prva" name="valido" type="number" min="1" value="15"></div></div>
+ <label for="prno">Notas para el paciente</label><textarea id="prno" name="notas" placeholder="Ej.: incluye controles mensuales. No incluye radiografías."></textarea>
+ <p class="sm" style="font-weight:700;margin-top:10px" id="ptot"></p>
+ <div class="row" style="margin-top:10px"><button class="btn acc" type="submit">Guardar presupuesto</button></div></form>`);
+ $('#modal form').addEventListener('input',presCalc);presCalc();
+}
+function verPres(x,pid,od){
+ const t=presTexto(x,pid);
+ modal('Presupuesto',`<pre style="white-space:pre-wrap;font:15px/1.5 Figtree,sans-serif;background:var(--soft);padding:14px;border-radius:12px;margin:0">${esc(t)}</pre>
+ <div class="row" style="margin-top:12px"><a class="btn acc" href="${esc('https://wa.me/?text='+encodeURIComponent(t))}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn alt" data-a="prespdf" data-id="${esc(x.id)}" data-p="${esc(pid)}">PDF para imprimir</button><button class="btn line" data-a="prescopy" data-id="${esc(x.id)}" data-p="${esc(pid)}">Copiar</button></div>
+ ${od?`<div class="row" style="margin-top:10px"><button class="btn s" data-a="mtrat" data-p="${esc(pid)}" data-pre="${esc(x.id)}">Aceptado: cargar como tratamiento</button><button class="btn s line" data-a="presok" data-p="${esc(pid)}" data-id="${esc(x.id)}" data-e="aceptado">Marcar aceptado</button><button class="btn s del" data-a="presok" data-p="${esc(pid)}" data-id="${esc(x.id)}" data-e="rechazado">No aceptado</button></div>`:''}`);
+}
+let jsPDFp=null;
+const cargarPDF=()=>jsPDFp||(jsPDFp=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>ok(window.jspdf.jsPDF);sc.onerror=()=>{jsPDFp=null;ko(new Error('pdf'))};document.head.append(sc)}));
+async function presPDF(x,pid){
+ const J=await cargarPDF(),d=new J({unit:'mm',format:'a4'}),c=cfg(),W=210,pc=Number.isFinite(+c.interes)?+c.interes:1;
+ const tx=s=>String(s??'').normalize('NFC');
+ d.setFillColor(59,63,216);d.rect(0,0,W,38,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(20);d.text(tx(c.nombre),16,18);
+ d.setFont('helvetica','normal');d.setFontSize(11);d.text(tx([c.dir,c.tel].filter(Boolean).join('  ·  ')||'Consultorio odontológico'),16,27);
+ d.setFontSize(13);d.setFont('helvetica','bold');d.text('PRESUPUESTO',W-16,18,{align:'right'});d.setFont('helvetica','normal');d.setFontSize(10);d.text(tx('Fecha '+fCorta(x.fecha)),W-16,26,{align:'right'});
+ d.setTextColor(27,24,48);let y=52;d.setFontSize(11);d.text(tx('Paciente: '+nombre(pid)),16,y);const pf=S.perfiles[pid]||(pid===S.uid?S.me:null)||{};if(pf.dni)d.text(tx('DNI '+pf.dni),W-16,y,{align:'right'});
+ y+=12;d.setFillColor(243,241,251);d.rect(16,y-6,W-32,10,'F');d.setFont('helvetica','bold');d.text('Tratamiento',20,y);d.text('Precio',W-20,y,{align:'right'});d.setFont('helvetica','normal');y+=10;
+ for(const i of x.items){const ls=d.splitTextToSize(tx(i.d),W-80);d.text(ls,20,y);d.text(tx(money(i.p)),W-20,y,{align:'right'});y+=ls.length*6+3;d.setDrawColor(228,225,238);d.line(16,y-4,W-16,y-4)}
+ y+=4;d.setFont('helvetica','bold');d.setFontSize(14);d.text('TOTAL',20,y);d.text(tx(money(x.total)),W-20,y,{align:'right'});y+=12;
+ d.setFontSize(11);d.text('Forma de pago',16,y);d.setFont('helvetica','normal');y+=7;
+ const fp=x.cuotas>0?`${x.anticipo?'Anticipo de '+money(x.anticipo)+' y ':''}${x.cuotas} cuota${x.cuotas>1?'s':''} mensual${x.cuotas>1?'es':''} de ${money(presCuota(x))}. Las cuotas se pagan del 1 al 10 de cada mes; después del 10 se suma un recargo de ${pc}% por día de atraso sobre la cuota.`:`Contado${x.anticipo?', con anticipo de '+money(x.anticipo):''}.`;
+ const fl=d.splitTextToSize(tx(fp),W-32);d.text(fl,16,y);y+=fl.length*6+6;
+ if(x.notas){d.setFont('helvetica','bold');d.text('Notas',16,y);d.setFont('helvetica','normal');y+=7;const nl=d.splitTextToSize(tx(x.notas),W-32);d.text(nl,16,y);y+=nl.length*6+6}
+ d.setTextColor(93,88,114);d.setFontSize(10);d.text(tx(`Presupuesto válido hasta el ${fCorta(presVence(x))}.`),16,Math.max(y+4,262));
+ d.setDrawColor(27,24,48);d.line(W-86,276,W-16,276);d.text(tx(c.nombre),W-51,282,{align:'center'});
+ return d.output('blob');
+}
+
 /* ---------- render ---------- */
 const TABS_OD=[['abrir','Abrir turnos','agenda'],['agenda','Agenda','agenda'],['pacientes','Pacientes','agenda'],['planilla','Planilla','planilla'],['ajustes','Ajustes','ajustes']];
 const TABS={pac:[['inicio','Inicio'],['turno','Turnos'],['trat','Tratamientos'],['pagos','Pagos'],['ficha','Mi ficha']],od:[['agenda','Agenda'],['pacientes','Pacientes'],['planilla','Planilla'],['ajustes','Ajustes']]};
@@ -548,9 +618,9 @@ function render(){
  for(const b of $('#sw').children)b.setAttribute('aria-pressed',b.dataset.r===r);
  const tabs=r==='od'?TABS_OD.filter(t=>puede(t[2])):TABS[r];if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  if(r==='pac'&&!S.me&&S.got.me&&!S.forced){S.forced=1;S.tab='ficha'}
- const badge={agenda:turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).reduce((a,p)=>a+(p.sol||[]).filter(x=>x.estado==='pendiente').length,0)+Object.values(S.perfiles).reduce((a,p)=>a+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0),turno:proximo()?.estado==='reservado'?1:0};
+ const badge={trat:(S.me?.estudios||[]).filter(e=>e.estado==='pedido').length,agenda:turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).reduce((a,p)=>a+(p.sol||[]).filter(x=>x.estado==='pendiente').length,0)+Object.values(S.perfiles).reduce((a,p)=>a+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0),turno:proximo()?.estado==='reservado'?1:0};
  $('#nav').innerHTML=tabs.map(([k,l])=>`<a href="#${k}" data-a="tab" data-t="${k}" ${S.tab===k?'aria-current="page"':''}>${svg(k)}${l}${badge[k]?`<b>${badge[k]}</b>`:''}</a>`).join('');
- const V={abrir:vAbrir,inicio:vPacInicio,turno:vPacTurno,trat:vPacTrat,pagos:()=>`<h1>Pagos</h1>`+vPagos(S.myTrat,S.myPagos,S.me?.avisos,0),ficha:vPacFicha,agenda:vAgenda,pacientes:vPacientes,planilla:vPlanilla,ajustes:vAjustes};
+ const V={abrir:vAbrir,inicio:vPacInicio,turno:vPacTurno,trat:vPacTrat,pagos:()=>`<h1>Pagos</h1>`+presList(S.mypres,0)+vPagos(S.myTrat,S.myPagos,S.me?.avisos,0),ficha:vPacFicha,agenda:vAgenda,pacientes:vPacientes,planilla:vPlanilla,ajustes:vAjustes};
  let h=V[S.tab]();
  if(S.canWrite===false)h=`<p class="alert">Con tu acceso actual solo podés mirar. Pedile al consultorio que te invite como Editor para sacar turnos.</p>`+h;
  app.innerHTML=h;
@@ -564,8 +634,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)close(
 
 function teeth(sel){const row=a=>a.map(n=>`<label><input type="checkbox" name="piezas" value="${n}" ${sel.includes(String(n))?'checked':''}><span>${n}</span></label>`).join('');
  return `<p class="sm mute" style="margin:12px 0 0">Piezas tratadas (tocá para marcar). Arriba maxilar superior, abajo inferior.</p><div class="teeth">${row([18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28])}<i class="gap"></i>${row([48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38])}</div>`}
-function mTrat(pid,tid,turnoId){
- const t=tid?S.ptrat.find(x=>x.id===tid)||{}:{};
+function mTrat(pid,tid,turnoId,pre){
+ const t=tid?S.ptrat.find(x=>x.id===tid)||{}:(pre||{});
  modal(tid?'Editar tratamiento':'Cargar tratamiento',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="trat" data-p="${esc(pid)}" data-t="${esc(tid||'')}" data-turno="${esc(turnoId||'')}">
  <div class="f2"><div><label for="tf">Fecha</label><input id="tf" name="fecha" type="date" value="${esc(t.fecha||today())}" required></div>
  <div><label for="tt">Tratamiento</label><input id="tt" name="titulo" list="tlist" value="${esc(t.titulo||'')}" required placeholder="Elegí o escribí"><datalist id="tlist">${TRATS.map(x=>`<option value="${x}">`).join('')}</datalist></div></div>
@@ -577,7 +647,7 @@ function mTrat(pid,tid,turnoId){
  ${t.fotos?.length?`<p class="sm mute">Ya tiene ${t.fotos.length} foto(s); las nuevas se suman.</p>`:''}
  <h2 style="font-size:19px">Costo y pago</h2>
  <div class="f2"><div><label for="tto">Precio total</label><input id="tto" name="total" type="number" min="0" step="100" inputmode="numeric" value="${esc(t.total??'')}"></div>
- ${tid?'':`<div><label for="ten">Pagó hoy</label><input id="ten" name="entrega" type="number" min="0" step="100" inputmode="numeric" placeholder="0"></div><div><label for="tme">Medio</label><select id="tme" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>`}
+ ${tid?'':`<div><label for="ten">Pagó hoy</label><input id="ten" name="entrega" type="number" min="0" step="100" inputmode="numeric" placeholder="0" value="${esc(t.entrega||'')}"></div><div><label for="tme">Medio</label><select id="tme" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>`}
  <div><label for="tcu">Resto en cuotas mensuales</label><select id="tcu" name="cuotas">${[0,1,2,3,4,5,6,8,10,12,18,24].map(n=>`<option value="${n}" ${+(t.cuotas||0)===n?'selected':''}>${n?n+' cuota'+(n>1?'s':''):'Sin cuotas'}</option>`).join('')}</select></div>
  <div><label for="tdi">Se paga del 1 al (día de vencimiento)</label><input id="tdi" name="dia" type="number" min="1" max="28" value="${esc(t.dia||10)}"></div></div>
  <p class="sm mute" id="tcalc"></p>
@@ -616,7 +686,7 @@ async function achicar(file){
 }
 async function subir(file){
  if(!assets)throw new Error('Para subir fotos tenés que estar invitada o invitado como Editor.');
- try{const r=await assets.upload(await achicar(file));return r.id}catch(e){throw new Error(e?.code==='unsupported_type'?e.message:'No se pudo subir la imagen. Probá con otra foto.')}
+ try{const r=await assets.upload(await achicar(file));subir.ct=r.contentType||file.type;return r.id}catch(e){throw new Error(e?.code==='unsupported_type'?e.message:'No se pudo subir el archivo. Probá con una foto.')}
 }
 
 /* ---------- auditoría ---------- */
@@ -660,6 +730,16 @@ const A={
    await db.doc('pacientes/'+pid).update({sol:(S.perfiles[pid].sol||[]).map(y=>y.id===x.id?{...y,estado:'aceptada',resp:''}:y)})},'Turno dado: el paciente recibe el aviso');
   if(ok)audit('Aceptó','Pedido de turno',pid,`${fCorta(x.fecha)} ${x.hora}`);else el.disabled=false},
  solno:el=>{const pid=el.dataset.p,id=el.dataset.id;modal('Responder pedido',`<form data-form="solno" data-p="${esc(pid)}" data-id="${esc(id)}"><label for="sr">Mensaje para el paciente (opcional)</label><input id="sr" name="resp" placeholder="Ej.: ese día no atiendo, te puedo dar el jueves a las 10"><div class="row" style="margin-top:12px"><button class="btn del" type="submit">Rechazar pedido</button></div></form>`)},
+ mpres:el=>{const pid=el.dataset.p;if(S.pid!==pid)abrirPac(pid);mPres(pid)},
+ presver:el=>{const x=(S.pid?S.ppres:S.mypres).find(y=>y.id===el.dataset.id);if(x)verPres(x,el.dataset.p||S.uid,!!S.pid&&role()==='od')},
+ prespdf:async el=>{const x=(S.pid?S.ppres:S.mypres).find(y=>y.id===el.dataset.id);if(!x)return;el.disabled=true;try{const b=await presPDF(x,el.dataset.p||S.uid);if(await bajar(`presupuesto-${String(nombre(el.dataset.p||S.uid)).replace(/[^\wáéíóúñ]+/gi,'-')}-${x.fecha}.pdf`,b)&&role()==='od')audit('Exportó','Presupuesto',el.dataset.p,money(x.total))}catch(e){console.error(e);toast('No se pudo armar el PDF.')}el.disabled=false},
+ prescopy:async el=>{const x=(S.pid?S.ppres:S.mypres).find(y=>y.id===el.dataset.id);if(!x)return;try{await navigator.clipboard.writeText(presTexto(x,el.dataset.p||S.uid));toast('Presupuesto copiado')}catch(e){toast('No se pudo copiar.')}},
+ presok:async el=>{const pid=el.dataset.p,id=el.dataset.id;if(await guardar(()=>db.doc(`historia/${pid}/presup/${id}`).update({estado:el.dataset.e}),el.dataset.e==='aceptado'?'Marcado como aceptado':'Marcado como no aceptado'))audit('Cambió','Presupuesto',pid,el.dataset.e)},
+ presadd:()=>{const w=$('#pitems');if(!w)return;w.insertAdjacentHTML('beforeend',presRow({}));w.lastElementChild.querySelector('input').focus()},
+ presdel:el=>{el.closest('.pit')?.remove();presCalc()},
+ mpedest:el=>{const pid=el.dataset.p;modal('Pedir un estudio',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="pedest" data-p="${esc(pid)}"><label for="pet">Estudio</label><select id="pet" name="tipo">${ESTUDIOS.map(x=>`<option>${x}</option>`).join('')}</select><label for="pen">Indicaciones (opcional)</label><input id="pen" name="nota" placeholder="Ej.: panorámica digital, traerla antes del próximo turno"><div class="row" style="margin-top:12px"><button class="btn" type="submit">Pedir</button></div></form>`)},
+ estdel:async el=>{const pid=el.dataset.p;if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo';return}await guardar(()=>db.doc('pacientes/'+pid).update({estudios:(S.perfiles[pid]?.estudios||[]).filter(e=>e.id!==el.dataset.id)}),'Pedido quitado')},
+ espacio:async el=>{if(!assets)return toast('Solo quien edita la app puede ver el espacio.');el.disabled=true;try{const r=await assets.list();const ls=r.assets||[];const b=ls.reduce((a,x)=>a+(+x.sizeBytes||0),0);S.espacio=`${ls.length} archivo${ls.length===1?'':'s'} · ${(b/1048576).toFixed(1)} MB`;render()}catch(e){toast('No se pudo leer el espacio.')}el.disabled=false},
  psec:el=>{S.psec=el.dataset.s;render()},
  quick:el=>{S.pick={f:el.dataset.f,h:el.dataset.h,hf:el.dataset.f};S.tab='turno';render();scrollTo(0,0)},
  oday:el=>{S.oday=el.dataset.f;render()},
@@ -697,7 +777,7 @@ const A={
  aday:el=>{S.aday=el.dataset.f;render()},
  verpac:el=>{abrirPac(el.dataset.p);S.tab='pacientes';render();scrollTo(0,0)},
  back:()=>{cerrarPac();render()},
- mtrat:el=>{const pid=el.dataset.p;if(S.pid!==pid)abrirPac(pid);const go=()=>mTrat(pid,el.dataset.t,el.dataset.turno);el.dataset.t&&!S.ptrat.length?setTimeout(go,600):go()},
+ mtrat:el=>{const pid=el.dataset.p;if(el.dataset.pre){const x=S.ppres.find(y=>y.id===el.dataset.pre);if(x){close();return mTrat(pid,'','',{titulo:x.items.map(i=>i.d).join(' + '),total:x.total,cuotas:x.cuotas,entrega:x.anticipo,detalle:x.notas||''})}}if(S.pid!==pid)abrirPac(pid);const go=()=>mTrat(pid,el.dataset.t,el.dataset.turno);el.dataset.t&&!S.ptrat.length?setTimeout(go,600):go()},
  mpago:el=>{const pid=el.dataset.p;if(S.pid!==pid){abrirPac(pid);S.psec='pagos';setTimeout(()=>mPago(pid,el.dataset.t),700)}else mPago(pid,el.dataset.t)},
  mdar:el=>{S.pick={};const pid=el.dataset.p;modal('Dar turno a '+nombre(pid),`<div id="mpk"></div>`);const draw=()=>{const x=$('#mpk');if(x)x.innerHTML=picker({pac:0,p:pid})};draw();S.redrawPick=draw},
  mficha:el=>{const p=S.perfiles[el.dataset.p]||{};audit('Vio','Ficha médica',el.dataset.p);modal('Ficha médica',`<p class="sm mute">${esc(p.nombre||'')}</p><div class="sm">${[['DNI',p.dni],['Nacimiento',fCorta(p.nac)],['Alergias',p.alergias],['Medicación',p.medic],['Antecedentes',(p.enf||[]).join(', ')],['Otras',p.otras],['Qué quiere resolver',p.motivo]].map(([k,v])=>`<p><b>${k}:</b> ${esc(v||'—')}</p>`).join('')}</div>`)},
@@ -737,6 +817,12 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
  const el=e.target;
+ if(el.dataset.a==='estup'&&el.files.length){const fs=[...el.files],id=el.dataset.id;el.disabled=true;
+  await guardar(async()=>{const arch=[];for(let i=0;i<fs.length;i++){toast(`Subiendo ${i+1} de ${fs.length}…`);const aid=await subir(fs[i]);arch.push({id:aid,ct:subir.ct||fs[i].type})}
+   const cur=[...(S.me?.estudios||[])];
+   if(id){const i=cur.findIndex(x=>x.id===id);if(i>=0)cur[i]={...cur[i],estado:'subido',subido:today(),archivos:[...(cur[i].archivos||[]),...arch]}}
+   else cur.push({id:uid8(),tipo:$('#etp')?.value||'Estudio',fecha:today(),subido:today(),estado:'subido',archivos:arch});
+   await db.doc('pacientes/'+S.uid).update({estudios:cur})},'Estudio subido: ya lo ve la odontóloga');el.blur();render();return}
  if(el.dataset.a==='setrol'){const c=cfg(),pid=el.dataset.p,roles={...(c.roles||{})};if(el.value)roles[pid]=el.value;else delete roles[pid];
   if(await guardar(()=>db.doc('clinica/config').set({...(S.cfg||{}),roles,staff:c.staff.filter(x=>x!==pid)}),'Rol actualizado'))audit('Cambió','Permisos',pid,ROLES[el.value]||'Paciente');el.blur();render();return}
  if(el.dataset.a==='adate'&&el.value){S.aday=el.value;el.blur();render();return}
@@ -749,6 +835,12 @@ document.addEventListener('change',async e=>{
 const F={
  solno:async fm=>{const pid=fm.dataset.p,id=fm.dataset.id,resp=String(new FormData(fm).get('resp')||'').trim();
   if(await guardar(()=>db.doc('pacientes/'+pid).update({sol:(S.perfiles[pid]?.sol||[]).map(y=>y.id===id?{...y,estado:'rechazada',resp}:y)}),'Pedido respondido')){audit('Rechazó','Pedido de turno',pid,resp);close()}},
+ pres:async fm=>{const pid=fm.dataset.p,fd=new FormData(fm),ds=fd.getAll('pd'),ps=fd.getAll('pp');
+  const items=ds.map((d,i)=>({d:String(d).trim(),p:num(ps[i])})).filter(i=>i.d);if(!items.length)return toast('Agregá al menos un tratamiento.');
+  const x={fecha:today(),items,total:items.reduce((a,i)=>a+i.p,0),anticipo:num(fd.get('anticipo')),cuotas:+fd.get('cuotas')||0,valido:Math.max(1,num(fd.get('valido'))||15),notas:String(fd.get('notas')||'').trim(),estado:'enviado',creado:Date.now()};
+  const id=uid8();if(await guardar(()=>db.collection(`historia/${pid}/presup`).doc(id).set(x),'Presupuesto guardado: ya lo ve el paciente')){audit('Creó','Presupuesto',pid,money(x.total));verPres({id,...x},pid,1)}},
+ pedest:async fm=>{const pid=fm.dataset.p,fd=new FormData(fm),e={id:uid8(),tipo:String(fd.get('tipo')),nota:String(fd.get('nota')||'').trim(),fecha:today(),estado:'pedido',archivos:[]};
+  if(await guardar(()=>db.doc('pacientes/'+pid).update({estudios:[...(S.perfiles[pid]?.estudios||[]),e]}),'Pedido enviado al paciente')){audit('Pidió','Estudio',pid,e.tipo);close()}},
  sol:async fm=>{const fd=new FormData(fm),f=String(fd.get('fecha')||''),h=String(fd.get('hora')||'');
   if(!f||!h)return toast('Elegí día y horario.');if(f<minSol())return toast(`El pedido tiene que ser con al menos ${+cfg().antic||10} días de anticipación (desde el ${fCorta(minSol())}).`);
   if(!S.me)return toast('Primero completá tu ficha.');
@@ -796,8 +888,9 @@ function abrirPac(pid){
  if(S.pid===pid)return;S.psec=puede('clin')?'aten':'pagos';if(puede('clin'))audit('Abrió','Historia clínica',pid);cerrarPac();S.pid=pid;S.ptrat=[];S.ppagos=[];
  unsubP.push(db.collection(`historia/${pid}/trat`).onSnapshot(q=>{if(S.pid!==pid)return;S.ptrat=porFecha(docs(q));render()},onErr));
  unsubP.push(db.collection(`historia/${pid}/pagos`).onSnapshot(q=>{if(S.pid!==pid)return;S.ppagos=docs(q);render()},onErr));
+ unsubP.push(db.collection(`historia/${pid}/presup`).onSnapshot(q=>{if(S.pid!==pid)return;S.ppres=porFecha(docs(q));render()},onErr));
 }
-function cerrarPac(){unsubP.forEach(u=>u());unsubP=[];S.pid=null;S.ptrat=[];S.ppagos=[]}
+function cerrarPac(){unsubP.forEach(u=>u());unsubP=[];S.pid=null;S.ptrat=[];S.ppagos=[];S.ppres=[]}
 async function cargarPlanilla(){
  if(!db||S.planBusy)return;S.planBusy=1;const rows=[],pagosAll=[];
  await Promise.all(Object.keys(S.perfiles).map(async pid=>{try{const[t,p]=await Promise.all([db.collection(`historia/${pid}/trat`).get(),db.collection(`historia/${pid}/pagos`).get()]);const ps=docs(p);pagosAll.push(...ps);for(const x of docs(t))rows.push({pid,nom:nombre(pid),t:x,pl:plan(x,ps)})}catch(e){console.error(e)}}));
@@ -807,7 +900,7 @@ function subPerfiles(){
  if(subPerf||!isStaff())return;let first=true;
  subPerf=db.collection('pacientes').onSnapshot(q=>{
   const prev=S.perfiles;S.perfiles={};for(const d of q.docs)S.perfiles[d.id]=d.data();
-  if(!first){for(const[id,p]of Object.entries(S.perfiles)){const ns=(p.sol||[]).filter(x=>x.estado==='pendiente'&&!(prev[id]?.sol||[]).some(y=>y.id===x.id));if(ns.length&&role()==='od')alarma('Pedido de turno',`${p.nombre||'Un paciente'} pide el ${fCorta(ns[0].fecha)} a las ${ns[0].hora}`);const nuevos=(p.avisos||[]).filter(a=>a.estado==='enviado'&&!(prev[id]?.avisos||[]).some(b=>b.id===a.id));if(nuevos.length&&role()==='od')alarma('Pago informado',`${p.nombre||'Un paciente'} informó ${money(nuevos[0].monto)}`);if(!prev[id]&&role()==='od')toast('Nuevo paciente: '+(p.nombre||''))}}
+  if(!first){for(const[id,p]of Object.entries(S.perfiles)){const ne=(p.estudios||[]).filter(x=>x.estado==='subido'&&(prev[id]?.estudios||[]).find(y=>y.id===x.id)?.estado!=='subido');if(ne.length&&role()==='od'&&prev[id])alarma('Estudio subido',`${p.nombre||'Un paciente'} subió: ${ne.map(x=>x.tipo).join(', ')}`);const ns=(p.sol||[]).filter(x=>x.estado==='pendiente'&&!(prev[id]?.sol||[]).some(y=>y.id===x.id));if(ns.length&&role()==='od')alarma('Pedido de turno',`${p.nombre||'Un paciente'} pide el ${fCorta(ns[0].fecha)} a las ${ns[0].hora}`);const nuevos=(p.avisos||[]).filter(a=>a.estado==='enviado'&&!(prev[id]?.avisos||[]).some(b=>b.id===a.id));if(nuevos.length&&role()==='od')alarma('Pago informado',`${p.nombre||'Un paciente'} informó ${money(nuevos[0].monto)}`);if(!prev[id]&&role()==='od')toast('Nuevo paciente: '+(p.nombre||''))}}
   first=false;render()},onErr);
 }
 async function boot(hot){
@@ -832,10 +925,12 @@ async function boot(hot){
   if(!q.metadata.fromCache)firstT=false;S.got.turnos=1;
   if(S.redrawPick&&$('#mpk'))S.redrawPick();render();recordar()},e=>{S.got.turnos=1;onErr(e);render()});
  if(S.uid){
-  db.doc('pacientes/'+S.uid).onSnapshot(s=>{const old=S.me;S.me=s.exists?s.data():null;if(old&&S.me&&role()==='pac')for(const x of S.me.sol||[]){const o=(old.sol||[]).find(y=>y.id===x.id);if(o&&o.estado==='pendiente'&&x.estado!=='pendiente')x.estado==='aceptada'?alarma('Pedido aceptado',`Tenés turno el ${fLarga(x.fecha)} a las ${x.hora}`):alarma('Respuesta a tu pedido',x.resp||'Ese horario no se pudo; elegí otro.')}if(!s.metadata.fromCache)S.got.me=1;render()},onErr);
+  db.doc('pacientes/'+S.uid).onSnapshot(s=>{const old=S.me;S.me=s.exists?s.data():null;if(old&&S.me&&role()==='pac'){const ne=(S.me.estudios||[]).filter(x=>x.estado==='pedido'&&!(old.estudios||[]).some(y=>y.id===x.id));if(ne.length)alarma('Te pidieron un estudio',ne.map(x=>x.tipo).join(', ')+'. Subilo desde Tratamientos.')}
+ if(old&&S.me&&role()==='pac')for(const x of S.me.sol||[]){const o=(old.sol||[]).find(y=>y.id===x.id);if(o&&o.estado==='pendiente'&&x.estado!=='pendiente')x.estado==='aceptada'?alarma('Pedido aceptado',`Tenés turno el ${fLarga(x.fecha)} a las ${x.hora}`):alarma('Respuesta a tu pedido',x.resp||'Ese horario no se pudo; elegí otro.')}if(!s.metadata.fromCache)S.got.me=1;render()},onErr);
   let firstTr=true;
   db.collection(`historia/${S.uid}/trat`).onSnapshot(q=>{const n=porFecha(docs(q));if(!firstTr&&role()==='pac'&&n.length>S.myTrat.length)alarma('Nuevo tratamiento','Ya podés ver el detalle de tu consulta');if(!q.metadata.fromCache)firstTr=false;S.myTrat=n;render()},onErr);
   db.collection(`historia/${S.uid}/pagos`).onSnapshot(q=>{S.myPagos=docs(q);render()},onErr);
+  db.collection(`historia/${S.uid}/presup`).onSnapshot(q=>{S.mypres=porFecha(docs(q));render()},onErr);
  }
 }
 const H=window.claude?.hot;H?.ready?H.ready(boot):boot(H?.data??{});
