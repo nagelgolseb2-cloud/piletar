@@ -341,11 +341,10 @@ function fichaForm(d,od){
  const v=(k,def='')=>esc(S.draft.ficha?.[k]??d?.[k]??def);
  const en=S.draft.ficha?.enf??d?.enf??[];
  return `<form data-form="ficha" data-draft="ficha">
- <div class="f2"><div><label for="fn">Nombre y apellido *</label><input id="fn" name="nombre" required autocomplete="name" value="${v('nombre')}"></div>
- <div><label for="ft">Teléfono (WhatsApp) *</label><input id="ft" name="tel" type="tel" required autocomplete="tel" value="${v('tel')}"></div>
- <div><label for="fm">Correo electrónico</label><input id="fm" name="mail" type="email" autocomplete="email" value="${v('mail')}"></div>
- <div><label for="fd">DNI</label><input id="fd" name="dni" inputmode="numeric" value="${v('dni')}"></div>
- <div><label for="fb">Fecha de nacimiento</label><input id="fb" name="nac" type="date" value="${v('nac')}"></div></div>
+ <div class="f2"><div><label for="fn">Nombre *</label><input id="fn" name="nom" required autocomplete="given-name" value="${v('nom',d?.nom??(d?.nombre||'').split(' ')[0])}"></div>
+ <div><label for="fap">Apellido *</label><input id="fap" name="ape" required autocomplete="family-name" value="${v('ape',d?.ape??(d?.nombre||'').split(' ').slice(1).join(' '))}"></div>
+ <div><label for="fd">DNI *</label><input id="fd" name="dni" required inputmode="numeric" value="${v('dni')}"></div>
+ <div><label for="fb">Fecha de nacimiento *</label><input id="fb" name="nac" type="date" required value="${v('nac')}"></div></div>
  <h2>Historia médica</h2>
  <label for="fal">Alergias (medicamentos, anestesia, látex)</label><input id="fal" name="alergias" placeholder="Ninguna" value="${v('alergias')}">
  <label for="fme">Medicación que toma</label><input id="fme" name="medic" placeholder="Ninguna" value="${v('medic')}">
@@ -398,14 +397,14 @@ function vPacientes(){
  const ps=Object.entries(S.perfiles).map(([id,p])=>({id,...p})).filter(p=>!q||[p.nombre,p.tel,p.dni].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(a.nombre).localeCompare(b.nombre));
  const prox=pid=>turnosArr().find(t=>t.p===pid&&activo(t)&&tStart(t)>Date.now());
  return `<h1>Pacientes</h1><input type="search" id="pq" placeholder="Buscar por nombre, teléfono o DNI" value="${esc(S.q)}" data-a="pq" aria-label="Buscar paciente">
- <div class="card list" style="margin-top:12px">${ps.length?ps.map(p=>{const t=prox(p.id);const av=(p.avisos||[]).filter(a=>a.estado==='enviado').length;return `<div class="it"><button data-a="verpac" data-p="${esc(p.id)}" style="all:unset;cursor:pointer;flex:1"><b>${esc(p.nombre||'Sin nombre')}</b><br><span class="sm mute">${esc(p.tel||'')}${t?` · próximo turno ${esc(fCorta(t.fecha))} ${esc(t.hora)}`:''}</span></button>${av?`<span class="chip sena">${av} pago${av>1?'s':''}</span>`:''}${cfg().staff.includes(p.id)?'<span class="chip">Equipo</span>':''}</div>`}).join(''):'<p class="empty">Cuando un paciente abra la app y complete su ficha, aparece acá.</p>'}</div>`;
+ <div class="card list" style="margin-top:12px">${ps.length?ps.map(p=>{const t=prox(p.id);const av=(p.avisos||[]).filter(a=>a.estado==='enviado').length;return `<div class="it"><button data-a="verpac" data-p="${esc(p.id)}" style="all:unset;cursor:pointer;flex:1"><b>${esc(p.nombre||'Sin nombre')}</b><br><span class="sm mute">${p.dni?'DNI '+esc(p.dni):''}${t?` · próximo turno ${esc(fCorta(t.fecha))} ${esc(t.hora)}`:''}</span></button>${av?`<span class="chip sena">${av} pago${av>1?'s':''}</span>`:''}${cfg().staff.includes(p.id)?'<span class="chip">Equipo</span>':''}</div>`}).join(''):'<p class="empty">Cuando un paciente abra la app y complete su ficha, aparece acá.</p>'}</div>`;
 }
 function vPaciente(pid){
  const p=S.perfiles[pid]||{},ts=turnosArr().filter(t=>t.p===pid);
  const fut=ts.filter(t=>activo(t)&&tStart(t)>Date.now()-60*60e3);
  const ok=(p.enf||[]).length||(p.alergias&&!/^ningun/i.test(p.alergias)),clin=puede('clin');
  let h=`<button class="btn s line" data-a="back">‹ Pacientes</button><h1 style="margin-top:12px">${esc(p.nombre||'Paciente')}</h1>
- <p class="mute">${p.tel?`<a href="${esc(waLink(p.tel))}" target="_blank" rel="noopener">${esc(p.tel)}</a>`:''}${p.dni?' · DNI '+esc(p.dni):''}${p.mail?' · '+esc(p.mail):''}</p>
+ <p class="mute">${p.tel?`<a href="${esc(waLink(p.tel))}" target="_blank" rel="noopener">${esc(p.tel)}</a>`:''}${p.dni?' · DNI '+esc(p.dni):''}${p.nac?' · nació el '+esc(fCorta(p.nac)):''}</p>
  ${ok&&clin?`<p class="alert">${p.alergias&&!/^ningun/i.test(p.alergias)?'Alergias: '+esc(p.alergias)+'. ':''}${(p.enf||[]).map(esc).join(' · ')}</p>`:''}
  <div class="row">${clin?`<button class="btn acc" data-a="mtrat" data-p="${esc(pid)}">Cargar tratamiento</button>`:''}<button class="btn alt" data-a="mdar" data-p="${esc(pid)}">Dar turno</button><button class="btn alt" data-a="mpago" data-p="${esc(pid)}">Registrar pago</button>${clin?`<button class="btn line" data-a="mficha" data-p="${esc(pid)}">Ficha médica</button><button class="btn line" data-a="exphist" data-p="${esc(pid)}">Exportar historia</button>`:''}</div>`;
  if(fut.length)h+=`<h2>Próximos turnos</h2>`+fut.map(t=>turnoRow(t,1)).join('');
@@ -649,7 +648,7 @@ const A={
  mtrat:el=>{const pid=el.dataset.p;if(S.pid!==pid)abrirPac(pid);const go=()=>mTrat(pid,el.dataset.t,el.dataset.turno);el.dataset.t&&!S.ptrat.length?setTimeout(go,600):go()},
  mpago:el=>{const pid=el.dataset.p;if(S.pid!==pid){abrirPac(pid);setTimeout(()=>mPago(pid,el.dataset.t),700)}else mPago(pid,el.dataset.t)},
  mdar:el=>{S.pick={};const pid=el.dataset.p;modal('Dar turno a '+nombre(pid),`<div id="mpk"></div>`);const draw=()=>{const x=$('#mpk');if(x)x.innerHTML=picker({pac:0,p:pid})};draw();S.redrawPick=draw},
- mficha:el=>{const p=S.perfiles[el.dataset.p]||{};audit('Vio','Ficha médica',el.dataset.p);modal('Ficha médica',`<p class="sm mute">${esc(p.nombre||'')}</p><div class="sm">${[['DNI',p.dni],['Nacimiento',fCorta(p.nac)],['Teléfono',p.tel],['Correo',p.mail],['Alergias',p.alergias],['Medicación',p.medic],['Antecedentes',(p.enf||[]).join(', ')],['Otras',p.otras],['Qué quiere resolver',p.motivo]].map(([k,v])=>`<p><b>${k}:</b> ${esc(v||'—')}</p>`).join('')}</div>`)},
+ mficha:el=>{const p=S.perfiles[el.dataset.p]||{};audit('Vio','Ficha médica',el.dataset.p);modal('Ficha médica',`<p class="sm mute">${esc(p.nombre||'')}</p><div class="sm">${[['DNI',p.dni],['Nacimiento',fCorta(p.nac)],['Alergias',p.alergias],['Medicación',p.medic],['Antecedentes',(p.enf||[]).join(', ')],['Otras',p.otras],['Qué quiere resolver',p.motivo]].map(([k,v])=>`<p><b>${k}:</b> ${esc(v||'—')}</p>`).join('')}</div>`)},
  mavisopago:el=>mAvisoPago(el.dataset.t),
  avok:async el=>{const pid=el.dataset.p,p=S.perfiles[pid];const a=(p?.avisos||[]).find(x=>x.id===el.dataset.id);if(!a)return;el.disabled=true;
   await guardar(async()=>{await db.collection(`historia/${pid}/pagos`).doc(a.id).set({fecha:today(),monto:+a.monto,medio:a.medio||'',concepto:'Pago informado por el paciente',trat:a.trat||'',comp:a.comp||'',creado:Date.now()});
@@ -662,8 +661,8 @@ const A={
  backup:async el=>{el.disabled=true;toast('Armando la copia…');const out={consultorio:cfg(),exportado:new Date().toISOString(),pacientes:S.perfiles,turnos:turnosArr(),historia:{}};
   for(const pid of Object.keys(S.perfiles)){try{const[t,p]=await Promise.all([db.collection(`historia/${pid}/trat`).get(),db.collection(`historia/${pid}/pagos`).get()]);out.historia[pid]={tratamientos:docs(t),pagos:docs(p)}}catch(e){}}
   if(await bajar(`copia-consultorio-${today()}.json`,JSON.stringify(out,null,2)))audit('Exportó','Copia de seguridad completa','',Object.keys(S.perfiles).length+' pacientes');el.disabled=false},
- csv:async()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const lines=[['Fecha','Paciente','Teléfono','Tratamiento','Piezas','Detalle','Fotos','Total','Pagado','Saldo','Cuotas','Cuotas pagas','Valor cuota','Próximo vencimiento'].map(q).join(';')];
-  for(const r of S.plan||[])lines.push([r.t.fecha,r.nom,S.perfiles[r.pid]?.tel,r.t.titulo,(r.t.piezas||[]).join(' '),r.t.detalle,(r.t.fotos||[]).length,r.pl.total,r.pl.pagado,r.pl.saldo,r.pl.n,r.pl.pagas,r.pl.cuota,r.pl.prox||''].map(q).join(';'));
+ csv:async()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const lines=[['Fecha','Paciente','DNI','Tratamiento','Piezas','Detalle','Fotos','Total','Pagado','Saldo','Cuotas','Cuotas pagas','Valor cuota','Próximo vencimiento'].map(q).join(';')];
+  for(const r of S.plan||[])lines.push([r.t.fecha,r.nom,S.perfiles[r.pid]?.dni,r.t.titulo,(r.t.piezas||[]).join(' '),r.t.detalle,(r.t.fotos||[]).length,r.pl.total,r.pl.pagado,r.pl.saldo,r.pl.n,r.pl.pagas,r.pl.cuota,r.pl.prox||''].map(q).join(';'));
   const data='\ufeff'+lines.join('\r\n');
   if(await bajar(`planilla-tratamientos-${today()}.csv`,data))audit('Exportó','Planilla de tratamientos','',(S.plan||[]).length+' filas')},
  recargar:()=>{S.plan=null;render();cargarPlanilla()}
@@ -696,9 +695,9 @@ document.addEventListener('change',async e=>{
  }
 });
 const F={
- ficha:async fm=>{const fd=new FormData(fm),d={};for(const k of['nombre','tel','mail','dni','nac','alergias','medic','otras','motivo'])d[k]=String(fd.get(k)||'').trim();d.enf=fd.getAll('enf');
+ ficha:async fm=>{const fd=new FormData(fm),d={};for(const k of['nom','ape','dni','nac','alergias','medic','otras','motivo'])d[k]=String(fd.get(k)||'').trim();d.nombre=(d.nom+' '+d.ape).trim();d.enf=fd.getAll('enf');
   const ref=db.doc('pacientes/'+S.uid);
-  const ok=await guardar(async()=>{if(S.me)await ref.update({...d,editado:Date.now()});else await ref.set({...d,avisos:[],creado:Date.now()})},'Ficha guardada');
+  const ok=await guardar(async()=>{if(S.me){const b={...S.me};delete b.tel;delete b.mail;await ref.set({...b,...d,editado:Date.now()})}else await ref.set({...d,avisos:[],creado:Date.now()})},'Ficha guardada');
   if(ok){delete S.draft.ficha;document.activeElement?.blur();if(!proximo()&&role()==='pac')S.tab='turno';render()}},
  cfg:async fm=>{const fd=new FormData(fm),c=cfg(),n={...(S.cfg||{})};
   for(const k of['nombre','dir','tel','alias','titular','mp'])n[k]=String(fd.get(k)||'').trim();n.dur=Math.max(10,num(fd.get('dur'))||30);n.semanal=fd.get('semanal')?1:0;n.desde=fd.get('desde')||'08:00';n.hasta=fd.get('hasta')||'21:00';n.sena=Math.max(0,num(fd.get('sena')));
