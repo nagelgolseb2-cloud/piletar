@@ -320,9 +320,7 @@ function fichaForm(d,od){
  <div class="f2"><div><label for="fn">Nombre y apellido *</label><input id="fn" name="nombre" required autocomplete="name" value="${v('nombre')}"></div>
  <div><label for="ft">Teléfono (WhatsApp) *</label><input id="ft" name="tel" type="tel" required autocomplete="tel" value="${v('tel')}"></div>
  <div><label for="fd">DNI</label><input id="fd" name="dni" inputmode="numeric" value="${v('dni')}"></div>
- <div><label for="fb">Fecha de nacimiento</label><input id="fb" name="nac" type="date" value="${v('nac')}"></div>
- <div><label for="fo">Obra social o prepaga</label><input id="fo" name="os" value="${v('os')}"></div>
- <div><label for="fa">Número de afiliado</label><input id="fa" name="af" value="${v('af')}"></div></div>
+ <div><label for="fb">Fecha de nacimiento</label><input id="fb" name="nac" type="date" value="${v('nac')}"></div></div>
  <h2>Historia médica</h2>
  <label for="fal">Alergias (medicamentos, anestesia, látex)</label><input id="fal" name="alergias" placeholder="Ninguna" value="${v('alergias')}">
  <label for="fme">Medicación que toma</label><input id="fme" name="medic" placeholder="Ninguna" value="${v('medic')}">
@@ -381,7 +379,7 @@ function vPaciente(pid){
  const fut=ts.filter(t=>activo(t)&&tStart(t)>Date.now()-60*60e3);
  const ok=(p.enf||[]).length||(p.alergias&&!/^ningun/i.test(p.alergias));
  let h=`<button class="btn s line" data-a="back">‹ Pacientes</button><h1 style="margin-top:12px">${esc(p.nombre||'Paciente')}</h1>
- <p class="mute">${p.tel?`<a href="https://wa.me/${esc(String(p.tel).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(p.tel)}</a>`:''}${p.dni?' · DNI '+esc(p.dni):''}${p.os?' · '+esc(p.os)+(p.af?' '+esc(p.af):''):''}</p>
+ <p class="mute">${p.tel?`<a href="https://wa.me/${esc(String(p.tel).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(p.tel)}</a>`:''}${p.dni?' · DNI '+esc(p.dni):''}</p>
  ${ok?`<p class="alert">${p.alergias&&!/^ningun/i.test(p.alergias)?'Alergias: '+esc(p.alergias)+'. ':''}${(p.enf||[]).map(esc).join(' · ')}</p>`:''}
  <div class="row"><button class="btn acc" data-a="mtrat" data-p="${esc(pid)}">Cargar tratamiento</button><button class="btn alt" data-a="mdar" data-p="${esc(pid)}">Dar turno</button><button class="btn alt" data-a="mpago" data-p="${esc(pid)}">Registrar pago</button><button class="btn line" data-a="mficha" data-p="${esc(pid)}">Ficha médica</button></div>`;
  if(fut.length)h+=`<h2>Próximos turnos</h2>`+fut.map(t=>turnoRow(t,1)).join('');
@@ -544,7 +542,7 @@ const A={
  mtrat:el=>{const pid=el.dataset.p;if(S.pid!==pid)abrirPac(pid);const go=()=>mTrat(pid,el.dataset.t,el.dataset.turno);el.dataset.t&&!S.ptrat.length?setTimeout(go,600):go()},
  mpago:el=>{const pid=el.dataset.p;if(S.pid!==pid){abrirPac(pid);setTimeout(()=>mPago(pid,el.dataset.t),700)}else mPago(pid,el.dataset.t)},
  mdar:el=>{S.pick={};const pid=el.dataset.p;modal('Dar turno a '+nombre(pid),`<div id="mpk"></div>`);const draw=()=>{const x=$('#mpk');if(x)x.innerHTML=picker({pac:0,p:pid})};draw();S.redrawPick=draw},
- mficha:el=>{const p=S.perfiles[el.dataset.p]||{};modal('Ficha médica',`<p class="sm mute">${esc(p.nombre||'')}</p><div class="sm">${[['DNI',p.dni],['Nacimiento',fCorta(p.nac)],['Teléfono',p.tel],['Obra social',[p.os,p.af].filter(Boolean).join(' · ')],['Alergias',p.alergias],['Medicación',p.medic],['Antecedentes',(p.enf||[]).join(', ')],['Otras',p.otras],['Qué quiere resolver',p.motivo]].map(([k,v])=>`<p><b>${k}:</b> ${esc(v||'—')}</p>`).join('')}</div>`)},
+ mficha:el=>{const p=S.perfiles[el.dataset.p]||{};modal('Ficha médica',`<p class="sm mute">${esc(p.nombre||'')}</p><div class="sm">${[['DNI',p.dni],['Nacimiento',fCorta(p.nac)],['Teléfono',p.tel],['Alergias',p.alergias],['Medicación',p.medic],['Antecedentes',(p.enf||[]).join(', ')],['Otras',p.otras],['Qué quiere resolver',p.motivo]].map(([k,v])=>`<p><b>${k}:</b> ${esc(v||'—')}</p>`).join('')}</div>`)},
  mavisopago:el=>mAvisoPago(el.dataset.t),
  avok:async el=>{const pid=el.dataset.p,p=S.perfiles[pid];const a=(p?.avisos||[]).find(x=>x.id===el.dataset.id);if(!a)return;el.disabled=true;
   await guardar(async()=>{await db.collection(`historia/${pid}/pagos`).doc(a.id).set({fecha:today(),monto:+a.monto,medio:a.medio||'',concepto:'Pago informado por el paciente',trat:a.trat||'',comp:a.comp||'',creado:Date.now()});
@@ -585,7 +583,7 @@ document.addEventListener('change',async e=>{
  }
 });
 const F={
- ficha:async fm=>{const fd=new FormData(fm),d={};for(const k of['nombre','tel','dni','nac','os','af','alergias','medic','otras','motivo'])d[k]=String(fd.get(k)||'').trim();d.enf=fd.getAll('enf');
+ ficha:async fm=>{const fd=new FormData(fm),d={};for(const k of['nombre','tel','dni','nac','alergias','medic','otras','motivo'])d[k]=String(fd.get(k)||'').trim();d.enf=fd.getAll('enf');
   const ref=db.doc('pacientes/'+S.uid);
   const ok=await guardar(async()=>{if(S.me)await ref.update({...d,editado:Date.now()});else await ref.set({...d,avisos:[],creado:Date.now()})},'Ficha guardada');
   if(ok){delete S.draft.ficha;document.activeElement?.blur();if(!proximo()&&role()==='pac')S.tab='turno';render()}},
