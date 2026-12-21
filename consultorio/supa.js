@@ -34,7 +34,7 @@ async function entrar(nuevo){
  const email=pac?dniMail(u):u.toLowerCase();
  const bs=$('#login').querySelectorAll('.lgb');bs.forEach(b=>b.disabled=true);
  try{
-  if(nuevo){const r=await sb.auth.signUp({email,password:p});if(r.error)throw r.error;if(!r.data.session){const s=await sb.auth.signInWithPassword({email,password:p});if(s.error)throw new Error('confirm')}}
+  if(nuevo){const r=await sb.auth.signUp({email,password:p});if(r.error)throw r.error;if(!r.data.session){const s=await sb.auth.signInWithPassword({email,password:p});if(s.error)throw new Error(/confirm/i.test(s.error.message)?'confirm':'already')}}
   else{const r=await sb.auth.signInWithPassword({email,password:p});if(r.error)throw r.error}
   if(pac)try{localStorage.setItem('dni',u.replace(/\D/g,''))}catch(e){}
  }catch(e){const m=String(e?.message||e);
