@@ -92,7 +92,7 @@ section+section{margin-top:40px}
 .wide{grid-column:1/-1}.fam{scroll-margin-top:84px}.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.sw button{position:relative;display:flex;flex-direction:column;gap:4px;padding:4px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;font-size:12px;font-weight:600;line-height:1.2;min-height:0;text-align:center}.sw button[aria-pressed=true]{border-color:var(--deep);box-shadow:0 0 0 2px var(--yel)}.sw img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;display:block}.sw i{position:absolute;top:6px;right:6px;background:var(--deep);color:#fff;border-radius:50%;width:20px;height:20px;font-style:normal;font-size:12px;display:grid;place-items:center}
 .fam.wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px 20px;align-items:start}.fam.wide>.pic{grid-row:span 3}@media(max-width:700px){.fam.wide{display:flex}}
 .pic.ph{padding:0;overflow:hidden;height:auto;aspect-ratio:4/3}.pic img{width:100%;height:100%;object-fit:cover;display:block}
-.paso{margin-top:36px}.paso h2{display:flex;align-items:center;gap:10px}.paso h2 i{font-style:normal;flex:none;width:36px;height:36px;border-radius:50%;background:var(--yel);color:#111;display:grid;place-items:center;font-size:20px}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100vw - 1100px)/2));background:#fff;border-top:1px solid #0002;box-shadow:0 -6px 20px -10px #0004;font-size:1.05rem}.barra button{min-height:52px;font-size:1.1rem;display:flex;gap:6px;align-items:center}.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:12px}.mcard{display:grid;gap:6px;align-content:start;text-align:left;padding:10px;border-radius:16px;background:#fff;border:2px solid #0001;color:inherit;font-weight:400;min-height:0}.mcard img,.mcard .sw,.mres img,.mres .sw{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}.mcard b{font-size:1.1rem}.mcard span:not(.sw){font-size:.95rem;opacity:.8}.mcard[aria-pressed=true]{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel)}.mcard em{font-style:normal;font-weight:700}.mres{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center}.mres .m{display:block;margin-top:4px}.paso{margin-top:36px}.sig{width:100%;min-height:58px;font-size:1.15rem;margin-top:14px;display:flex;justify-content:center;gap:10px;align-items:center}.sig svg{width:22px;height:22px}.paso h2{display:flex;align-items:center;gap:10px}.paso h2 i{font-style:normal;flex:none;width:36px;height:36px;border-radius:50%;background:var(--yel);color:#111;display:grid;place-items:center;font-size:20px}
 .modo button{background:transparent;color:#fff;border-color:#ffffff66}.modo button[aria-pressed=true]{background:var(--yel);color:#111;border-color:var(--yel)}
 .big2 button{font-size:18px;padding:12px 22px;min-width:120px;flex-direction:column;line-height:1.2}.rec{display:block;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;opacity:.75;margin-top:3px}
 .leyenda{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-inline-start:5px solid var(--yel);border-radius:8px;padding:14px 16px;margin:0 0 16px;font-size:16px}
@@ -792,22 +792,23 @@ function cbuBox(e,t){return `<div class="c" style="background:var(--soft);border
 function vMat(){
  const conFoto=m=>!OCULTOS.includes(m.id)&&!!(st.fotos[m.id]||m.img),CV=Object.keys(CATS).filter(c=>MAT.some(m=>m.c===c&&conFoto(m)));if(st.cat&&!CV.includes(st.cat))st.cat='';
  const L=MAT.filter(m=>conFoto(m)&&(!st.cat||m.c===st.cat)),it=cartItems(),P=provsOk(),sel=st.sel.filter(id=>P.some(e=>e.id===id));
- const M=st.modo||'mat',hay=st.cot.length||(st.col||[]).some(c=>c.r!==RPORC),form=!hay||st.nuevo,T={mat:['Pedir presupuesto de materiales','Elegí el producto, cargá cuántos m² necesitás y elegí a qué casas de venta pedirle precio.'],col:['Presupuesto de colocación','Elegí el producto y cuántos m² hay que colocar. Te pasamos con profesionales de tu zona, de a uno, hasta que elijas.'],ambos:['Tu pileta desde cero','Materiales y mano de obra en un solo pedido: precio de las casas de venta y presupuesto de los profesionales.']}[M];
- return `<div class="sub band"><div class="in"><h1>${form?T[0]:'Tus presupuestos'}</h1><p>${form?T[1]:'Acá te van llegando los precios de lo que pediste. Compará, pedí mejor precio y elegí.'}</p>
- ${form?`<div class="seg modo" style="margin-top:14px">${[['mat','Materiales'],['col','Colocación'],['ambos','Materiales y colocación']].map(([k,l])=>`<button data-modo="${k}" aria-pressed="${M===k}">${l}</button>`).join('')}</div>`:''}</div></div>
+ const M=st.modo||'mat',hay=st.cot.length||(st.col||[]).some(c=>c.r!==RPORC),form=!hay||st.nuevo,p2=form&&st.paso===2&&it.length,T={mat:['Pedir presupuesto de materiales','Elegí el producto, cargá cuántos m² necesitás y elegí a qué casas de venta pedirle precio.'],col:['Presupuesto de colocación','Elegí el producto y cuántos m² hay que colocar. Te pasamos con profesionales de tu zona, de a uno, hasta que elijas.'],ambos:['Tu pileta desde cero','Materiales y mano de obra en un solo pedido: precio de las casas de venta y presupuesto de los profesionales.']}[M];
+ return `<div class="sub band"><div class="in"><h1>${!form?'Tus presupuestos':p2?'¿A quién le pedís presupuesto?':T[0]}</h1><p>${p2?'Revisá tu pedido, decinos dónde es y a quién se lo mandamos.':form?T[1]:'Acá te van llegando los precios de lo que pediste. Compará, pedí mejor precio y elegí.'}</p>
+ ${form&&!p2?`<div class="seg modo" style="margin-top:14px">${[['mat','Materiales'],['col','Colocación'],['ambos','Materiales y colocación']].map(([k,l])=>`<button data-modo="${k}" aria-pressed="${M===k}">${l}</button>`).join('')}</div>`:''}</div></div>
  <main class="band"><div class="in">${form&&hay?`<div class="c" style="background:var(--soft);border:0;gap:8px;margin-bottom:24px"><div class="row sp"><h2 style="margin:0">Pedido nuevo</h2><button class="g" data-nuevo="0">Volver a mis presupuestos</button></div><span class="m">Tus presupuestos anteriores siguen guardados.</span></div>`:`${vAviso()}${vCots()}${vCols()}`}
  ${!form?`<section class="c" style="margin-top:32px;gap:10px;background:var(--soft);border:0"><h2 style="margin:0">¿Necesitás pedir otra cosa?</h2><span class="m">Otro producto, más m² o la colocación: armás un pedido nuevo y te llegan los precios acá mismo.</span><button data-nuevo="1" style="justify-self:start">Hacer un pedido nuevo</button></section>`:`
- <section class="paso"><h2><i>1</i>Elegí el producto</h2>${M!=='col'?'<p class="leyenda"><span><b>Cada empresa y local de venta tiene sus propios precios.</b> Por eso pedí el presupuesto y esperá: todos te van a llegar a este lugar. Volvé a ingresar para ver tus presupuestos.</span></p>':''}
+ ${p2?'':`<section class="paso"><h2><i>1</i>Elegí el producto</h2>${M!=='col'?'<p class="leyenda"><span><b>Cada empresa y local de venta tiene sus propios precios.</b> Por eso pedí el presupuesto y esperá: todos te van a llegar a este lugar. Volvé a ingresar para ver tus presupuestos.</span></p>':''}
  <div class="grid">${FAM.filter(f=>famVars(f).length).map(famCard).join('')}</div><button type="button" class="porque chico" data-go="consejos"><span class="pq-i">💡</span><span><b>¿No sabés cuál elegir?</b><small>El porqué de cada producto y consejos</small></span><span class="pq-f">Ver ${flecha}</span></button>
- <p class="note">¿Ya calculaste tu pileta? <button class="g" data-kit="q" style="min-height:36px;padding:4px 10px">Cargar lo calculado</button></p></section>
- <section class="paso"><h2><i>2</i>Tu pedido</h2>
+ <p class="note">¿Ya calculaste tu pileta? <button class="g" data-kit="q" style="min-height:36px;padding:4px 10px">Cargar lo calculado</button></p></section>`}
+ <section class="paso"${p2?' style="margin-top:8px"':''}><h2><i>${p2?1:2}</i>Tu pedido</h2>${p2?'<button class="g" data-paso="1" style="margin-bottom:12px">← Volver a los productos</button>':''}
  ${it.length?`<div class="c">${it.map(x=>`<div class="li"><span>${esc(x.m.n)}</span><span class="row"><b>${num(x.q)} ${un(x.m)}</b><button class="g" data-quitar="${x.m.id}" style="min-height:36px;padding:4px 10px">Quitar</button></span></div>`).join('')}
- <div class="row"><label style="flex:1 1 200px">Zona de entrega<select id="iZ">${ZONAS.map(x=>`<option${x===st.q.z?' selected':''}>${x}</option>`).join('')}</select></label><label style="flex:1 1 200px">Localidad o barrio<input id="iLoc" maxlength="40" value="${esc(st.cli?.loc||'')}"></label></div>
- <label>Algo más que quieras aclarar (opcional)<textarea id="iDet" rows="2" maxlength="300" placeholder="Ej.: quiero el Bali más claro, necesito entrega antes del 15/1">${esc(st.det||'')}</textarea></label></div>`
+ ${!p2?`<button data-paso="2" class="sig">Siguiente: pedir presupuesto ${flecha}</button><span class="m">En el próximo paso elegís a quién se lo mandamos.</span>`:`<div class="row"><label style="flex:1 1 200px">Zona de entrega<select id="iZ">${ZONAS.map(x=>`<option${x===st.q.z?' selected':''}>${x}</option>`).join('')}</select></label><label style="flex:1 1 200px">Localidad o barrio<input id="iLoc" maxlength="40" value="${esc(st.cli?.loc||'')}"></label></div>
+ <label>Algo más que quieras aclarar (opcional)<textarea id="iDet" rows="2" maxlength="300" placeholder="Ej.: quiero el Bali más claro, necesito entrega antes del 15/1">${esc(st.det||'')}</textarea></label>`}</div>`
  :'<div class="empty">Todavía no elegiste productos. Tocá “Elegir” en el que te guste y cargá los m².</div>'}</section>
- ${it.length&&M==='col'?`<section class="paso"><h2><i>3</i>¿Quién te lo coloca?</h2><div class="c" style="background:var(--soft);border:0"><b>Te pasamos con un profesional de ${esc(st.q.z)} por vez</b><span class="m">Te manda su precio acá. Si no te convence, pedís otro presupuesto y pasás al siguiente, hasta quedarte con uno.</span>
+ ${!p2&&it.length?`<div class="barra"><span><b>${it.length} ${it.length===1?'producto':'productos'}</b> en tu pedido</span><button data-paso="2">Siguiente ${flecha}</button></div><div style="height:84px"></div>`:''}
+${p2&&M==='col'?`<section class="paso"><h2><i>2</i>¿Quién te lo coloca?</h2><div class="c" style="background:var(--soft);border:0"><b>Te pasamos con un profesional de ${esc(st.q.z)} por vez</b><span class="m">Te manda su precio acá. Si no te convence, pedís otro presupuesto y pasás al siguiente, hasta quedarte con uno.</span>
  <div class="row"><button data-enviar="1" style="min-width:240px">Pedir presupuesto de colocación</button></div></div></section>`:''}
- ${it.length&&M!=='col'?`<section class="paso"><h2><i>3</i>¿A quién le pedís presupuesto${M==='ambos'?' de los materiales':''}?</h2>
+${p2&&M!=='col'?`<section class="paso"><h2><i>2</i>¿A quién le pedís presupuesto${M==='ambos'?' de los materiales':''}?</h2>
  <div class="seg big2">${[...P].sort((a,b)=>(b.rec||0)-(a.rec||0)).map(e=>`<button data-sel="${e.id}" aria-pressed="${sel.includes(e.id)}">${esc(aliasDe(e))}${e.rec?'<small class="rec">Recomendada</small>':''}</button>`).join('')}${P.length>1?`<button data-sel="todas" aria-pressed="${sel.length===P.length}">Todas</button>`:''}</div>
  <div class="row" style="margin-top:14px"><button data-enviar="1" ${sel.length?'':'disabled'} style="min-width:240px">Pedir presupuesto${sel.length>1?' a '+sel.length:''}</button><span class="m">${sel.length?'Les llega tu pedido por WhatsApp y te responden acá.':'Elegí una o varias.'}${M==='ambos'?' Además, te pasamos con un profesional de tu zona para la mano de obra.':''}</span></div></section>`:''}`}
  </div></main>`;
@@ -881,30 +882,41 @@ const PORTADAS={
  cocina:{n:'Cocina',img:UNS('photo-1588854337236-6889d631faa8'),pos:'60% 50%',eye:'Mesadas y revestimientos · Todo el país',lema:'Todo para tu cocina, en un solo lugar',txt:'Mesadas de mármol y granito, a medida. Pedí precio a marmolistas de tu zona y elegí con quién trabajar.'},
  bano:{n:'Baño',img:UNS('photo-1771372012124-f7696f374a5a'),pos:'40% 60%',eye:'Vanitory, pisos y paredes · Todo el país',lema:'Todo para tu baño, en un solo lugar',txt:'Vanitory, piso y paredes en mármol o granito. Pedí precio a profesionales de tu zona y elegí con quién trabajar.'},
  patio:{n:'Patio',img:UNS('photo-1786654026766-8c6422fcbb84'),pos:'50% 55%',eye:'Pisos exteriores y bordes · Todo el país',lema:'Todo para tu patio, en un solo lugar',txt:'Pisos de travertino y piedra para el exterior. Pedí precio a colocadores de tu zona y elegí con quién trabajar.'}};
+// Materiales de Tu Cocina / Baño / Patio. Sin foto propia todavía: muestra de color (reemplazar por fotos reales)
+const MFOTO={k1:'img/t1.jpg',mt1:'img/mt1.jpg'},MSW={k2:'linear-gradient(115deg,#f4f4f2 0 40%,#c9c9c9 41%,#f2f2f0 43% 70%,#bdbdbd 71%,#f5f5f3 73%)',k3:'radial-gradient(circle at 20% 30%,#555 0 2px,transparent 3px) 0 0/14px 14px,radial-gradient(circle at 70% 60%,#eee 0 2px,transparent 3px) 0 0/11px 11px,#9a9a98',k4:'radial-gradient(circle at 30% 40%,#333 0 1px,transparent 2px) 0 0/9px 9px,#141414'};
+const MDES={k1:'Cálido y natural. Pisos, bordes y patios.',k2:'Blanco con vetas grises. Mesadas y baños.',k3:'Gris resistente y económico. Mesadas y escaleras.',k4:'Negro intenso. Mesadas modernas.',mt1:'Gris con vetas suaves, arenado. Pisos y baños.'};
+const PIEDV=[...PIED,'mt1'];
+const mFoto=id=>MFOTO[id]?`<img src="${MFOTO[id]}" alt="" loading="lazy">`:`<span class="sw" style="background:${MSW[id]}"></span>`;
 function vMarmol(){
  const q=st.mq,r=calcM(q),mine=PROS.filter(p=>p.z===st.q.z&&p.e==='Marmolería y colocación').sort((a,b)=>b.f-a.f||b.est-a.est);
- const P=PORTADAS[st.sol];
+ const P=PORTADAS[st.sol],p2=st.mpaso===2,mat=MAT.find(x=>x.id===q.mat),u=r.l.u==='m²'?'m²':r.l.u==='escalones'?'escalones':'metros';
+ if(p2)return `<div class="sub band"><div class="in"><h1>Pedí tu presupuesto</h1><p>Revisá lo que elegiste, decinos dónde es y te pasamos con profesionales de tu zona.</p></div></div>
+ <main class="band"><div class="in" style="max-width:760px">
+  <button class="g" data-mpaso="1" style="margin-bottom:14px">← Cambiar material o medida</button>
+  <section class="paso" style="margin-top:0"><h2><i>1</i>Tu pedido</h2><div class="c mres">${mFoto(q.mat)}<div><b style="font-size:1.2rem">${esc(r.l.n)} en ${esc(mat.n)}</b><span class="m">${num(+q.cant)} ${u}${r.l.u!=='m²'?` · unos ${num(r.m2)} m²`:''}</span></div></div></section>
+  <section class="paso"><h2><i>2</i>¿Dónde y cuándo?</h2><div class="c" style="gap:14px">
+   <label>Zona<select id="iZ" aria-label="Zona">${ZONAS.map(z=>`<option${z===st.q.z?' selected':''}>${z}</option>`).join('')}</select></label>
+   <div><b>¿Cuándo lo necesitás?</b>${segs('c',CUANDO.map(x=>[x,x]),q.c,'mq')}</div></div></section>
+  <button data-pres="mq" class="sig">Pedir presupuestos gratis ${flecha}</button>
+  <p class="m" style="text-align:center">Te llegan los precios de profesionales de ${esc(st.q.z)}. Gratis y sin compromiso.</p>
+  <section style="margin-top:28px"><h2>${mine.length} marmolista${mine.length===1?'':'s'} en ${esc(st.q.z)}</h2><div class="grid">${mine.map(proCard).join('')}</div><p class="note">Profesionales de ejemplo.</p></section>
+ </div></main>`;
  return (P?`<div class="hero band sol"><img class="hbg" src="${P.img}" alt="" style="object-position:${P.pos}"><div class="in"><div class="htx">
  <span class="eyebrow">${P.eye}</span>
  <h1 class="marca">Tu <span>${P.n}</span></h1>
  <p class="lema">${P.lema}</p>
  <p>${P.txt}</p>
- <div class="cta"><button type="button" onclick="document.querySelector('.two').scrollIntoView({behavior:'smooth'})"><b>Armar mi presupuesto</b><span>Elegí dónde va, el material y la medida</span>${flecha}</button></div>
- </div></div></div>`:`<div class="sub band"><div class="in"><h1>${esc(st.land||'Mármol y granito para tu casa')}</h1><p>Elegí dónde va, el material y la medida. Te conectamos con marmolistas de tu zona.</p></div></div>`)+`
- <main class="band"><div class="in"><div class="two"><div>
-  <div class="q"><b>¿Dónde va?</b>${segs('lug',LUG.map(x=>[x.id,x.n]),q.lug,'mq')}</div>
-  <div class="q"><b>Material</b>${segs('mat',PIED.map(id=>[id,MAT.find(x=>x.id===id).n]),q.mat,'mq')}</div>
-  <div class="q"><b>Medida</b><label>${esc(r.l.n)}: ${esc(r.l.u)}<input id="iC" type="number" inputmode="decimal" min="1" max="500" step="0.5" value="${q.cant}"></label></div>
-  <div class="q"><b>¿Dónde?</b><select id="iZ" aria-label="Zona">${ZONAS.map(z=>`<option${z===st.q.z?' selected':''}>${z}</option>`).join('')}</select></div>
-  <div class="q"><b>¿Cuándo?</b>${segs('c',CUANDO.map(x=>[x,x]),q.c,'mq')}</div>
-  <section style="margin-top:22px"><h2>${mine.length} marmolista${mine.length===1?'':'s'} en ${esc(st.q.z)}</h2><div class="grid">${mine.map(proCard).join('')}</div><p class="note">Profesionales de ejemplo.</p></section>
- </div>
- <aside class="res"><h2 style="margin:0">${esc(r.l.n)} en ${esc(MAT.find(x=>x.id===q.mat).n)}</h2>
-  <div class="big"><div><span class="m">Medida</span><strong>${num(+q.cant)} ${r.l.u==='m²'?'m²':r.l.u==='escalones'?'esc.':'m'}</strong></div><div><span class="m">Superficie</span><strong>${num(r.m2)} m²</strong></div><div><span class="m">Materiales (precio estimado)</span><strong>${fmt(r.tot)}</strong></div></div>
-  <div>${r.items.map(x=>`<div class="li"><span>${esc(x.m.n)} <span class="m">x ${x.q}</span></span><span>${fmt(x.m.p*x.q)}</span></div>`).join('')}</div>
-  <button data-pres="mq">Pedir presupuestos gratis</button><button class="g" data-kit="mq">Cotizar estos productos</button>
-  <p class="note" style="margin:0">Estimación orientativa con 10% de desperdicio. Corte, pulido y colocación los cotiza el marmolista. Precios de ejemplo.</p>
- </aside></div></div></main>`;
+ <div class="cta"><button type="button" onclick="document.getElementById('mmat').scrollIntoView({behavior:'smooth'})"><b>Ver materiales</b><span>Elegí el que te guste y cuánto necesitás</span>${flecha}</button></div>
+ </div></div></div>`:`<div class="sub band"><div class="in"><h1>${esc(st.land||'Mármol y granito para tu casa')}</h1><p>Elegí el material y la medida. Después te pasamos con marmolistas de tu zona.</p></div></div>`)+`
+ <main class="band"><div class="in">
+  <section class="paso" id="mmat"><h2><i>1</i>Elegí el material</h2>
+   <div class="mgrid">${PIEDV.map(id=>{const m=MAT.find(x=>x.id===id);return m?`<button class="mcard" data-o="mq" data-k="mat" data-v="${id}" aria-pressed="${q.mat===id}">${mFoto(id)}<b>${esc(m.n)}</b><span>${esc(MDES[id]||'')}</span>${q.mat===id?'<em>✓ Elegido</em>':''}</button>`:''}).join('')}</div>
+   ${PIEDV.some(id=>!MFOTO[id])?'<p class="note">Algunos materiales muestran solo el color: pronto sumamos sus fotos.</p>':''}</section>
+  <section class="paso"><h2><i>2</i>¿Dónde va y cuánto necesitás?</h2><div class="c" style="gap:14px">
+   <div><b>¿Dónde va?</b>${segs('lug',LUG.map(x=>[x.id,x.n]),q.lug,'mq')}</div>
+   <label style="max-width:360px">${esc(r.l.n)}: ¿cuántos ${u}? (aproximado)<input id="iC" type="number" inputmode="decimal" min="1" max="500" step="0.5" value="${q.cant}"></label></div>
+   <button data-mpaso="2" class="sig">Siguiente: pedir presupuesto ${flecha}</button></section>
+ </div></main>`;
 }
 function vPanel(){
  const all=[...st.leads,...SEED],ven=all.reduce((a,l)=>a+vistos(l),0),subs=SUBS.map(([id,n])=>[planDe(id),n+(st.pro&&st.plan===id?1:0)]),
@@ -1041,7 +1053,7 @@ const SOLN={pileta:'Tu Pileta',cocina:'Tu Cocina',casa:'Tu Casa',bano:'Tu Baño'
 const solDe=k=>['porcelanatos','porcelanatos-catalogo'].includes(k)?'casa':k==='marmol'?(st.sol&&st.sol!=='pileta'?st.sol:'cocina'):'pileta';
 const CLI=['inicio','consejos','porcelanatos','porcelanatos-catalogo','construir','marmol','materiales'];
 const solapas=sol=>`<nav class="marcas" aria-label="Solapas de Tu Obra">${SOLAS.map(([id,h,n,d])=>`<a href="${h}"${id===sol?' aria-current="page"':''}>Tu&nbsp;<span>${n}</span></a>`).join('')}</nav>`;
-function route(){const a=ALIAS[location.hash.slice(1)];if(a){a[1]();st.land=a[2]}else st.land=null;save();render()}
+function route(){const a=ALIAS[location.hash.slice(1)];if(a){a[1]();st.mpaso=1;st.land=a[2]}else st.land=null;save();render()}
 function render(){
  const h=location.hash.slice(1),k=ALIAS[h]?ALIAS[h][0]:VIEWS[h]?h:'inicio';
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+k));
@@ -1069,7 +1081,7 @@ document.addEventListener('click',e=>{
   <div class="row"><button value="ok">Firmar y hablar con el cliente</button><button class="g" value="x" formnovalidate>Ahora no</button></div>`,()=>{const n=$('fn').value.trim();if(!n)return false;o.firma={n,f:new Date().toLocaleString('es-AR'),pc};save();render();toast('Compromiso firmado. Ya podés hablar con el cliente.')});return}
  if(d.pbi!==undefined){pbT=Date.now();pbGo(+d.pbi);return}
  if(d.pbq){st.pick='bali';st.vsel=st.vsel||{};st.vsel.bali='bb1';st.modo='mat';st.nuevo=1;save();go('cotizar');setTimeout(()=>{const q=document.getElementById('q_bb1');if(q){q.scrollIntoView({block:'center'});q.focus({preventScroll:true})}},150);toast('Cargá los m² de Black Lava que necesitás.');return}
- if(d.nuevo!==undefined){st.nuevo=d.nuevo==='1'?1:0;save();render();scrollTo(0,0);return}
+ if(d.nuevo!==undefined){st.nuevo=d.nuevo==='1'?1:0;st.paso=1;save();render();scrollTo(0,0);return}
  if(d.reb){const[t,id,k]=d.reb.split('|'),c=(t==='col'?st.col:st.cot).find(x=>x.id===id);if(!c)return;const x=t==='col'?c.ofs[+k]:c,quien=t==='col'?x.pn:aliasDe(empDe(c.eid));
   dialog(`<h2>Pedir mejor precio</h2><p class="m" style="margin:0">Contale a ${esc(quien)} qué le ofrecés a cambio. Elegí una o varias:</p>
   <div style="display:grid;gap:8px">${Object.entries(MOT).filter(([k])=>t==='cot'||k!=='todo').map(([k,n])=>`<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" name="mot" value="${k}" style="width:22px;min-height:22px">${n}</label>`).join('')}</div>
@@ -1102,6 +1114,8 @@ document.addEventListener('click',e=>{
    toast('¡Listo! Los profesionales de '+q.z+' ya ven tu pedido. Mientras tanto, podés armar tu pedido de materiales.');avisoPedido('Hola Tu Obra, quiero presupuesto: '+txt+'.\nZona: '+q.z+(v('fl')?' ('+v('fl')+')':'')+'\nNombre: '+v('fn'))})}
  if(d.sel){const P=provsOk().map(e=>e.id);if(d.sel==='todas')st.sel=st.sel.length===P.length?[]:P;else st.sel=st.sel.includes(d.sel)?st.sel.filter(x=>x!==d.sel):[...st.sel,d.sel];save();render()}
  if(d.modo){st.modo=d.modo;save();render()}
+ if(d.mpaso){st.mpaso=+d.mpaso;save();render();scrollTo(0,0);return}
+ if(d.paso){st.paso=+d.paso;save();render();scrollTo(0,0);return}
  if(d.todo){st.cart={};calc(st.q).items.forEach(x=>st.cart[x.m.id]=x.q);st.modo='ambos';save();go('materiales');toast('Cargamos todo lo de tu pileta. Elegí a quién pedirle presupuesto.')}
  if(d.pick){st.pick=d.pick;save();render();document.querySelector('.fam.f input[id^=q_]')?.focus()}
  if(d.famgo){st.modo='mat';st.pick=d.famgo;save();go('materiales');setTimeout(()=>document.querySelector('.fam.f')?.scrollIntoView({block:'start'}),60)}
@@ -1122,7 +1136,7 @@ document.addEventListener('click',e=>{
    if($('oc').checked){const ids=it.map(x=>x.m.id),has=a=>a.some(i=>ids.includes(i));
     const job=M==='ambos'&&st.q.t==='h'?JOBS[2]:has(['s2'])?JOBS[0]:has(['s1'])?JOBS[1]:has(['r1'])?'Colocación de venecitas':has(['r4'])?'Pintura de pileta':has(['c1','c4'])?JOBS[2]:has(['e1','e2','e3','e4','e5','e6'])?JOBS[3]:'Mano de obra para pileta';
     st.leads.unshift({id:'u'+Date.now(),src:srcDe(),o:M==='mat'?'Pedido de materiales':'Formulario',k:'man',job,det:it.slice(0,3).map(x=>x.m.n+' '+num(x.q)+' '+un(x.m)).join(', '),z,loc,c:'Lo antes posible',n:v('cn'),tel:v('cp'),d:'recién'})}
-   st.cart={};st.det='';st.nuevo=0;save();render();scrollTo(0,0);toast(M==='col'?'¡Listo! Un profesional de '+z+' te manda su presupuesto acá.':'¡Enviado! Los presupuestos te llegan acá.');
+   st.cart={};st.det='';st.nuevo=0;st.paso=1;save();render();scrollTo(0,0);toast(M==='col'?'¡Listo! Un profesional de '+z+' te manda su presupuesto acá.':'¡Enviado! Los presupuestos te llegan acá.');
    avisoPedido('Hola Tu Obra, quiero presupuesto'+(M==='col'?' de colocación':M==='ambos'?' de materiales y colocación':' de materiales')+'.\n'+it.map(x=>'• '+x.m.n+': '+num(x.q)+' '+un(x.m)).join('\n')+'\nZona: '+z+(loc?' ('+loc+')':'')+(es.length?'\nCasas: '+es.map(e=>e.n).join(', '):'')+(det?'\nDetalle: '+det:'')+'\nNombre: '+v('cn'))})}
  if(d.pver){go('porcelanatos-catalogo')}
  if(d.pesp!==undefined){st.pe=d.pesp;save();render();document.getElementById('pcat')?.scrollIntoView();return}
