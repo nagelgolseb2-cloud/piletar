@@ -150,6 +150,11 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--br)}
 .ph img{display:block;height:110px;width:auto;max-width:220px;object-fit:cover;border-radius:12px}
 .bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.mesnav{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 12px}.mesnav b{font-size:19px;min-width:150px;text-align:center;text-transform:capitalize}
+.cuenta>div,.glist>div{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}.cuenta span,.glist span{flex:1}.cuenta b,.glist b{font-size:17px}
+.cuenta .tot,.glist .tot{border-bottom:0;padding-top:12px}.cuenta .tot b{font-size:26px;color:var(--ok)}.cuenta .tot.neg b{color:var(--acc2)}.cuenta .tot span,.glist .tot span{font-weight:800}
+.gform{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.gform input{flex:1 1 140px;min-width:0}.recrow{display:flex;gap:8px;margin-bottom:8px}.recrow select{flex:1;min-width:0}.recrow input{width:90px}
+.imp{margin-top:12px}.imp summary{cursor:pointer;font-weight:700;color:var(--br2)}.lnk{all:unset;cursor:pointer;color:var(--br2);font-weight:700;text-decoration:underline}.costl{margin:8px 0 0;color:var(--mute)}.costl b{color:var(--ok)}.chk{display:flex;gap:8px;align-items:center;margin:12px 0}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:12px}
 .kpi div{background:var(--soft);border-radius:14px;padding:12px 14px}
 .kpi b{display:block;font-size:24px;font-weight:800;line-height:1.1}
@@ -236,6 +241,7 @@ const ICON={
  ficha:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
  agenda:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/>',
  pacientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2 .7 3.3 2.7 3.5 6"/>',
+ cuentas:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  planilla:'<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M3.5 14h17M9.5 4v16"/>',
  abrir:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
  consultas:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
@@ -248,7 +254,7 @@ let db=null,user=null,assets=null,downloads=null,unsubP=[],subPerf=null;
 
 const cfg=()=>{const c=S.cfg||{};return {...DEF,...c,dias:{...DEF.dias,...(c.dias||{})},staff:c.staff||[]}};
 const ROLES={odontologo:'Odontóloga/o',asistente:'Asistente',admin:'Administración'};
-const PERM={titular:['clin','agenda','planilla','ajustes','audit'],odontologo:['clin','agenda','planilla'],asistente:['agenda'],admin:['agenda','planilla','ajustes','audit']};
+const PERM={titular:['clin','agenda','planilla','cuentas','ajustes','audit'],odontologo:['clin','agenda','planilla'],asistente:['agenda'],admin:['agenda','planilla','cuentas','ajustes','audit']};
 const rolDe=u=>{if(!u)return null;if(u===S.uid&&S.owner)return 'titular';const c=cfg();return (c.roles||{})[u]||(c.staff.includes(u)?'odontologo':null)};
 const miRol=()=>rolDe(S.uid);
 const puede=a=>(PERM[miRol()]||[]).includes(a);
@@ -371,6 +377,7 @@ function tratCard(t,pagos,od,pid){
  ${t.detalle?`<p>${esc(t.detalle)}</p>`:''}
  ${t.indic?`<div class="note sm"><b>Indicaciones:</b> ${esc(t.indic)}</div>`:''}
  ${galeria((t.fotos||[]).filter(f=>f.tipo!=='rx'),'Fotos')}${galeria((t.fotos||[]).filter(f=>f.tipo==='rx'),'Radiografías')}
+ ${od&&puede('cuentas')&&S.got.costos&&(+t.total||matsL().length)?(c=>`<p class="sm costl">Materiales ${money(c.costo)} · Ganancia <b>${money((+t.total||0)-c.costo)}</b>${c.est?' <span class="mute">(estimado)</span>':''}</p>`)(costoDe(t)):''}
  ${od?`<div class="row" style="margin-top:8px"><button class="btn s line" data-a="mtrat" data-p="${esc(pid)}" data-t="${esc(t.id)}">Editar</button></div>`:''}
  </div>`;
 }
@@ -593,7 +600,7 @@ function rolBox(pid){let h='';
 }
 /* tarjetas plegables para celular: resumen y, al tocar, el detalle */
 const FOLD=new Set();
-addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('fold')){d.open?FOLD.add(d.dataset.k):FOLD.delete(d.dataset.k)}},true);
+addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('fold')||d.dataset?.k==='imp'){d.open?FOLD.add(d.dataset.k):FOLD.delete(d.dataset.k)}},true);
 function fold(k,tit,sub,der,tone,filas,extra){return `<details class="fold ${tone||''}" data-k="${esc(k)}" ${FOLD.has(k)?'open':''}><summary><span class="fs"><b>${tit}</b><small>${sub}</small></span><span class="fr">${der}</span><span class="fc" aria-hidden="true">›</span></summary><dl>${filas.filter(f=>f&&f[1]!=='').map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${extra||''}</details>`}
 function cuotasDe(t,pagos){
  const pl=plan(t,pagos);if(!pl.n||!pl.cuota)return [];const b=at(t.fecha),hoy=at(today()),dia=Math.min(+t.dia||10,28);
@@ -617,6 +624,103 @@ function vCuotas(){
  h+=`<h2>Cuotas a vencer (próximos 45 días)</h2>`+(prox.length?`<div class="folds">${prox.map(c=>{const d=Math.round((at(c.vence)-at(today()))/864e5);return fold('ca'+c.pid+c.t.id+c.n,esc(c.nom),`Cuota ${c.n} de ${c.de} · vence ${d?'en '+d+' día'+(d>1?'s':''):'hoy'}`,`<b>${money(c.resto)}</b><small>${esc(fCorta(c.vence))}</small>`,d<=3?'warn':'',[['Tratamiento',esc(c.t.titulo)],['Vence',esc(fCorta(c.vence))],['Monto',money(c.resto)]],`<div class="row" style="margin-top:8px"><button class="btn s alt" data-a="verpac" data-p="${esc(c.pid)}">Ver paciente</button></div>`)}).join('')}</div><div class="card scroll wide"><table class="stack"><thead><tr><th>Paciente</th><th>Tratamiento</th><th>Cuota</th><th>Vence</th><th class="n">Faltan</th><th class="n">Monto</th></tr></thead><tbody>${prox.map(c=>{const d=Math.round((at(c.vence)-at(today()))/864e5);return `<tr><td>${pac(c)}</td><td>${esc(c.t.titulo)}</td><td>${cu(c)}</td><td>${esc(fCorta(c.vence))}</td><td class="n">${d?d+' día'+(d>1?'s':''):'<b>hoy</b>'}</td><td class="n"><b>${money(c.resto)}</b></td></tr>`}).join('')}</tbody></table></div>`:`<p class="empty">No hay cuotas que venzan en los próximos 45 días.</p>`);
  return h;
 }
+/* ---------- cuentas: costos de materiales, ganancia por tratamiento y gastos fijos (solo el consultorio) ---------- */
+const GASTOS_SUG=['Alquiler','Expensas','Luz','Gas','Agua','Internet y teléfono','Contador','Monotributo / impuestos','Matrícula / Colegio','Seguro de mala praxis','Sueldo asistente','Limpieza','Residuos patológicos','Esterilización / autoclave','Mantenimiento de equipos','Laboratorio dental','Publicidad','Software y app'];
+const BASE='Siempre (en cada atención)';
+const CST=()=>S.costos||{};
+const matsL=()=>CST().mats||[];
+const cUso=m=>(+m.precio||0)/Math.max(0.0001,+m.rinde||1);
+const recetaDe=tit=>tit===BASE?{items:CST().base||[],pp:0}:((CST().recetas||{})[tit]||{items:[],pp:0});
+function costoTrat(t){const mm=Object.fromEntries(matsL().map(m=>[m.id,m])),items=[];
+ const add=(arr,k)=>{for(const it of arr||[]){const m=mm[it.m];if(!m)continue;const q=(+it.c||0)*k;if(q>0)items.push({n:m.n,q,s:Math.round(cUso(m)*q)})}};
+ add(CST().base,1);const r=recetaDe(t.titulo);add(r.items,r.pp?Math.max(1,(t.piezas||[]).length):1);
+ return {costo:items.reduce((a,i)=>a+i.s,0),items}}
+const costoDe=t=>S.tcost?.[t.id]||{...costoTrat(t),est:1};
+const costoRec=t=>recetaDe(t).items.reduce((a,it)=>{const m=matsL().find(x=>x.id===it.m);return a+(m?cUso(m)*(+it.c||0):0)},0);
+const pct=(a,b)=>b>0?Math.round(a/b*100)+'%':'—';
+const mesTxt=m=>{const[y,mm]=m.split('-');return MESES[+mm-1]+' '+y};
+const mesMas=(m,d)=>{const x=new Date(+m.slice(0,4),+m.slice(5,7)-1+d,1);return x.getFullYear()+'-'+pad(x.getMonth()+1)};
+const gFijos=()=>(S.gastos?.fijos||[]);
+const gExtra=m=>(S.gastos?.extra||[]).filter(g=>String(g.f).startsWith(m));
+function vCuentas(){
+ const sec=S.cusec||'res';
+ let h=`<h1>Cuentas</h1><div class="seg" role="tablist" aria-label="Sección de cuentas">${[['res','Resumen'],['mat','Materiales'],['gas','Gastos']].map(([k,l])=>`<button role="tab" data-a="cusec" data-s="${k}" aria-selected="${sec===k}">${l}</button>`).join('')}</div>`;
+ if(!S.got.costos)return h+'<p class="empty">Cargando…</p>';
+ if(sec==='mat')return h+vMateriales();
+ if(sec==='gas')return h+vGastos();
+ if(!S.plan){cargarPlanilla();return h+'<p class="empty">Armando las cuentas…</p>'}
+ const m=S.cmes||today().slice(0,7);
+ const rows=S.plan.filter(r=>String(r.t.fecha).startsWith(m)).map(r=>({...r,c:costoDe(r.t)}));
+ const fact=rows.reduce((a,r)=>a+(+r.t.total||0),0),mat=rows.reduce((a,r)=>a+r.c.costo,0);
+ const cob=S.planPagos.filter(p=>String(p.fecha).startsWith(m)).reduce((a,p)=>a+(+p.monto||0)+(+p.recargo||0),0);
+ const fij=gFijos().reduce((a,g)=>a+(+g.m||0),0),ext=gExtra(m).reduce((a,g)=>a+(+g.m||0),0),queda=cob-mat-fij-ext;
+ h+=`<div class="mesnav"><button class="btn s line" data-a="cmes" data-d="-1" aria-label="Mes anterior">‹</button><b>${esc(mesTxt(m))}</b><button class="btn s line" data-a="cmes" data-d="1" aria-label="Mes siguiente" ${m>=today().slice(0,7)?'disabled':''}>›</button></div>`;
+ if(!matsL().length)h+=`<div class="note">Todavía no cargaste materiales. Andá a <button class="lnk" data-a="cusec" data-s="mat">Materiales</button> para que la app calcule el costo de cada tratamiento.</div>`;
+ h+=`<div class="card cuenta"><div><span>Cobrado en el mes</span><b>${money(cob)}</b></div>
+  <div><span>− Materiales usados</span><b>${money(mat)}</b></div>
+  <div><span>− Gastos fijos</span><b>${money(fij)}</b></div>
+  ${ext?`<div><span>− Otros gastos del mes</span><b>${money(ext)}</b></div>`:''}
+  <div class="tot ${queda<0?'neg':''}"><span>${queda<0?'Este mes perdiste':'Te queda'}</span><b>${money(Math.abs(queda))}</b></div></div>`;
+ h+=`<div class="kpi"><div><span>Tratamientos del mes</span><b>${rows.length}</b></div><div><span>Facturado</span><b>${money(fact)}</b></div><div><span>Ganancia sobre materiales</span><b style="color:var(--ok,#178a4c)">${money(fact-mat)}</b></div><div><span>Margen</span><b>${pct(fact-mat,fact)}</b></div></div>`;
+ h+=`<p class="sm mute">“Cobrado” es la plata que entró este mes. “Facturado” es el precio de los tratamientos hechos este mes, aunque se paguen en cuotas.</p>`;
+ h+=`<h2>Ganancia por tratamiento</h2>`+(rows.length?`<div class="folds">${rows.map(r=>{const tot=+r.t.total||0,g=tot-r.c.costo;
+  return fold('cu'+r.pid+r.t.id,esc(r.nom),esc(r.t.titulo)+' · '+esc(fCorta(r.t.fecha)),`<b>${money(g)}</b><small>ganancia</small>`,g<0?'bad':tot?'good':'',
+   [['Precio',money(tot)],['Costo de materiales',money(r.c.costo)+(r.c.est?' <span class="chip">estimado con precios de hoy</span>':'')],['Ganancia',`<b>${money(g)}</b> (${pct(g,tot)})`],['Piezas',esc((r.t.piezas||[]).join(', '))],
+    ['Detalle',r.c.items.length?r.c.items.map(i=>`${esc(i.n)} × ${+i.q.toFixed(2)}: ${money(i.s)}`).join('<br>'):'<span class="mute">Este tratamiento no tiene materiales cargados</span>']],
+   `<div class="row" style="margin-top:8px"><button class="btn s alt" data-a="verpac" data-p="${esc(r.pid)}">Ver paciente</button>${r.c.est?'':`<button class="btn s line" data-a="recost" data-p="${esc(r.pid)}" data-t="${esc(r.t.id)}">Recalcular con precios de hoy</button>`}</div>`)}).join('')}</div>`:'<p class="empty">No hay tratamientos cargados en este mes.</p>');
+ return h;
+}
+function vMateriales(){
+ const ms=matsL(),c=CST();
+ let h=`<div class="card"><h3 style="margin-top:0">📷 Lista de precios del proveedor</h3><p class="sm" style="margin-top:0">Guardá acá la foto de la lista. Para cargar muchos precios juntos, pegá la lista en el cuadro de abajo (una línea por material).</p>
+  ${galeria((c.fotos||[]).map(f=>({id:f.id})),'')}
+  <label for="cfoto">Subir foto de la lista</label><input id="cfoto" type="file" accept="image/*,application/pdf" multiple data-a="cfoto">
+  <details class="imp" data-k="imp" ${FOLD.has('imp')?'open':''}><summary>Pegar lista de precios</summary><form data-form="matimp"><p class="sm mute">Formato: <b>Material ; presentación ; precio ; cuántas veces rinde</b><br>Ej.: <i>Resina compuesta A2 ; jeringa 4 g ; 28500 ; 20</i>. Si el material ya está, se actualiza el precio.</p>
+  <textarea name="txt" rows="6" placeholder="Resina compuesta A2 ; jeringa 4 g ; 28500 ; 20&#10;Guantes de látex ; caja x 100 ; 9800 ; 50"></textarea><button class="btn" type="submit">Cargar lista</button></form></details></div>`;
+ h+=`<div class="row" style="margin:14px 0 6px"><h2 class="grow" style="margin:0">Materiales (${ms.length})</h2><button class="btn s" data-a="mmat">+ Agregar material</button></div>`;
+ h+=ms.length?`<div class="folds">${[...ms].sort((a,b)=>a.n.localeCompare(b.n)).map(m=>fold('mt'+m.id,esc(m.n),esc(m.pres||'')+(m.act?' · '+esc(fCorta(m.act)):''),`<b>${money(cUso(m))}</b><small>por uso</small>`,'',
+  [['Precio',money(m.precio)],['Presentación',esc(m.pres||'')],['Rinde',(+m.rinde||1)+' usos'],['Costo por uso',money(cUso(m))],['Actualizado',m.act?esc(fCorta(m.act)):'']],
+  `<div class="row" style="margin-top:8px"><button class="btn s line" data-a="mmat" data-id="${esc(m.id)}">Editar</button><button class="btn s del" data-a="matdel" data-id="${esc(m.id)}">Borrar</button></div>`)).join('')}</div>`:'<p class="empty">Todavía no hay materiales. Subí la lista o agregalos de a uno.</p>';
+ const tits=[BASE,...new Set([...TRATS,...(S.plan||[]).map(r=>r.t.titulo)].filter(Boolean))];
+ h+=`<h2>Qué usa cada tratamiento</h2><p class="sm mute">Indicá los materiales y la cantidad que usás. La app calcula el costo cada vez que cargás un tratamiento. “${esc(BASE)}” se suma a todos (guantes, barbijo, babero, eyector…).</p>`;
+ h+=`<div class="folds">${tits.map(t=>{const r=recetaDe(t);
+  return fold('rc'+t,esc(t),r.items.length?r.items.length+' material'+(r.items.length>1?'es':'')+(r.pp?' · por pieza':''):'Sin materiales',`<b>${money(costoRec(t))}</b><small>${r.pp?'por pieza':'costo'}</small>`,'',
+   r.items.map(it=>{const m=ms.find(x=>x.id===it.m);return m?[esc(m.n),`${+it.c} × ${money(cUso(m))} = ${money(cUso(m)*it.c)}`]:null}).filter(Boolean),
+   `<div class="row" style="margin-top:8px"><button class="btn s line" data-a="mrec" data-t="${esc(t)}">Editar materiales</button></div>`)}).join('')}</div>`;
+ return h;
+}
+function vGastos(){
+ const fj=gFijos(),m=S.cmes||today().slice(0,7),ex=gExtra(m),tf=fj.reduce((a,g)=>a+(+g.m||0),0);
+ const dl=`<datalist id="gsug">${GASTOS_SUG.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+ let h=`<h2>Gastos fijos del mes</h2><p class="sm mute">Lo que pagás todos los meses por el consultorio. Se descuenta en el resumen de cada mes.</p>
+ <div class="card">${fj.length?`<div class="glist">${fj.map(g=>`<div><span>${esc(g.n)}</span><b>${money(g.m)}</b><button class="btn s line" data-a="gedit" data-id="${esc(g.id)}" aria-label="Cambiar ${esc(g.n)}">Cambiar</button><button class="btn s del" data-a="gdel" data-id="${esc(g.id)}" aria-label="Borrar ${esc(g.n)}">✕</button></div>`).join('')}<div class="tot"><span>Total por mes</span><b>${money(tf)}</b></div></div>`:'<p class="mute" style="margin-top:0">Todavía no cargaste gastos fijos.</p>'}
+ <form data-form="gfijo" class="gform"><input name="n" list="gsug" placeholder="Ej.: Alquiler" required aria-label="Concepto"><input name="m" type="number" min="0" step="100" inputmode="numeric" placeholder="Monto" required aria-label="Monto por mes"><button class="btn s" type="submit">Agregar</button>${dl}</form></div>`;
+ h+=`<h2>Otros gastos de ${esc(mesTxt(m))}</h2><p class="sm mute">Gastos que no se repiten: un arreglo, un equipo, un curso…</p>
+ <div class="card">${ex.length?`<div class="glist">${ex.map(g=>`<div><span>${esc(g.n)} <small class="mute">${esc(fCorta(g.f))}</small></span><b>${money(g.m)}</b><button class="btn s del" data-a="gxdel" data-id="${esc(g.id)}" aria-label="Borrar ${esc(g.n)}">✕</button></div>`).join('')}<div class="tot"><span>Total</span><b>${money(ex.reduce((a,g)=>a+(+g.m||0),0))}</b></div></div>`:''}
+ <form data-form="gextra" class="gform"><input name="n" placeholder="Concepto" required aria-label="Concepto"><input name="m" type="number" min="0" step="100" inputmode="numeric" placeholder="Monto" required aria-label="Monto"><input name="f" type="date" value="${esc(m===today().slice(0,7)?today():m+'-01')}" aria-label="Fecha"><button class="btn s" type="submit">Agregar</button></form></div>`;
+ return h;
+}
+function mMat(id){const m=id?matsL().find(x=>x.id===id)||{}:{};
+ modal(id?'Editar material':'Agregar material',`<form data-form="mat" data-id="${esc(id||'')}"><label for="mn">Material</label><input id="mn" name="n" required value="${esc(m.n||'')}" placeholder="Ej.: Resina compuesta A2">
+ <div class="f2"><div><label for="mpr">Presentación</label><input id="mpr" name="pres" value="${esc(m.pres||'')}" placeholder="Ej.: jeringa 4 g"></div>
+ <div><label for="mp">Precio</label><input id="mp" name="precio" type="number" min="0" step="1" inputmode="numeric" required value="${esc(m.precio??'')}"></div>
+ <div><label for="mr">¿Para cuántas veces alcanza?</label><input id="mr" name="rinde" type="number" min="0.01" step="any" inputmode="decimal" value="${esc(m.rinde||1)}"></div></div>
+ <p class="sm mute" id="mcalc"></p><button class="btn acc" type="submit">Guardar</button></form>`);
+ const f=$('#modal form'),k=()=>{$('#mcalc').textContent='Costo por uso: '+money(num(f.precio.value)/Math.max(0.0001,+f.rinde.value||1))};f.addEventListener('input',k);k()}
+function mRec(t){const r=recetaDe(t),ms=[...matsL()].sort((a,b)=>a.n.localeCompare(b.n));
+ if(!ms.length)return toast('Primero cargá los materiales.');
+ const fila=it=>`<div class="recrow"><select name="m" aria-label="Material"><option value="">— Material —</option>${ms.map(m=>`<option value="${esc(m.id)}" ${it?.m===m.id?'selected':''}>${esc(m.n)}${m.pres?' ('+esc(m.pres)+')':''}</option>`).join('')}</select><input name="c" type="number" min="0" step="any" inputmode="decimal" placeholder="Cant." value="${esc(it?.c??'')}" aria-label="Cantidad de usos"></div>`;
+ modal('Materiales de: '+t,`<form data-form="rec" data-t="${esc(t)}"><p class="sm mute" style="margin-top:0">Cantidad = cuántos “usos” de ese material lleva (1 = un uso; 0.5 = medio).</p><div id="recrows">${[...r.items,null,null,null].map(fila).join('')}</div>
+ <button type="button" class="btn s line" id="recmas">+ Otra fila</button>
+ ${t===BASE?'':`<label class="chk"><input type="checkbox" name="pp" ${r.pp?'checked':''}> Multiplicar por la cantidad de piezas tratadas</label>`}
+ <p class="sm mute" id="rcalc"></p><button class="btn acc" type="submit">Guardar</button></form>`);
+ const f=$('#modal form'),calc=()=>{let s=0;f.querySelectorAll('.recrow').forEach(x=>{const m=ms.find(y=>y.id===x.querySelector('select').value);if(m)s+=cUso(m)*(+x.querySelector('input').value||0)});$('#rcalc').textContent='Costo: '+money(s)+(f.pp?.checked?' por pieza':'')};
+ $('#recmas').onclick=()=>{$('#recrows').insertAdjacentHTML('beforeend',fila(null));calc()};f.addEventListener('input',calc);f.addEventListener('change',calc);calc()}
+async function guardarCostos(c,ok){if(await guardar(()=>db.doc('interno/costos').set(c),ok)){S.costos=c;render();return true}return false}
+async function guardarGastos(g,ok){if(await guardar(()=>db.doc('interno/gastos').set(g),ok)){S.gastos=g;render();return true}return false}
+async function fijarCosto(pid,t){if(!isStaff()||!t?.id||!S.got.costos)return; // sin los precios cargados no se guarda un costo en cero
+const c=costoTrat(t);try{await db.doc('interno/tcost/'+t.id).set({pid,titulo:t.titulo,fecha:t.fecha,total:+t.total||0,costo:c.costo,items:c.items,cuando:Date.now()})}catch(e){console.error(e)}}
+const numTxt=s=>{s=String(s||'').replace(/[^\d.,]/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');return +s||0};
 function vPlanilla(){
  let h=`<h1>Cobros</h1><div class="seg" role="tablist" aria-label="Sección de cobros"><button role="tab" data-a="cobsec" data-s="cuotas" aria-selected="${(S.cobsec||'cuotas')==='cuotas'}">Cuotas</button><button role="tab" data-a="cobsec" data-s="planilla" aria-selected="${S.cobsec==='planilla'}">Planilla</button></div>`;
  if(!S.plan){cargarPlanilla();return h+`<p class="empty">Armando la lista…</p>`}
@@ -788,7 +892,7 @@ async function presImg(x,pid){
 }
 
 /* ---------- render ---------- */
-const TABS_OD=[['abrir','Turnos','agenda'],['pacientes','Pacientes','agenda'],['consultas','Consultas','agenda'],['planilla','Cobros','planilla'],['ajustes','Ajustes','ajustes',1]];
+const TABS_OD=[['abrir','Turnos','agenda'],['pacientes','Pacientes','agenda'],['consultas','Consultas','agenda'],['planilla','Cobros','planilla'],['cuentas','Cuentas','cuentas'],['ajustes','Ajustes','ajustes',1]];
 const TABS={pac:[['inicio','Inicio'],['turno','Turnos'],['trat','Tratamientos'],['pagos','Pagos'],['ficha','Mi ficha']],od:[['agenda','Agenda'],['pacientes','Pacientes'],['planilla','Planilla'],['ajustes','Ajustes']]};
 let pend=false;
 function render(){
@@ -806,7 +910,7 @@ function render(){
  if(r==='pac'&&!S.me&&S.got.me&&!S.forced){S.forced=1;S.tab='ficha'}
  const badge={trat:(S.me?.estudios||[]).filter(e=>e.estado==='pedido').length,consultas:Object.values(S.perfiles).filter(msgPend).length,abrir:turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).reduce((a,p)=>a+(p.sol||[]).filter(x=>x.estado==='pendiente').length,0)+Object.values(S.perfiles).reduce((a,p)=>a+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0),turno:proximo()?.estado==='reservado'?1:0};
  $('#nav').innerHTML=tabs.filter(t=>!t[3]).map(([k,l])=>`<a href="#${k}" data-a="tab" data-t="${k}" ${S.tab===k?'aria-current="page"':''}>${svg(k)}${l}${badge[k]?`<b>${badge[k]}</b>`:''}</a>`).join('');
- const V={abrir:vAbrir,inicio:vPacInicio,turno:vPacTurno,trat:vPacTrat,pagos:()=>`<h1>Pagos</h1>`+presList(S.mypres,0)+vPagos(S.myTrat,S.myPagos,S.me?.avisos,0),ficha:vPacFicha,agenda:vAgenda,pacientes:vPacientes,planilla:vPlanilla,ajustes:vAjustes,consultas:vConsultas};
+ const V={abrir:vAbrir,inicio:vPacInicio,turno:vPacTurno,trat:vPacTrat,pagos:()=>`<h1>Pagos</h1>`+presList(S.mypres,0)+vPagos(S.myTrat,S.myPagos,S.me?.avisos,0),ficha:vPacFicha,agenda:vAgenda,pacientes:vPacientes,planilla:vPlanilla,cuentas:vCuentas,ajustes:vAjustes,consultas:vConsultas};
  let h=V[S.tab]();
  if(S.canWrite===false)h=`<p class="alert">Con tu acceso actual solo podés mirar. Pedile al consultorio que te invite como Editor para sacar turnos.</p>`+h;
  app.innerHTML=h;
@@ -936,6 +1040,20 @@ const A={
  home:el=>{S.home=S.home===el.dataset.k?'':el.dataset.k;render();if(S.home)requestAnimationFrame(()=>document.querySelector(`[data-a=home][data-k=${S.home}]`)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))},
  psec:el=>{S.psec=el.dataset.s;render()},
  cobsec:el=>{S.cobsec=el.dataset.s;render()},
+ cusec:el=>{S.cusec=el.dataset.s;render();scrollTo(0,0)},
+ cmes:el=>{S.cmes=mesMas(S.cmes||today().slice(0,7),+el.dataset.d);render()},
+ mmat:el=>mMat(el.dataset.id||''),
+ matdel:async el=>{if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo para borrar';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='Borrar'}},3500);return}
+  const c=CST(),id=el.dataset.id,quitar=a=>(a||[]).filter(i=>i.m!==id),rec={};for(const k in c.recetas||{})rec[k]={...c.recetas[k],items:quitar(c.recetas[k].items)};
+  await guardarCostos({...c,mats:matsL().filter(m=>m.id!==id),base:quitar(c.base),recetas:rec},'Material borrado')},
+ mrec:el=>mRec(el.dataset.t),
+ recost:async el=>{const r=(S.plan||[]).find(x=>x.pid===el.dataset.p&&x.t.id===el.dataset.t);if(r){await fijarCosto(r.pid,r.t);toast('Costo actualizado con los precios de hoy')}},
+ cfoto:async el=>{const fs=[...el.files];if(!fs.length)return;const keep=S.pid;S.pid=null;const nuevas=[];
+  try{for(let i=0;i<fs.length;i++){toast(`Subiendo ${i+1} de ${fs.length}…`);nuevas.push({id:await subir(fs[i]),f:today()})}}catch(e){toast(e.message)}finally{S.pid=keep}
+  if(nuevas.length)await guardarCostos({...CST(),fotos:[...(CST().fotos||[]),...nuevas].slice(-12)},'Foto guardada')},
+ gedit:el=>{const g=gFijos().find(x=>x.id===el.dataset.id);if(!g)return;modal('Cambiar gasto fijo',`<form data-form="gfijo" data-id="${esc(g.id)}"><label for="gn">Concepto</label><input id="gn" name="n" required value="${esc(g.n)}"><label for="gm">Monto por mes</label><input id="gm" name="m" type="number" min="0" step="100" inputmode="numeric" required value="${esc(g.m)}"><button class="btn acc" type="submit" style="margin-top:12px">Guardar</button></form>`)},
+ gdel:async el=>{if(!el.dataset.armed){el.dataset.armed=1;el.textContent='¿Borrar?';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='✕'}},3500);return}await guardarGastos({...(S.gastos||{}),fijos:gFijos().filter(g=>g.id!==el.dataset.id)},'Gasto borrado')},
+ gxdel:async el=>{if(!el.dataset.armed){el.dataset.armed=1;el.textContent='¿Borrar?';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='✕'}},3500);return}await guardarGastos({...(S.gastos||{}),extra:(S.gastos?.extra||[]).filter(g=>g.id!==el.dataset.id)},'Gasto borrado')},
  mcons:()=>{if(!S.me)return toast('Primero completá tu ficha.');mCons()},
  mcond:()=>mCond(),
  chat:el=>{S.chat=el.dataset.p;S.tab='consultas';close();render()},
@@ -997,7 +1115,7 @@ const A={
  veraud:()=>{S.aud=[];render();cargarAudit()},
  exphist:async el=>{const pid=el.dataset.p,p=S.perfiles[pid]||{};const data=JSON.stringify({tipo:'Historia clínica odontológica',consultorio:cfg().nombre,exportado:new Date().toISOString(),paciente:p,turnos:turnosArr().filter(t=>t.p===pid),tratamientos:S.ptrat,pagos:S.ppagos},null,2);
   if(await bajar(`historia-${String(p.nombre||'paciente').replace(/[^\wáéíóúñ]+/gi,'-')}-${today()}.json`,data))audit('Exportó','Historia clínica',pid)},
- backup:async el=>{el.disabled=true;toast('Armando la copia…');const out={consultorio:cfg(),exportado:new Date().toISOString(),pacientes:S.perfiles,turnos:turnosArr(),historia:{}};
+ backup:async el=>{el.disabled=true;toast('Armando la copia…');const out={consultorio:cfg(),exportado:new Date().toISOString(),pacientes:S.perfiles,turnos:turnosArr(),historia:{},cuentas:{costos:S.costos||null,gastos:S.gastos||null,costoPorTratamiento:S.tcost||{}}};
   for(const pid of Object.keys(S.perfiles)){try{const[t,p]=await Promise.all([db.collection(`historia/${pid}/trat`).get(),db.collection(`historia/${pid}/pagos`).get()]);out.historia[pid]={tratamientos:docs(t),pagos:docs(p)}}catch(e){}}
   if(await bajar(`copia-consultorio-${today()}.json`,JSON.stringify(out,null,2)))audit('Exportó','Copia de seguridad completa','',Object.keys(S.perfiles).length+' pacientes');el.disabled=false},
  csv:async()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const lines=[['Fecha','Paciente','DNI','Tratamiento','Piezas','Detalle','Fotos','Total','Pagado','Saldo','Recargo por mora','Días de atraso','Cuotas','Cuotas pagas','Valor cuota','Próximo vencimiento'].map(q).join(';')];
@@ -1025,6 +1143,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
  if(e.target.id==='pmot'){S.pick.m=e.target.value;return}
  const el=e.target;
+ if(el.dataset.a==='cfoto'){el.disabled=true;await A.cfoto(el);return}
  if(el.dataset.a==='estup'&&el.files.length){const fs=[...el.files],id=el.dataset.id;el.disabled=true;
   await guardar(async()=>{const arch=[];for(let i=0;i<fs.length;i++){toast(`Subiendo ${i+1} de ${fs.length}…`);const aid=await subir(fs[i]);arch.push({id:aid,ct:subir.ct||fs[i].type})}
    const cur=[...(S.me?.estudios||[])];
@@ -1041,6 +1160,21 @@ document.addEventListener('change',async e=>{
  }
 });
 const F={
+ mat:async fm=>{const fd=new FormData(fm),id=fm.dataset.id||uid8(),ms=matsL();const m={id,n:String(fd.get('n')).trim(),pres:String(fd.get('pres')||'').trim(),precio:num(fd.get('precio')),rinde:Math.max(0.01,+fd.get('rinde')||1),act:today()};
+  if(await guardarCostos({...CST(),mats:ms.some(x=>x.id===id)?ms.map(x=>x.id===id?m:x):[...ms,m]},'Material guardado'))close()},
+ matimp:async fm=>{const ls=String(new FormData(fm).get('txt')||'').split(/\n/).map(l=>l.trim()).filter(Boolean);const ms=[...matsL()];let nu=0,ac=0;
+  for(const l of ls){const p=l.split(/\s*[;|\t]\s*/);if(p.length<2)continue;const n=p[0].replace(/^[-•*\d.)\s]+(?=\D)/,'').trim();const precio=numTxt(p.length>=3?p[2]:p[1]);if(!n||!precio)continue;
+   const pres=p.length>=3?p[1]:'',rinde=Math.max(0.01,numTxt(p[3])||1),i=ms.findIndex(x=>x.n.toLowerCase()===n.toLowerCase());
+   if(i>=0){ms[i]={...ms[i],precio,act:today(),...(pres?{pres}:{}),...(p[3]?{rinde}:{})};ac++}else{ms.push({id:uid8(),n,pres,precio,rinde,act:today()});nu++}}
+  if(!nu&&!ac)return toast('No encontré precios. Revisá el formato: Material ; presentación ; precio ; rinde');
+  if(await guardarCostos({...CST(),mats:ms},`${nu} nuevo${nu===1?'':'s'}, ${ac} actualizado${ac===1?'':'s'}`))fm.reset()},
+ rec:async fm=>{const t=fm.dataset.t,items=[];fm.querySelectorAll('.recrow').forEach(x=>{const m=x.querySelector('select').value,c=+x.querySelector('input').value||0;if(m&&c>0)items.push({m,c})});
+  const c=CST();const n=t===BASE?{...c,base:items}:{...c,recetas:{...(c.recetas||{}),[t]:{items,pp:fm.pp?.checked?1:0}}};
+  if(await guardarCostos(n,'Materiales guardados'))close()},
+ gfijo:async fm=>{const fd=new FormData(fm),id=fm.dataset.id,g={id:id||uid8(),n:String(fd.get('n')).trim(),m:num(fd.get('m'))};const fj=gFijos();
+  if(await guardarGastos({...(S.gastos||{}),fijos:id?fj.map(x=>x.id===id?g:x):[...fj,g]},'Gasto guardado')){if(id)close();else fm.reset()}},
+ gextra:async fm=>{const fd=new FormData(fm),g={id:uid8(),n:String(fd.get('n')).trim(),m:num(fd.get('m')),f:fd.get('f')||today()};
+  if(await guardarGastos({...(S.gastos||{}),extra:[...(S.gastos?.extra||[]),g]},'Gasto agregado'))fm.reset()},
  solno:async fm=>{const pid=fm.dataset.p,id=fm.dataset.id,resp=String(new FormData(fm).get('resp')||'').trim();
   if(await guardar(()=>db.doc('pacientes/'+pid).update({sol:(S.perfiles[pid]?.sol||[]).map(y=>y.id===id?{...y,estado:'rechazada',resp}:y)}),'Pedido respondido')){audit('Rechazó','Pedido de turno',pid,resp);close()}},
  pres:async fm=>{const pid=fm.dataset.p,fd=new FormData(fm),ds=fd.getAll('pd'),ps=fd.getAll('pp');
@@ -1075,7 +1209,7 @@ const F={
    for(let i=0;i<files.length;i++){st.textContent=`Subiendo imagen ${i+1} de ${files.length}…`;fotos.push({id:await subir(files[i][0]),tipo:files[i][1]})}
    st.textContent='Guardando…';
    const id=tid||uid8(),d={fecha:fd.get('fecha')||today(),titulo:String(fd.get('titulo')||'').trim()||'Tratamiento',piezas:fd.getAll('piezas'),detalle:String(fd.get('detalle')||'').trim(),indic:String(fd.get('indic')||'').trim(),fotos,total:num(fd.get('total')),cuotas:+fd.get('cuotas')||0,dia:Math.min(28,Math.max(1,+fd.get('dia')||10)),turno:old.turno||turno||'',creado:old.creado||Date.now(),editado:Date.now()};
-   await db.collection(`historia/${pid}/trat`).doc(id).set(d);
+   await db.collection(`historia/${pid}/trat`).doc(id).set(d);await fijarCosto(pid,{...d,id});
    const en=num(fd.get('entrega'));
    if(!tid&&en>0){await db.collection(`historia/${pid}/pagos`).doc(uid8()).set({fecha:d.fecha,monto:en,medio:fd.get('medio')||'',concepto:'Entrega · '+d.titulo,trat:id,entrega:true,creado:Date.now()});audit('Registró','Pago',pid,'Entrega '+money(en))}
 
@@ -1111,6 +1245,7 @@ async function cargarPlanilla(){
 }
 function subPerfiles(){
  if(subPerf||!isStaff())return;let first=true;
+ if(puede('cuentas')){db.doc('interno/costos').onSnapshot(s=>{S.costos=s.exists?s.data():null;S.got.costos=1;render()},e=>{S.got.costos=1;onErr(e)});db.doc('interno/gastos').onSnapshot(s=>{S.gastos=s.exists?s.data():null;render()},onErr);db.collection('interno/tcost').onSnapshot(q=>{const m={};for(const d of q.docs)m[d.id]=d.data();S.tcost=m;render()},onErr)}
  subPerf=db.collection('pacientes').onSnapshot(q=>{
   const prev=S.perfiles;S.perfiles={};for(const d of q.docs)S.perfiles[d.id]=d.data();
   if(!first){for(const[id,p]of Object.entries(S.perfiles)){const ne=(p.estudios||[]).filter(x=>x.estado==='subido'&&(prev[id]?.estudios||[]).find(y=>y.id===x.id)?.estado!=='subido');if(ne.length&&role()==='od'&&prev[id])alarma('Estudio subido',`${p.nombre||'Un paciente'} subió: ${ne.map(x=>x.tipo).join(', ')}`);const ns=(p.sol||[]).filter(x=>x.estado==='pendiente'&&!(prev[id]?.sol||[]).some(y=>y.id===x.id));if(ns.length&&role()==='od')alarma('Pedido de turno',`${p.nombre||'Un paciente'} pide el ${fCorta(ns[0].fecha)} a las ${ns[0].hora}`);const nuevos=(p.avisos||[]).filter(a=>a.estado==='enviado'&&!(prev[id]?.avisos||[]).some(b=>b.id===a.id));if(nuevos.length&&role()==='od')alarma('Pago informado',`${p.nombre||'Un paciente'} informó ${money(nuevos[0].monto)}`);if(!prev[id]&&role()==='od')toast('Nuevo paciente: '+(p.nombre||''))}}

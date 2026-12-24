@@ -71,7 +71,9 @@ create or replace function public.paciente_puede_escribir(p text, d jsonb) retur
 language sql stable as $$
   select auth.uid() is not null and (
     p = 'pacientes/' || auth.uid()::text
-    or (p ~ '^turnos/[^/]+$' and d->>'p' = auth.uid()::text and (
+    or (p ~ '^turnos/[^/]+$' and d->>'p' = auth.uid()::text
+        -- el día y la hora guardados tienen que ser los del turno (no se puede mover a otro horario)
+        and p = 'turnos/' || coalesce(d->>'fecha', '') || '_' || replace(coalesce(d->>'hora', ''), ':', '') and (
           d->>'estado' in ('reservado', 'sena')
           or (d->>'estado' = 'confirmado' and coalesce((select (data->>'sena')::numeric from public.docs where path = 'clinica/config'), 5000) = 0))));
 $$;

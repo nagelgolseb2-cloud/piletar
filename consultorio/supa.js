@@ -60,7 +60,15 @@ const clon=o=>o==null?o:JSON.parse(JSON.stringify(o));
 const err=e=>{const x=new Error(e?.message||'error');x.code=e?.code||'error';return x};
 const snap=(p,data)=>({id:idDe(p),ref:{path:p},exists:data!=null,data:()=>clon(data??undefined),metadata:meta});
 async function leerDoc(p){const{data,error}=await sb.from('docs').select('data').eq('path',p).maybeSingle();if(error)throw err(error);return data?.data??null}
-async function leerCol(c,f){let q=sb.from('docs').select('path,data').eq('parent',c);if(f)q=q.filter('data->>'+f[0],{'>=':'gte','>':'gt','<=':'lte','<':'lt','==':'eq'}[f[1]]||'eq',f[2]);const{data,error}=await q.order('path').limit(5000);if(error)throw err(error);return (data||[]).map(r=>snap(r.path,r.data))}
+/* Supabase devuelve como mucho 1000 filas por consulta: se lee en páginas para no perder nada.
+   De los turnos se leen solo los del último año en adelante (los viejos no hacen falta y así la app sigue rápida). */
+const desdeTurnos=()=>{const d=new Date(Date.now()-365*864e5);return 'turnos/'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+async function leerCol(c,f){const out=[],T=1000;
+ for(let i=0;i<200000;i+=T){let q=sb.from('docs').select('path,data').eq('parent',c);
+  if(f)q=q.filter('data->>'+f[0],{'>=':'gte','>':'gt','<=':'lte','<':'lt','==':'eq'}[f[1]]||'eq',f[2]);
+  if(c==='turnos')q=q.gte('path',desdeTurnos());
+  const{data,error}=await q.order('path').range(i,i+T-1);if(error)throw err(error);out.push(...(data||[]));if(!data||data.length<T)break}
+ return out.map(r=>snap(r.path,r.data))}
 const subs=new Set();let canal=null,tic=null;const sucios=new Set();
 function avisar(path){for(const s of subs)if(s.match(path))sucios.add(s);clearTimeout(tic);tic=setTimeout(()=>{const l=[...sucios];sucios.clear();l.forEach(s=>s.run())},120)}
 function realtime(){if(canal)return;canal=sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},m=>{const p=m.new?.path||m.old?.path;if(p)avisar(p)}).subscribe(st=>{if(st==='SUBSCRIBED')subs.forEach(s=>s.run())})}
