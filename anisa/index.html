@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anisa</title>
+<meta name="claude:search" content="Catálogo de productos para piletas de Anisa, en lugar de un folleto. Se elige un color y se ve la pileta con agua, se recorre una galería de fotos por producto (símil Bali, venecitas, mármol y más), se leen consejos, se calculan los metros y se sigue la charla por WhatsApp. Fondo blanco y azul cobalto con amarillo.">
+<meta name="description" content="Revestimientos y productos para tu pileta. Mirá la galería de fotos, los consejos para elegir y charlemos por WhatsApp.">
+<meta name="theme-color" content="#16238f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="Anisa · Todo para tu pileta">
+<meta property="og:description" content="Mirá la galería de fotos, los consejos para elegir y charlemos por WhatsApp.">
+<meta property="og:url" content="https://nagelgolseb2-cloud.github.io/piletar/anisa/">
+<meta property="og:image" content="https://nagelgolseb2-cloud.github.io/piletar/anisa/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0f33);--ink:light-dark(#10163f,#eef1ff);--mute:light-dark(#535a80,#aab2dc);--line:light-dark(#d5d9ee,#2b3474);--soft:light-dark(#d9f0f5,#141c56);--card:light-dark(#fff,#111845);--co:#16238f;--sol:#ffd02e;--wa:#12813f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:700}h2{font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:700}h3{font-size:20px;line-height:1.2;font-weight:600}
+.m{color:var(--mute)}img{display:block;max-width:100%}
+header{position:sticky;top:0;z-index:5;background:var(--co);color:#fff;padding:8px max(4vw,16px)}
+header .in{display:flex;align-items:center;gap:8px}
+.logo{font-size:28px;font-weight:700;color:#fff;text-decoration:none;margin-right:auto}
+button,.btn{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border:0;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:var(--sol);color:#10163f;text-align:center;line-height:1.2}
+.btn svg,button svg{flex:none}
+.wa{background:var(--wa);color:#fff}.lin{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+header .btn{min-height:44px;padding:8px 14px;font-size:16px}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px;box-shadow:0 0 0 2px #10163f}
+@media(max-width:480px){.anc{display:none}}
+/* visor */
+.hero{background:var(--co);color:#fff;padding-top:clamp(20px,3vw,40px)}
+.hero .in{display:grid;gap:20px 40px;grid-template-columns:minmax(0,1fr)}
+.htx{display:grid;gap:12px;align-content:center}.htx p{color:#dbe2ff;max-width:46ch}
+.visor{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9.4;background:#0c1560}
+.visor>img{width:100%;height:100%;object-fit:cover}
+.pieza{position:absolute;left:12px;bottom:12px;width:26%;max-width:150px;border:3px solid #fff;border-radius:8px;overflow:hidden;background:#fff;color:#10163f;font-size:14px;font-weight:600;text-align:center}
+.pieza img{width:100%;aspect-ratio:1;object-fit:cover}.pieza span{display:block;padding:2px}
+.vpie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.vpie b{font-size:22px;font-weight:600}
+.cols{display:flex;gap:8px;overflow-x:auto;padding:5px 5px 10px;margin-inline:-5px;scrollbar-width:thin;scrollbar-color:#8f9bf0 transparent}
+.cols button{flex:none;width:58px;height:58px;min-height:0;padding:0;overflow:hidden;background:#fff}.cols img{width:100%;height:100%;object-fit:cover}
+.cols [aria-pressed=true]{outline:4px solid var(--sol);outline-offset:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:8px 16px;background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;font-weight:500}
+.seg [aria-pressed=true]{background:var(--sol);color:#10163f;box-shadow:none}
+.ill{font-size:14px;color:#c3ccff!important}
+@media(min-width:960px){.hero .in{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+/* galería */
+.gal{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:22px}
+@media(min-width:760px){.gal{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.sec{display:block;border-radius:12px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 0 0 1px var(--line)}
+.sec img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#fff}.sec div{padding:12px 14px 16px;display:grid;gap:4px}.sec p{font-size:15px;line-height:1.35}
+.fotos{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(46%,200px),1fr));margin-top:16px}
+.foto{all:unset;box-sizing:border-box;cursor:pointer;display:block;border-radius:10px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line);position:relative}
+.foto:focus-visible{outline:3px solid var(--sol)}.foto img{width:100%;aspect-ratio:1;object-fit:cover;background:#fff}.foto span{display:block;padding:9px 12px 12px;font-size:16px;font-weight:500;line-height:1.25}
+.foto.on::after{content:"Me gusta";position:absolute;top:8px;right:8px;background:var(--sol);color:#10163f;font-size:14px;font-weight:600;padding:2px 10px;border-radius:6px}
+.grupo{margin-top:30px}.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin-top:16px;scrollbar-width:thin}
+.tabs a{flex:none;color:inherit;text-decoration:none;min-height:44px;padding:9px 16px;border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:500}.tabs a[aria-current]{background:var(--co);color:#fff;box-shadow:none}
+.top{background:var(--co);color:#fff;padding-block:28px}.top p{color:#dbe2ff;margin-top:6px}.top a.v{color:#fff;display:inline-block;padding:8px 0}
+/* consejos, medidas, charla */
+.soft{background:var(--soft)}
+.dos{display:grid;gap:28px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+.cons{display:grid;gap:22px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:22px}.cons p{margin-top:6px;max-width:58ch}
+label{display:grid;gap:4px;font-weight:500;font-size:16px}input{font:inherit;min-height:50px;width:100%;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;align-items:end}
+.num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.num b{display:block;font-size:clamp(40px,7vw,64px);line-height:1;font-weight:700;white-space:nowrap}
+.lista{margin:16px 0 0;padding:0;list-style:none}.lista li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.lista img{width:56px;height:56px;object-fit:cover;border-radius:6px;background:#fff}.lista span{flex:1}.lista button{min-height:44px;padding:6px 12px;font-size:15px}
+.falta{background:var(--sol);color:#10163f;padding:10px max(4vw,16px);font-weight:500}
+footer{background:var(--co);color:#fff}footer .in{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.barra{position:sticky;bottom:0;z-index:4;background:var(--sol);color:#10163f;padding:10px max(4vw,16px);box-shadow:0 -4px 18px #0003}.barra .in{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}.barra a{background:#10163f;color:#fff}
+dialog{border:0;padding:0;border-radius:14px;width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#050a2ddd}
+#dimg{width:100%;max-height:56dvh;object-fit:contain;background:#fff}.dtx{padding:16px 18px 20px;display:grid;gap:12px}.fila{display:flex;flex-wrap:wrap;gap:10px}.fila .g{flex:1 1 200px}
+.cer{position:absolute;top:10px;right:10px;background:#10163f;color:#fff;min-width:48px;padding:0;font-size:26px}
+</style>
+</head>
+<body>
+<div class="falta" id="falta" hidden>Falta cargar el número de WhatsApp de Anisa: por ahora, al enviar, hay que elegir el contacto a mano.</div>
+<header><div class="in"><a class="logo" href="#inicio">Anisa</a><a class="btn" href="#galeria">Galería<span class="anc" style="margin-left:-5px">de fotos</span></a><a class="btn lin" href="#consejos">Consejos</a></div></header>
+
+<main id="inicio-v">
+<section class="hero band"><div class="in">
+ <div class="htx"><h1>Imaginá tu pileta terminada</h1><p>Tocá una muestra de Símil Bali y mirá cómo queda la pileta terminada, con agua.</p>
+  <a class="btn" href="#galeria" style="min-height:60px;font-size:20px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>Galería de fotos</a>
+  <p>Símil Bali, venecitas, mármol y todo para tu pileta.</p></div>
+ <div><div class="visor"><img id="vimg" src="img/p23.jpg" alt=""><div class="pieza"><img id="vpz" src="img/a23.jpg" alt=""><span>La pieza</span></div></div>
+  <div class="vpie"><b id="vn" aria-live="polite"></b><button id="vb"></button></div>
+  <div class="seg" id="tonos" style="margin-top:14px"></div><div class="cols" id="cols" style="margin-top:8px"></div>
+  <p class="ill">Imágenes ilustrativas. El tono cambia con la luz y la profundidad.</p></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Todos los productos</h2><div class="gal" id="secs"></div></div></section>
+
+<section class="band soft" id="medidas"><div class="in dos">
+ <div><h2>¿Cuántos metros necesitás?</h2><p style="margin-top:8px">Poné las medidas de tu pileta en metros.</p>
+  <div class="tres"><label>Largo<input id="largo" inputmode="decimal" autocomplete="off"></label><label>Ancho<input id="ancho" inputmode="decimal" autocomplete="off"></label><label>Profundidad<input id="prof" inputmode="decimal" autocomplete="off"></label></div></div>
+ <div style="display:grid;gap:14px"><div class="num"><div><b id="rm">–</b>de revestimiento</div><div><b id="rb">–</b>de borde</div></div>
+  <p class="m" id="rt">Cálculo aproximado para una pileta rectangular, con piso, paredes y 8% más por cortes.</p><button id="usar">Contarle estas medidas a Anisa</button></div>
+</div></section>
+
+<section class="band" id="consejos"><div class="in"><h2>Consejos para elegir bien</h2><div class="cons">
+ <div><h3>Símil Bali o piedra natural</h3><p>El símil es un cerámico: más económico, parejo y fácil de limpiar. La piedra natural es única en cada pieza, cuesta más y conviene sellarla.</p></div>
+ <div><h3>Con agua, el color cambia</h3><p>Bajo el agua todo se ve más verde azulado e intenso, y más oscuro cuanto más profunda es la pileta. Elegí mirando piletas terminadas, no solo la pieza seca.</p></div>
+ <div><h3>Mármol adentro: liso</h3><p>Apomazado o pulido. Es suave al tacto, no raspa los pies y se limpia fácil.</p></div>
+ <div><h3>Mármol afuera: rústico</h3><p>Con poros a la vista agarra mejor con los pies mojados y se calienta menos al sol. La piedra pulida, mojada, resbala.</p></div>
+</div></div></section>
+
+<section class="band soft" id="charla"><div class="in dos">
+ <div><h2>Sigamos por WhatsApp</h2><p style="margin-top:8px;max-width:46ch">Contanos cómo es tu pileta y te ayudamos a elegir, sin compromiso.</p><a class="btn wa" id="enviar" target="_blank" rel="noopener" style="min-height:60px;font-size:20px;margin-top:18px">Charlar por WhatsApp</a></div>
+ <div><h3>Lo que te gustó</h3><p class="m" id="vacio" style="margin-top:6px">Tocá “Me gusta” en las fotos y las sumamos a tu mensaje, así ya sabemos de qué hablar.</p><ul class="lista" id="lista"></ul></div>
+</div></section>
+</main>
+
+<main id="galeria-v" hidden><div class="band top"><div class="in"><a class="v" id="gvolver" href="#inicio">← Volver</a><h1 id="gt"></h1><p id="gd"></p></div></div>
+<div class="band" style="padding-top:12px"><div class="in"><nav class="tabs" id="gtabs" aria-label="Productos"></nav><div id="gc"></div></div></div></main>
+
+<footer class="band"><div class="in"><div><span class="logo">Anisa</span><p>Revestimientos y productos para tu pileta.</p></div><a class="btn wa" id="fwa" target="_blank" rel="noopener">Escribinos por WhatsApp</a></div></footer>
+<div class="barra" id="barra" hidden><div class="in"><span id="bt"></span><a class="btn" href="#charla">Charlemos</a></div></div>
+
+<dialog id="dlg" aria-labelledby="dn"><button class="cer" id="dx" aria-label="Cerrar">×</button><img id="dimg" alt=""><div class="dtx"><div class="seg" id="dseg"></div><h2 id="dn" style="font-size:26px"></h2><p id="dd"></p><div class="fila"><button class="g" id="dadd"></button><a class="btn wa g" id="dwa" target="_blank" rel="noopener">Consultar por este</a><button class="lin" id="dprev">Anterior</button><button class="lin" id="dnext">Siguiente</button></div></div></dialog>
+
+<script src="productos.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),K='anisa-v1',P=id=>PRODUCTOS.find(p=>p.id===id),src=x=>'img/'+x+'.jpg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let st={sel:[],color:'a23',tono:'todos',largo:'8',ancho:'4',prof:'1,4',med:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+st.sel=st.sel.filter(P);if(!P(st.color))st.color='a23';
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const C=['largo','ancho','prof'];C.forEach(i=>$(i).value=st[i]);
+const num=s=>parseFloat(String(s).replace(',','.'))||0,es=n=>n.toLocaleString('es-AR');
+const calc=()=>{const l=num(st.largo),a=num(st.ancho),p=num(st.prof);return l>0&&a>0&&p>0?{m:Math.ceil((l*a+2*(l+a)*p)*1.08),b:Math.ceil(2*(l+a)+4)}:null};
+const wa=t=>{let d=WHATSAPP.replace(/\D/g,'');if(d&&!d.startsWith('54'))d='549'+d.replace(/^0/,'');return 'https://wa.me/'+d+'?text='+encodeURIComponent(t)};
+const mensaje=()=>{const r=calc(),L=['¡Hola Anisa! Estuve viendo el folleto'+(st.sel.length?' y me gustó:':' y quiero hacerte una consulta.')];
+ st.sel.forEach(i=>L.push('• '+P(i).full));
+ if(st.med&&r)L.push('','Mi pileta: '+st.largo+' x '+st.ancho+' m, '+st.prof+' m de profundidad.','Aprox. '+es(r.m)+' m² de revestimiento y '+es(r.b)+' m de borde.');
+ return L.join('\n')};
+const tog=id=>{st.sel=st.sel.includes(id)?st.sel.filter(x=>x!==id):[...st.sel,id];pinta()};
+const lbl=id=>st.sel.includes(id)?'Ya no me gusta':'Me gusta';
+
+const TON=[['todos','Todos'],['verde','Verdes'],['azul','Azules'],['neutro','Claros, grises y tierra']];
+const visor=()=>{const p=P(st.color);$('vimg').src=src(p.agua);$('vimg').alt='Pileta terminada con '+p.full;$('vpz').src=src(p.id);$('vpz').alt='Pieza '+p.n;$('vn').textContent=p.n;$('vb').textContent=lbl(p.id);
+ $('cols').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===st.color))};
+const tonos=()=>{$('tonos').innerHTML=TON.map(([k,n])=>`<button data-t="${k}" aria-pressed="${st.tono===k}">${n}</button>`).join('');
+ $('cols').innerHTML=PRODUCTOS.filter(p=>p.agua&&(st.tono==='todos'||p.tono===st.tono)).map(p=>`<button data-c="${p.id}" aria-label="${esc(p.n)}"><img src="${src(p.id)}" alt=""></button>`).join('')};
+function pinta(){save();const n=st.sel.length,r=calc();visor();
+ $('bt').textContent=n===1?'Te gustó 1 producto':'Te gustaron '+n+' productos';$('barra').hidden=!n;
+ $('vacio').hidden=!!(n||st.med);
+ $('lista').innerHTML=st.sel.map(i=>{const p=P(i);return `<li><img src="${src(p.id)}" alt=""><span>${esc(p.full)}</span><button class="lin" data-q="${i}">Quitar</button></li>`}).join('')+(st.med&&r?`<li><span>Pileta de ${esc(st.largo)} x ${esc(st.ancho)} m: ${es(r.m)} m² y ${es(r.b)} m de borde</span><button class="lin" data-qm="1">Quitar</button></li>`:'');
+ $('rm').textContent=r?es(r.m)+' m²':'–';$('rb').textContent=r?es(r.b)+' m':'–';$('usar').disabled=!r;$('usar').textContent=st.med&&r?'Medidas sumadas a tu mensaje':'Contarle estas medidas a Anisa';
+ $('enviar').href=wa(mensaje());document.querySelectorAll('.foto').forEach(b=>b.classList.toggle('on',st.sel.includes(b.dataset.f)))}
+
+const tarj=s=>`<a class="sec" href="#galeria-${s.id}"><img src="${src(s.foto)}" alt="" loading="lazy"><div><h3>${esc(s.n)}</h3><p class="m">${esc(s.d)}</p></div></a>`;
+$('secs').innerHTML=SECCIONES.map(tarj).join('');
+let orden=[],act=0,agua=true;
+const foto=p=>`<button class="foto" data-f="${p.id}"><img src="${src(p.agua||p.id)}" alt="" loading="lazy"><span>${esc(p.n)}</span></button>`;
+function ruta(){const h=location.hash.slice(1),g=h==='galeria'||h.startsWith('galeria-'),s=SECCIONES.find(x=>'galeria-'+x.id===h);
+ if($('dlg').open)$('dlg').close();
+ $('inicio-v').hidden=g;$('galeria-v').hidden=!g;
+ if(!g){const e=['charla','medidas','consejos'].includes(h)&&$(h);e?e.scrollIntoView():scrollTo(0,0);return}
+ $('gt').textContent=s?s.n:'Galería de fotos';$('gd').textContent=s?s.d+' Tocá una foto para verla grande.':'Elegí qué producto querés ver.';
+ $('gvolver').href=s?'#galeria':'#inicio';$('gvolver').textContent=s?'← Toda la galería':'← Volver al inicio';
+ $('gtabs').hidden=!s;$('gtabs').innerHTML=SECCIONES.map(x=>`<a href="#galeria-${x.id}"${x===s?' aria-current="page"':''}>${esc(x.n)}</a>`).join('');
+ if(s){const L=PRODUCTOS.filter(p=>p.cat===s.id);orden=L.map(p=>p.id);$('gc').innerHTML=[...new Set(L.map(p=>p.grupo||''))].map(q=>`<section class="grupo">${q?`<h2 style="font-size:26px">${esc(q)}</h2>`:''}<div class="fotos">${L.filter(p=>(p.grupo||'')===q).map(foto).join('')}</div></section>`).join('');
+  const c=$('gtabs').querySelector('[aria-current]');$('gtabs').scrollLeft=c.offsetLeft-$('gtabs').offsetLeft-16}
+ else $('gc').innerHTML=`<div class="gal">${SECCIONES.map(tarj).join('')}</div>`;
+ pinta();scrollTo(0,0)}
+function ver(){const p=P(orden[act]);$('dimg').src=src(p.agua&&agua?p.agua:p.id);$('dimg').alt=p.full;$('dn').textContent=p.full;$('dd').textContent=p.d;$('dadd').textContent=lbl(p.id);$('dwa').href=wa('¡Hola Anisa! Estuve viendo el folleto y quiero consultarte por: '+p.full);
+ $('dseg').hidden=!p.agua;$('dseg').innerHTML=`<button data-a="1" aria-pressed="${agua}">Con agua</button><button data-a="" aria-pressed="${!agua}">La pieza</button>`}
+const mover=d=>{act=(act+d+orden.length)%orden.length;ver()};
+
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+ if(d.t){st.tono=d.t;tonos();pinta()}else if(d.c){st.color=d.c;pinta()}else if(d.q)tog(d.q);else if(d.qm){st.med=false;pinta()}
+ else if(d.f){act=orden.indexOf(d.f);agua=true;ver();$('dlg').showModal()}else if('a' in d){agua=!!d.a;ver()}
+ else if(b.id==='vb')tog(st.color);else if(b.id==='usar'){st.med=true;pinta()}else if(b.id==='dadd'){tog(orden[act]);ver()}
+ else if(b.id==='dprev')mover(-1);else if(b.id==='dnext')mover(1);else if(b.id==='dx')$('dlg').close();
+ else if(b.hash&&b.hash===location.hash)ruta()});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('dlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')mover(-1);if(e.key==='ArrowRight')mover(1)});
+C.forEach(i=>$(i).addEventListener('input',e=>{st[i]=e.target.value;pinta()}));
+$('falta').hidden=!!WHATSAPP;$('fwa').href=wa('¡Hola Anisa! Estuve viendo el folleto y quiero hacerte una consulta.');
+addEventListener('hashchange',ruta);tonos();pinta();ruta();
+}
+</script>
+</body>
+</html>

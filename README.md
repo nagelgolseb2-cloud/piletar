@@ -12,6 +12,10 @@ Prototipo web de Tu Obra (antes PiletAR). La app se organiza en solapas y va a i
 
 El cliente elige los productos, carga las medidas y pide presupuesto a casas de venta y a profesionales de su zona. Los profesionales tienen su propio panel con paquetes de contactos que reciben pedidos por turnos.
 
+## Anisa
+
+En `anisa/` está el folleto interactivo de Anisa: galería de fotos por producto, consejos, cálculo de metros y contacto por WhatsApp. No depende de Tu Obra. Los productos y el teléfono se cambian en `anisa/productos.js`. Publicado, queda en `/anisa/`.
+
 ## Cómo verla
 
 Abrí `index.html` en el navegador, o publicala con GitHub Pages (Settings → Pages → rama `main`, carpeta raíz).
