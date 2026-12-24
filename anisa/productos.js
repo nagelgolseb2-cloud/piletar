@@ -1,12 +1,13 @@
 // Datos de Anisa. Este es el único archivo que hay que tocar para cambiar productos o el teléfono.
 
-// WhatsApp de Anisa, donde llegan las consultas, con código de área y sin 0 ni 15. Ej.: '11 2345 6789'
-const WHATSAPP='';
+// Datos de contacto que ven los clientes en la página pública.
+// whatsapp: con código de área y sin 0 ni 15, ej. '11 2345 6789'. obra: true muestra el enlace a Tu Obra.
+const DATOS={whatsapp:'',web:'',instagram:'',obra:true};
 
 // Secciones de la galería. Para ocultar una, borrá su línea.
 const SECCIONES=[
  {"id":"simil","n":"Símil Bali","d":"Cerámico con el look de la piedra Bali. 24 colores.","foto":"p23"},
- {"id":"venecitas","n":"Venecitas","d":"Lisas, mezclas, símil Bali, redondas, hexagonales y guardas.","foto":"gv34"},
+ {"id":"venecitas","n":"Venecitas","d":"Lisas, mezclas, símil Bali, redondas, hexagonales y guardas.","foto":"gv01"},
  {"id":"marmol","n":"Mármol y travertino","d":"Bordes de pileta, solados y galerías.","foto":"mt1"},
  {"id":"bali","n":"Piedra Bali natural","d":"Piedra volcánica verde y negra, en 20 x 20 cm.","foto":"bg2"},
  {"id":"hidrocoat","n":"Hidrocoat","d":"Revestimiento continuo, sin juntas, con textura granítica.","foto":"h7"},

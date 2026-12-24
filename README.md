@@ -14,7 +14,7 @@ El cliente elige los productos, carga las medidas y pide presupuesto a casas de 
 
 ## Anisa
 
-En `anisa/` está el folleto interactivo de Anisa: galería de fotos por producto, consejos, cálculo de metros y contacto por WhatsApp. No depende de Tu Obra. Los productos y el teléfono se cambian en `anisa/productos.js`. Publicado, queda en `/anisa/`.
+En `anisa/` está el folleto interactivo de Anisa: galería de fotos por producto, consejos y contacto por WhatsApp. No depende de Tu Obra. Los productos y el teléfono se cambian en `anisa/productos.js`. Publicado, queda en `/anisa/`.
 
 ## Cómo verla
 
