@@ -179,7 +179,7 @@ $('fd').addEventListener('submit',async e=>{e.preventDefault();const n={obra:$('
  const t=n.whatsapp.replace(/\D/g,'').length;if(n.whatsapp&&(t<10||t>13)){$('dok').textContent='Revisá el WhatsApp: tiene que llevar código de área y número, 10 dígitos.';return}
  if(n.web&&!enlace(n.web)){$('dok').textContent='Revisá la dirección de tu página. Ejemplo: www.tupagina.com.ar';return}
  $('dok').textContent='Guardando…';try{await db.doc('ajustes/contacto').set(n);tocado=false;D=n;contacto();$('dok').textContent='Guardado.'}catch(x){$('dok').textContent='No se pudo guardar. Probá de nuevo.'}});
-(async()=>{if(!window.claude?.use)return;const [base,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!base)return;db=base;
+(async()=>{const H=window.anisaHost||window.claude;if(!H?.use)return;const [base,user]=await Promise.all([H.use('db'),H.use('user')]);if(!base)return;db=base;
  const duenio=(await user?.isOwner())??false;
  db.doc('ajustes/contacto').onSnapshot(q=>{const v=q.exists?q.data():{};D={...DATOS};CAM.forEach(c=>{if(typeof v[c]==='string')D[c]=v[c]});if(typeof v.obra==='boolean')D.obra=v.obra;contacto();llenar();if(duenio)$('due').hidden=false},()=>{})})().catch(()=>{});
 }
