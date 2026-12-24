@@ -74,7 +74,7 @@ button:active,.btn:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ff
 .obra{display:block;margin-top:34px;padding-top:18px;border-top:1px solid #ffffff2e;font-size:16px;color:#d2d0cb;text-decoration:none}.obra b{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .med{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.med label{display:grid;gap:5px;font-weight:600;font-size:16px}.due{margin-top:44px}.due form{display:grid;gap:16px;margin-top:16px}.due label{display:grid;gap:5px;font-weight:600;font-size:16px}.piz input[type=text]{font:inherit;font-weight:400;min-height:50px;width:100%;padding:8px 12px;border:0;border-radius:6px;background:#f3f2ef;color:#111;box-shadow:inset 0 3px 5px #0007}.due .ck{display:flex;align-items:center;gap:12px;font-weight:500}.due .ck input{width:26px;height:26px;flex:none;accent-color:#1f8f4e}
 .mc{display:grid;gap:6px;font-weight:600;font-size:16px;margin-top:12px}.piz .mc input{font:30px Marcellus,Georgia,serif;min-height:64px}
-.nose{margin-top:14px}.nose summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.modo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 20px}.modo button{min-height:64px;padding:8px 12px;line-height:1.25}#mo-d .med{align-items:end}#cuenta{min-height:1.6em;margin:14px 0 0;font-size:18px}#mo-d input::placeholder,#mts::placeholder{color:#6f6c66}
 /* botón de piedra que gira */
 .gir{position:fixed;z-index:8;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:min(100% - 48px,320px);height:58px;margin-left:calc(min(100% - 48px,320px)/-2);perspective:900px;text-decoration:none;filter:drop-shadow(0 12px 12px #000)}.gir:focus-visible{outline:3px solid #fff;outline-offset:6px}.pri{position:relative;display:block;height:100%;transform-style:preserve-3d;animation:gira 14s cubic-bezier(.6,0,.3,1) infinite}
 .pri i{position:absolute;inset:0;display:grid;place-items:center;font:24px/1 Marcellus,Georgia,serif;backface-visibility:hidden;color:#111;background:#ecebe9 url(img/marmol-blanco.jpg) center/420px;box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #0005;transform:rotateX(var(--g,0deg)) translateZ(29px)}
@@ -116,8 +116,9 @@ button:active,.btn:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ff
 
 <main id="charla-v" style="min-height:calc(100svh - 76px)" hidden><div class="pag"><div class="piz"><h1>¿Ya elegiste?</h1><p style="margin:12px 0 0;max-width:44ch;font-size:18px">Si ya tenés el producto que te gusta y sabés tus metros cuadrados aproximados, cargalos acá. Así te paso el mejor precio.</p>
 <h2 style="margin-top:34px">Lo que te gustó</h2><p class="g" id="vacio" style="margin-top:6px">Todavía no marcaste ninguno. <a href="#galeria">Elegilo en la galería</a> con “Me gusta”.</p><ul class="lista" id="lista"></ul>
-<h2 style="margin-top:34px">Tus metros</h2><label class="mc">Metros cuadrados aproximados<input type="text" id="mts" inputmode="decimal" maxlength="7" placeholder="Ej.: 60" autocomplete="off"></label>
-<details class="nose" id="nose"><summary>No sé mis metros</summary><p class="g">Poné las medidas de tu pileta y los calculo yo.</p><div class="med"><label>Largo<input type="text" id="largo" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Ancho<input type="text" id="ancho" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Profundidad<input type="text" id="prof" inputmode="decimal" maxlength="6" autocomplete="off"></label></div></details>
+<h2 style="margin-top:34px">Tus metros</h2><p class="g" style="margin-top:6px">Cargalos como te quede más fácil.</p><div class="modo" role="group" aria-label="Cómo cargar los metros"><button data-m="m">Total de m²</button><button data-m="d">Largo, ancho y profundidad</button></div>
+<div id="mo-m"><label class="mc">Total de metros cuadrados<input type="text" id="mts" inputmode="decimal" maxlength="7" placeholder="Ej.: 60" autocomplete="off"></label></div>
+<div id="mo-d"><div class="med"><label>Largo (m)<input type="text" id="largo" inputmode="decimal" maxlength="6" placeholder="8" autocomplete="off"></label><label>Ancho (m)<input type="text" id="ancho" inputmode="decimal" maxlength="6" placeholder="4" autocomplete="off"></label><label>Profundidad (m)<input type="text" id="prof" inputmode="decimal" maxlength="6" placeholder="1,4" autocomplete="off"></label></div><p id="cuenta" role="status"></p></div>
 <p class="g" style="margin-top:26px;font-size:16px">Cuando toques <b>Quiero mi precio</b>, volvés a nuestro chat con todo ya escrito. Solo tocá enviar.</p><section class="salas" data-salas hidden><h2>Dos showrooms</h2><p>Vení a ver y tocar las piezas antes de elegir.</p><div></div></section><div class="red" id="red"></div><a class="obra" id="obra" target="_blank" rel="noopener" href="https://nagelgolseb2-cloud.github.io/piletar/?src=personal&amp;a=Anisa">¿Estás en plena obra? <b>Conocé también Tu Obra</b></a></div>
 <div class="piz due" id="due" hidden><h2>Tus datos</h2><p class="g">Este recuadro lo ves solo vos. Tus clientes ven los botones ya armados.</p><form id="fd"><label>WhatsApp, con código de área y sin 0 ni 15<input type="text" id="d-whatsapp" inputmode="tel" maxlength="25" placeholder="11 2345 6789" autocomplete="off"></label><label>Tu página de internet<input type="text" id="d-web" inputmode="url" maxlength="200" autocapitalize="none" autocomplete="off"></label><label>Instagram<input type="text" id="d-instagram" maxlength="100" autocapitalize="none" autocomplete="off"></label><label>Showroom 1, ciudad y dirección<input type="text" id="d-sala1" maxlength="120" placeholder="Ciudad: calle y número" autocomplete="off"></label><label>Showroom 2, ciudad y dirección<input type="text" id="d-sala2" maxlength="120" placeholder="Ciudad: calle y número" autocomplete="off"></label><label class="ck"><input type="checkbox" id="d-obra">Mostrar el enlace a Tu Obra</label><button aria-pressed="true">Guardar</button><p id="dok" role="status"></p></form></div></div></main>
 
@@ -130,14 +131,14 @@ button:active,.btn:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ff
 {
 const $=i=>document.getElementById(i),K='anisa-v1',P=id=>PRODUCTOS.find(p=>p.id===id),src=x=>'img/'+x+'.jpg';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let st={sel:[],tono:'todos',m:'',l:'',a:'',p:''};
+let st={sel:[],tono:'todos',modo:'m',m:'',l:'',a:'',p:''};
 try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 st.sel=st.sel.filter(P);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 const wa=t=>{let d=D.whatsapp.replace(/\D/g,'');if(d&&!d.startsWith('54'))d='549'+d.replace(/^0/,'');return 'https://wa.me/'+d+'?text='+encodeURIComponent(t)};
 const mensaje=()=>{const L=[st.sel.length?'¡Hola! Ya elegí. Pasame precio de:':'¡Hola! Estuve viendo el folleto y quiero que me pases precio.'];
  st.sel.forEach(i=>L.push('• '+P(i).full));
- const v=[st.l,st.a,st.p].map(x=>String(x).trim());if(String(st.m).trim())L.push('','Necesito aprox. '+String(st.m).replace(/\s*m(2|²|ts|etros)?.*$/i,'').trim()+' m².');else if(v[0]&&v[1])L.push('','Mi pileta: '+v[0]+' x '+v[1]+' m'+(v[2]?', '+v[2]+' m de profundidad':'')+'.');
+ const v=[st.l,st.a,st.p].map(x=>String(x).trim());if(st.modo!=='d'&&String(st.m).trim())L.push('','Necesito aprox. '+String(st.m).replace(/\s*m(2|²|ts|etros)?.*$/i,'').trim()+' m².');else if(st.modo==='d'&&v[0]&&v[1])L.push('','Mi pileta: '+v[0]+' x '+v[1]+' m'+(v[2]?', '+v[2]+' m de profundidad':'')+'.');
  return L.join('\n')};
 const tog=id=>{st.sel=st.sel.includes(id)?st.sel.filter(x=>x!==id):[...st.sel,id];pinta()};
 let D={...DATOS};
@@ -149,6 +150,9 @@ function pinta(){save();const n=st.sel.length;
  $('dk').textContent=n?'Tu precio ('+n+')':'Tu precio';$('vacio').hidden=!!n;
  $('lista').innerHTML=st.sel.map(i=>{const p=P(i);return `<li><img src="${src(p.id)}" alt=""><span>${esc(p.full)}</span><button data-q="${i}">Quitar</button></li>`}).join('');
  flota();if(sec)ver()}
+// Metros: total directo, o medidas de la pileta (piso más paredes, con 8 % para cortes, igual que en Atender)
+function modos(){const d=st.modo==='d';$('mo-m').hidden=d;$('mo-d').hidden=!d;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.modo));
+ const [l,a,p]=[st.l,st.a,st.p].map(x=>parseFloat(String(x).replace(',','.')));$('cuenta').textContent=l>0&&a>0&&p>0?'Son unos '+Math.ceil((l*a+2*(l+a)*p)*1.08-1e-9)+' m², con los cortes incluidos.':''}
 // Botón que gira y acompaña toda la página: lleva a cargar los metros y, ahí mismo, a pedir precio
 let caras='';function flota(){const en=!$('charla-v').hidden,F=$('flo'),t=en?['Quiero mi precio','Ya elegí','Tengo mis metros','Pasame precio']:['¿Ya elegiste?','Cargá tus metros','Te paso precio','Tocá acá'];
  F.href=en?wa(mensaje()):'#charla';en?F.target='_blank':F.removeAttribute('target');F.setAttribute('aria-label',en?'Quiero mi precio':'¿Ya elegiste? Cargá tus metros y te paso precio');
@@ -174,7 +178,7 @@ function ruta(){const h=location.hash.slice(1);sec=SECCIONES.find(x=>'galeria-'+
  if(sec){$('gt').textContent=sec.n;act='';agua=true;if(sec.id==='simil'&&st.tono==='todos')act='a12';mosaico();const s=SECCIONES[SECCIONES.indexOf(sec)+1];$('gsig').href=s?'#galeria-'+s.id:'#consejos';$('gsig').firstChild.textContent=s?s.n:'Consejos para elegir'}
  flota();$('vok').textContent='';scrollTo(0,0);pedir()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.t){st.tono=d.t;save();mosaico()}else if(d.f){act=d.f;ver();if(innerWidth<900)$('esc').scrollIntoView({behavior:quieto?'auto':'smooth'})}else if('a' in d){agua=!!d.a;ver()}else if(d.q)tog(d.q);
+ if(d.m){st.modo=d.m;modos();pinta()}else if(d.t){st.tono=d.t;save();mosaico()}else if(d.f){act=d.f;ver();if(innerWidth<900)$('esc').scrollIntoView({behavior:quieto?'auto':'smooth'})}else if('a' in d){agua=!!d.a;ver()}else if(d.q)tog(d.q);
  else if(b.id==='dadd')tog(act);else if(b.id==='dprev')mover(-1);else if(b.id==='dnext')mover(1)});
 // Placa grande: se gira con el dedo o el mouse
 let dr=null;const G=$('gira');
@@ -197,8 +201,8 @@ function contacto(){const Z=[D.sala1,D.sala2].map(x=>String(x||'').trim()).filte
  $('red').innerHTML=[[w,'Nuestra página'],[i,'Instagram']].filter(x=>x[0]).map(([u,n])=>`<a class="btn" target="_blank" rel="noopener" href="${esc(u)}">${n}</a>`).join('');
  $('obra').hidden=!D.obra;$('falta').hidden=!!D.whatsapp.replace(/\D/g,'');pinta()}
 contacto();
-for(const [i,k] of [['mts','m'],['largo','l'],['ancho','a'],['prof','p']]){$(i).value=st[k];$(i).addEventListener('input',e=>{st[k]=e.target.value;pinta()})}
-$('nose').open=!!(st.l&&!st.m);
+for(const [i,k] of [['mts','m'],['largo','l'],['ancho','a'],['prof','p']]){$(i).value=st[k];$(i).addEventListener('input',e=>{st[k]=e.target.value;modos();pinta()})}
+modos();
 let tocado=false,db=null;
 $('fv').addEventListener('submit',async e=>{e.preventDefault();const u=$('vurl').value.trim(),id=act;if(u&&!yt(u)){$('vok').textContent='Ese enlace no es de un video de YouTube.';return}
  const n={obra:D.obra,videos:{...D.videos,[id]:u}};CAM.forEach(c=>n[c]=D[c]);$('vok').textContent='Guardando…';
