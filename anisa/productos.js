@@ -2,7 +2,8 @@
 
 // Datos de contacto que ven los clientes en la página pública.
 // whatsapp: con código de área y sin 0 ni 15, ej. '11 2345 6789'. obra: true muestra el enlace a Tu Obra.
-const DATOS={whatsapp:'',web:'',instagram:'',obra:true};
+// sala1 y sala2: los showrooms, 'Ciudad: dirección'. videos: enlace de YouTube por producto, ej. {a12:'https://youtu.be/...'}.
+const DATOS={whatsapp:'',web:'',instagram:'',obra:true,sala1:'Mar del Plata: Mendoza 4910',sala2:'Belgrano, Buenos Aires: Blanco de Encalada 1984',videos:{}};
 
 // Secciones de la galería. Para ocultar una, borrá su línea.
 const SECCIONES=[

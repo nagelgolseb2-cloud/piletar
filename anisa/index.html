@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anisa Revestimientos</title>
-<meta name="claude:search" content="Folleto interactivo de productos para piletas de Anisa. Tiene tapa, índice y páginas: galería de fotos por producto (símil Bali, venecitas, mármol y más), consejos y contacto por WhatsApp. Estética de mármol negro con vetas blancas placas de mármol blanco e índice sobre piedra Bali verde.">
+<meta name="claude:search" content="Folleto interactivo de productos para piletas de Anisa. Tiene tapa, índice y páginas: galería de fotos por producto (símil Bali, venecitas, mármol y más), consejos y una página para cargar los metros y pedir precio. Estética de mármol negro con vetas blancas placas de mármol blanco e índice sobre piedra Bali verde.">
 <meta name="description" content="Revestimientos y productos para tu pileta. Mirá la galería de fotos, los consejos para elegir y charlemos por WhatsApp.">
 <meta name="theme-color" content="#0d0d0d">
 <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
 <style>
 :root{color-scheme:dark;--n:#0d0d0d;--n2:#191918;--b:#f3f2ef;--g:#b3b1ac;--l:#3b3a38;--wa:#167a40}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html{background:#0d0d0d}body::before{content:"";position:fixed;inset:0;z-index:-1;background:#0d0d0d url(img/marmol-negro.jpg) center/cover}body{margin:0;color:var(--b);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+html{background:#0d0d0d}body::before{content:"";position:fixed;inset:0;z-index:-1;background:#0d0d0d url(img/marmol-negro.jpg) center/cover}body{margin:0;color:var(--b);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:178px}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-height:1.1}h1{font-size:clamp(38px,6vw,64px)}h2{font-size:27px}h3{font-size:23px}p{margin:0}
 img{display:block;max-width:100%}a{color:inherit}.g{color:var(--g)}
 button,.btn{font:inherit;font-weight:600;min-height:50px;padding:10px 22px;border:1px solid var(--b);border-radius:0;background:none;color:var(--b);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.2;text-align:center}
@@ -73,24 +73,38 @@ button:active,.btn:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ff
 .red{display:flex;flex-wrap:wrap;gap:16px 14px;margin-top:22px}.red:empty{display:none}
 .obra{display:block;margin-top:34px;padding-top:18px;border-top:1px solid #ffffff2e;font-size:16px;color:#d2d0cb;text-decoration:none}.obra b{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .med{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.med label{display:grid;gap:5px;font-weight:600;font-size:16px}.due{margin-top:44px}.due form{display:grid;gap:16px;margin-top:16px}.due label{display:grid;gap:5px;font-weight:600;font-size:16px}.piz input[type=text]{font:inherit;font-weight:400;min-height:50px;width:100%;padding:8px 12px;border:0;border-radius:6px;background:#f3f2ef;color:#111;box-shadow:inset 0 3px 5px #0007}.due .ck{display:flex;align-items:center;gap:12px;font-weight:500}.due .ck input{width:26px;height:26px;flex:none;accent-color:#1f8f4e}
+.mc{display:grid;gap:6px;font-weight:600;font-size:16px;margin-top:12px}.piz .mc input{font:30px Marcellus,Georgia,serif;min-height:64px}
+.nose{margin-top:14px}.nose summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+/* botón de piedra que gira */
+.gir{position:fixed;z-index:8;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:min(100% - 48px,320px);height:58px;margin-left:calc(min(100% - 48px,320px)/-2);perspective:900px;text-decoration:none;filter:drop-shadow(0 12px 12px #000)}.gir:focus-visible{outline:3px solid #fff;outline-offset:6px}.pri{position:relative;display:block;height:100%;transform-style:preserve-3d;animation:gira 14s cubic-bezier(.6,0,.3,1) infinite}
+.pri i{position:absolute;inset:0;display:grid;place-items:center;font:24px/1 Marcellus,Georgia,serif;backface-visibility:hidden;color:#111;background:#ecebe9 url(img/marmol-blanco.jpg) center/420px;box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #0005;transform:rotateX(var(--g,0deg)) translateZ(29px)}
+.pri i:nth-child(2){--g:90deg}.pri i:nth-child(3){--g:180deg}.pri i:nth-child(4){--g:270deg}.pri i:nth-child(even){color:#fff;text-shadow:0 2px 4px #000;background:linear-gradient(#0a14104d,#0a141080),url(img/bali-verde.jpg) center/420px;box-shadow:inset 0 2px 0 #cfe6d977,inset 0 -3px 0 #0007}
+@keyframes gira{0%,19%{transform:translateZ(-29px) rotateX(0)}25%,44%{transform:translateZ(-29px) rotateX(-90deg)}50%,69%{transform:translateZ(-29px) rotateX(-180deg)}75%,94%{transform:translateZ(-29px) rotateX(-270deg)}100%{transform:translateZ(-29px) rotateX(-360deg)}}
+.gir:active .pri{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.pri{animation:none;transform:translateZ(-29px)}}
+.salas{max-width:1000px;margin:0 auto;padding:44px 20px 10px}.salas h2{margin:0}.salas>p{margin:8px 0 20px;max-width:46ch}.salas div{display:grid;gap:18px}@media(min-width:640px){.salas div{grid-template-columns:1fr 1fr}}
+.salas a{display:block;padding:20px;color:#111;text-decoration:none;border-radius:6px;background:#ecebe9 url(img/marmol-blanco.jpg) center/520px;box-shadow:inset 0 2px 0 #fff,0 8px 0 #9d9a94,0 24px 26px #000}.salas a:active{transform:translateY(6px);box-shadow:inset 0 2px 0 #fff,0 2px 0 #9d9a94}.salas b{display:block;font:400 25px/1.2 Marcellus,Georgia,serif}.salas span{display:block;margin-top:4px}.salas u{display:block;margin-top:12px;font-weight:600;text-underline-offset:4px}
+#charla-v .salas{padding:40px 0 0}
+#vid{width:min(100% - 24px,900px);padding:12px;border:0;border-radius:10px;background:#111}#vid::backdrop{background:#000d}#vid iframe{display:block;width:100%;height:min(74vh,1000px);border:0;margin-top:12px}
+#fv{margin-top:22px;padding-top:16px;border-top:1px solid var(--l)}#fv label{display:grid;gap:6px;font-weight:600;font-size:16px}#fv input{font:17px/1.3 "Hanken Grotesk",system-ui,sans-serif;min-height:50px;padding:0 12px;border:0;border-radius:5px;background:#f3f2ee;color:#111;width:100%;box-sizing:border-box}#fv button{margin-top:12px}
 /* botonera de abajo */
 .dock{box-shadow:inset 0 1px 0 #ffffff40,0 -12px 24px #000b;position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:center;background:linear-gradient(#2a2927,#111);border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom,0px)}
 .dock a{flex:1 1 0;max-width:170px;min-height:66px;display:grid;justify-items:center;align-content:center;gap:3px;text-decoration:none;font-size:14px;font-weight:600;color:var(--g);border-top:3px solid transparent}.dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
-.dock [aria-current]{color:#fff;border-top-color:#fff}.dock .w{background:linear-gradient(#1f8f4e,#126a36);box-shadow:inset 0 2px 0 #ffffff59;color:#fff}
+.dock [aria-current]{color:#fff;border-top-color:#fff}.dock .w{background:linear-gradient(#fff,#d6d4cf);color:#111!important;box-shadow:inset 0 2px 0 #fff;color:#fff}
 </style>
 </head>
 <body>
 <div class="falta" id="falta" hidden>Falta cargar el WhatsApp de Anisa: por ahora hay que elegir el contacto a mano.</div>
 
 <main id="inicio-v"><section class="tapa negro"><h1>Anisa<small>Revestimientos</small></h1></section>
-<nav class="ind" aria-label="Índice"><a href="#galeria-simil"><span>Símil Bali<small>24 colores, en seco y con agua</small></span><i>→</i></a><a href="#galeria-venecitas"><span>Venecitas<small>Lisas, mezclas y guardas</small></span><i>→</i></a><a href="#galeria-marmol"><span>Mármol y travertino<small>Bordes, solados y galerías</small></span><i>→</i></a><a href="#consejos"><span>Consejos<small>Qué conviene en cada lugar</small></span><i>→</i></a></nav></main>
+<nav class="ind" aria-label="Índice"><a href="#galeria-simil"><span>Símil Bali<small>24 colores, en seco y con agua</small></span><i>→</i></a><a href="#galeria-venecitas"><span>Venecitas<small>Lisas, mezclas y guardas</small></span><i>→</i></a><a href="#galeria-marmol"><span>Mármol y travertino<small>Bordes, solados y galerías</small></span><i>→</i></a><a href="#consejos"><span>Consejos<small>Qué conviene en cada lugar</small></span><i>→</i></a></nav><section class="salas" data-salas hidden><h2>Dos showrooms</h2><p>Vení a ver y tocar las piezas antes de elegir.</p><div></div></section></main>
 
 <main id="galeria-v" hidden><div class="tit"><h1>Galería de fotos</h1></div><div class="fr" id="secs"></div><a class="sig" href="#consejos"><span>Consejos para elegir</span><span>→</span></a></main>
 
 <main id="lamina-v" hidden><div class="cab"><h1 id="gt"></h1><a href="#galeria" style="padding:8px 0">Ver toda la galería</a></div>
 <div class="lam"><div class="esc" id="esc"><div id="gira"><div class="caja"><div class="placa" id="placa"><div class="f"><img id="dimg" alt="" draggable="false"></div><i class="d"></i><i class="z"></i><i class="a"></i><i class="c"></i></div></div></div>
 <p class="ay">Deslizá sobre la placa para girarla</p><div class="ctl"><div id="dseg"></div><div class="pas"><button id="dprev" aria-label="Anterior">‹</button><button id="dnext" aria-label="Siguiente">›</button></div></div>
-<div class="fic"><h2 id="dn" aria-live="polite"></h2><p id="dd"></p><div class="acc"><button id="dadd"></button><a class="btn wa" id="dwa" target="_blank" rel="noopener">Consultar</a></div></div></div>
+<div class="fic"><h2 id="dn" aria-live="polite"></h2><p id="dd"></p><div class="acc"><button id="dadd"></button><a class="btn" id="dvid" target="_blank" rel="noopener" hidden>Ver el video</a><a class="btn" id="dwa" target="_blank" rel="noopener">Consultar</a></div><form id="fv" hidden><label>Video de este producto (esto lo ves solo vos)<input type="text" id="vurl" inputmode="url" maxlength="200" placeholder="Pegá el enlace de YouTube" autocomplete="off"></label><button class="btn">Guardar video</button> <span id="vok" role="status"></span></form></div></div>
 <div class="mos"><div class="ton" id="tonos"></div><div id="gc"></div></div></div><a class="sig" id="gsig"><span></span><span>→</span></a></main>
 
 <main id="consejos-v" hidden><div class="tit"><h1>Consejos para elegir</h1></div><div class="con">
@@ -98,27 +112,32 @@ button:active,.btn:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ff
 <div class="liso"><h2>Con agua, el color cambia</h2><p>Bajo el agua todo se ve más verde azulado e intenso, y más oscuro cuanto más profunda es la pileta. Elegí mirando piletas terminadas, no solo la pieza seca.</p></div>
 <div class="liso"><h2>Mármol adentro: liso</h2><p>Apomazado o pulido. Es suave al tacto, no raspa los pies y se limpia fácil.</p></div>
 <div class="blanco"><h2>Mármol afuera: rústico</h2><p>Con poros a la vista agarra mejor con los pies mojados y se calienta menos al sol. La piedra pulida, mojada, resbala.</p></div></div>
-<a class="sig" href="#charla"><span>Charlemos</span><span>→</span></a></main>
+</main>
 
-<main id="charla-v" style="min-height:calc(100svh - 76px)" hidden><div class="pag"><div class="piz"><h1>Charlemos</h1><p style="margin:10px 0 20px;max-width:46ch">Contanos cómo es tu pileta y te ayudamos a elegir, sin compromiso.</p><a class="btn wa" id="enviar" target="_blank" rel="noopener" style="min-height:62px;font-size:20px">Seguir por WhatsApp</a>
-<h2 style="margin-top:34px">Lo que te gustó</h2><p class="g" id="vacio" style="margin-top:6px">Tocá “Me gusta” en las fotos y las sumamos a tu mensaje, así ya sabemos de qué hablar.</p><ul class="lista" id="lista"></ul><h2 style="margin-top:34px">Medidas de tu pileta</h2><p class="g" style="margin-top:6px">Si las tenés, en metros. Van en tu mensaje.</p><div class="med"><label>Largo<input type="text" id="largo" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Ancho<input type="text" id="ancho" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Profundidad<input type="text" id="prof" inputmode="decimal" maxlength="6" autocomplete="off"></label></div><div class="red" id="red"></div><a class="obra" id="obra" target="_blank" rel="noopener" href="https://nagelgolseb2-cloud.github.io/piletar/?src=personal&amp;a=Anisa">¿Estás en plena obra? <b>Conocé también Tu Obra</b></a></div>
-<div class="piz due" id="due" hidden><h2>Tus datos</h2><p class="g">Este recuadro lo ves solo vos. Tus clientes ven los botones ya armados.</p><form id="fd"><label>WhatsApp, con código de área y sin 0 ni 15<input type="text" id="d-whatsapp" inputmode="tel" maxlength="25" placeholder="11 2345 6789" autocomplete="off"></label><label>Tu página de internet<input type="text" id="d-web" inputmode="url" maxlength="200" autocapitalize="none" autocomplete="off"></label><label>Instagram<input type="text" id="d-instagram" maxlength="100" autocapitalize="none" autocomplete="off"></label><label class="ck"><input type="checkbox" id="d-obra">Mostrar el enlace a Tu Obra</label><button aria-pressed="true">Guardar</button><p id="dok" role="status"></p></form></div></div></main>
+<main id="charla-v" style="min-height:calc(100svh - 76px)" hidden><div class="pag"><div class="piz"><h1>¿Ya elegiste?</h1><p style="margin:12px 0 0;max-width:44ch;font-size:18px">Si ya tenés el producto que te gusta y sabés tus metros cuadrados aproximados, cargalos acá. Así te paso el mejor precio.</p>
+<h2 style="margin-top:34px">Lo que te gustó</h2><p class="g" id="vacio" style="margin-top:6px">Todavía no marcaste ninguno. <a href="#galeria">Elegilo en la galería</a> con “Me gusta”.</p><ul class="lista" id="lista"></ul>
+<h2 style="margin-top:34px">Tus metros</h2><label class="mc">Metros cuadrados aproximados<input type="text" id="mts" inputmode="decimal" maxlength="7" placeholder="Ej.: 60" autocomplete="off"></label>
+<details class="nose" id="nose"><summary>No sé mis metros</summary><p class="g">Poné las medidas de tu pileta y los calculo yo.</p><div class="med"><label>Largo<input type="text" id="largo" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Ancho<input type="text" id="ancho" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Profundidad<input type="text" id="prof" inputmode="decimal" maxlength="6" autocomplete="off"></label></div></details>
+<p class="g" style="margin-top:26px;font-size:16px">Cuando toques <b>Quiero mi precio</b>, volvés a nuestro chat con todo ya escrito. Solo tocá enviar.</p><section class="salas" data-salas hidden><h2>Dos showrooms</h2><p>Vení a ver y tocar las piezas antes de elegir.</p><div></div></section><div class="red" id="red"></div><a class="obra" id="obra" target="_blank" rel="noopener" href="https://nagelgolseb2-cloud.github.io/piletar/?src=personal&amp;a=Anisa">¿Estás en plena obra? <b>Conocé también Tu Obra</b></a></div>
+<div class="piz due" id="due" hidden><h2>Tus datos</h2><p class="g">Este recuadro lo ves solo vos. Tus clientes ven los botones ya armados.</p><form id="fd"><label>WhatsApp, con código de área y sin 0 ni 15<input type="text" id="d-whatsapp" inputmode="tel" maxlength="25" placeholder="11 2345 6789" autocomplete="off"></label><label>Tu página de internet<input type="text" id="d-web" inputmode="url" maxlength="200" autocapitalize="none" autocomplete="off"></label><label>Instagram<input type="text" id="d-instagram" maxlength="100" autocapitalize="none" autocomplete="off"></label><label>Showroom 1, ciudad y dirección<input type="text" id="d-sala1" maxlength="120" placeholder="Ciudad: calle y número" autocomplete="off"></label><label>Showroom 2, ciudad y dirección<input type="text" id="d-sala2" maxlength="120" placeholder="Ciudad: calle y número" autocomplete="off"></label><label class="ck"><input type="checkbox" id="d-obra">Mostrar el enlace a Tu Obra</label><button aria-pressed="true">Guardar</button><p id="dok" role="status"></p></form></div></div></main>
 
-<nav class="dock" aria-label="Páginas"><a href="#inicio" data-p="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>Tapa</a><a href="#galeria" data-p="galeria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/></svg>Galería</a><a href="#consejos" data-p="consejos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>Consejos</a><a class="w" href="#charla" data-p="charla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.300 19z"/></svg><span id="dk">Charlemos</span></a></nav>
+<a class="gir" id="flo" rel="noopener"><span class="pri" aria-hidden="true"></span></a>
+<dialog id="vid"><button class="btn" id="vidx">Cerrar</button><div></div></dialog>
+<nav class="dock" aria-label="Páginas"><a href="#inicio" data-p="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>Tapa</a><a href="#galeria" data-p="galeria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/></svg>Galería</a><a href="#consejos" data-p="consejos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>Consejos</a><a class="w" href="#charla" data-p="charla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8zM7.500 8h.01"/></svg><span id="dk">Tu precio</span></a></nav>
 
 <script src="productos.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),K='anisa-v1',P=id=>PRODUCTOS.find(p=>p.id===id),src=x=>'img/'+x+'.jpg';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let st={sel:[],tono:'todos',l:'',a:'',p:''};
+let st={sel:[],tono:'todos',m:'',l:'',a:'',p:''};
 try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 st.sel=st.sel.filter(P);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 const wa=t=>{let d=D.whatsapp.replace(/\D/g,'');if(d&&!d.startsWith('54'))d='549'+d.replace(/^0/,'');return 'https://wa.me/'+d+'?text='+encodeURIComponent(t)};
-const mensaje=()=>{const L=['¡Hola Anisa! Estuve viendo el folleto'+(st.sel.length?' y me gustó:':' y quiero hacerte una consulta.')];
+const mensaje=()=>{const L=[st.sel.length?'¡Hola! Ya elegí. Pasame precio de:':'¡Hola! Estuve viendo el folleto y quiero que me pases precio.'];
  st.sel.forEach(i=>L.push('• '+P(i).full));
- const v=[st.l,st.a,st.p].map(x=>String(x).trim());if(v[0]&&v[1])L.push('','Mi pileta: '+v[0]+' x '+v[1]+' m'+(v[2]?', '+v[2]+' m de profundidad':'')+'.');
+ const v=[st.l,st.a,st.p].map(x=>String(x).trim());if(String(st.m).trim())L.push('','Necesito aprox. '+String(st.m).replace(/\s*m(2|²|ts|etros)?.*$/i,'').trim()+' m².');else if(v[0]&&v[1])L.push('','Mi pileta: '+v[0]+' x '+v[1]+' m'+(v[2]?', '+v[2]+' m de profundidad':'')+'.');
  return L.join('\n')};
 const tog=id=>{st.sel=st.sel.includes(id)?st.sel.filter(x=>x!==id):[...st.sel,id];pinta()};
 let D={...DATOS};
@@ -127,10 +146,15 @@ let ry=0,rx=0;const giro=(y,x)=>{ry=Math.max(-68,Math.min(68,y));rx=Math.max(-35
 let sec=null,orden=[],act='',agua=true;
 
 function pinta(){save();const n=st.sel.length;
- $('dk').textContent=n?'Charlemos ('+n+')':'Charlemos';$('vacio').hidden=!!n;
+ $('dk').textContent=n?'Tu precio ('+n+')':'Tu precio';$('vacio').hidden=!!n;
  $('lista').innerHTML=st.sel.map(i=>{const p=P(i);return `<li><img src="${src(p.id)}" alt=""><span>${esc(p.full)}</span><button data-q="${i}">Quitar</button></li>`}).join('');
- $('enviar').href=wa(mensaje());if(sec)ver()}
-function ver(){const p=P(act);if(!p)return;const w=p.agua&&agua;
+ flota();if(sec)ver()}
+// Botón que gira y acompaña toda la página: lleva a cargar los metros y, ahí mismo, a pedir precio
+let caras='';function flota(){const en=!$('charla-v').hidden,F=$('flo'),t=en?['Quiero mi precio','Ya elegí','Tengo mis metros','Pasame precio']:['¿Ya elegiste?','Cargá tus metros','Te paso precio','Tocá acá'];
+ F.href=en?wa(mensaje()):'#charla';en?F.target='_blank':F.removeAttribute('target');F.setAttribute('aria-label',en?'Quiero mi precio':'¿Ya elegiste? Cargá tus metros y te paso precio');
+ if(caras!==t[0]){caras=t[0];F.firstChild.innerHTML=t.map(x=>`<i>${x}</i>`).join('')}}
+const yt=u=>(String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:.*&)?v=))([\w-]{11})(?![\w-])/)||[])[1]||'';
+function ver(){const p=P(act);if(!p)return;const vi=yt(D.videos?.[p.id]);$('dvid').hidden=!vi;if(vi)$('dvid').href='https://www.youtube.com/watch?v='+vi;if(document.activeElement!==$('vurl'))$('vurl').value=D.videos?.[p.id]||'';const w=p.agua&&agua;
  $('dimg').src=src(w?p.agua:p.id);$('dimg').alt=w?'Pileta terminada con '+p.full:p.full;$('gira').className=(w?'':'cuad')+(/^(eq|gv)/.test(p.id)?' ent':'');giro(-18,8);
  $('dn').textContent=p.n;$('dd').textContent=p.d+(w?' Imagen ilustrativa.':'');$('dadd').textContent=st.sel.includes(p.id)?'♥ Te gusta':'Me gusta';$('dadd').setAttribute('aria-pressed',st.sel.includes(p.id));
  $('dwa').href=wa('¡Hola Anisa! Estuve viendo el folleto y quiero consultarte por: '+p.full);
@@ -148,7 +172,7 @@ function ruta(){const h=location.hash.slice(1);sec=SECCIONES.find(x=>'galeria-'+
  VISTAS.forEach(x=>$(x+'-v').hidden=x!==v);
  document.querySelectorAll('.dock a').forEach(a=>a.dataset.p===(sec?'galeria':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(sec){$('gt').textContent=sec.n;act='';agua=true;if(sec.id==='simil'&&st.tono==='todos')act='a12';mosaico();const s=SECCIONES[SECCIONES.indexOf(sec)+1];$('gsig').href=s?'#galeria-'+s.id:'#consejos';$('gsig').firstChild.textContent=s?s.n:'Consejos para elegir'}
- scrollTo(0,0);pedir()}
+ flota();$('vok').textContent='';scrollTo(0,0);pedir()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.t){st.tono=d.t;save();mosaico()}else if(d.f){act=d.f;ver();if(innerWidth<900)$('esc').scrollIntoView({behavior:quieto?'auto':'smooth'})}else if('a' in d){agua=!!d.a;ver()}else if(d.q)tog(d.q);
  else if(b.id==='dadd')tog(act);else if(b.id==='dprev')mover(-1);else if(b.id==='dnext')mover(1)});
@@ -164,24 +188,33 @@ const pedir=()=>{if(!pend){pend=true;requestAnimationFrame(inclinar)}};addEventL
 addEventListener('keydown',e=>{if(sec&&e.key==='ArrowLeft')mover(-1);if(sec&&e.key==='ArrowRight')mover(1)});
 addEventListener('hashchange',ruta);pinta();ruta();
 // Datos de contacto: salen de productos.js y, dentro de Claude, los edita la persona dueña desde Charlemos
-const CAM=['whatsapp','web','instagram'];
+const CAM=['whatsapp','web','instagram','sala1','sala2'];
 const enlace=(t,ig)=>{t=String(t||'').trim();if(!t)return '';if(ig&&!/[/.]/.test(t.replace(/^@/,'')))return 'https://www.instagram.com/'+encodeURIComponent(t.replace(/^@/,''));if(ig&&!t.includes('/'))return 'https://www.instagram.com/'+encodeURIComponent(t.replace(/^@/,''));
  try{const u=new URL(/^https?:/i.test(t)?t:'https://'+t);return u.hostname.includes('.')?u.href.replace(/^http:/,'https:'):''}catch(e){return ''}};
-function contacto(){const w=enlace(D.web),i=enlace(D.instagram,true);
+function contacto(){const Z=[D.sala1,D.sala2].map(x=>String(x||'').trim()).filter(Boolean).map(x=>{const k=x.indexOf(':');return k<0?['',x]:[x.slice(0,k).trim(),x.slice(k+1).trim()]});
+ document.querySelectorAll('[data-salas]').forEach(q=>{q.hidden=!Z.length;q.firstChild.textContent=Z.length>1?'Dos showrooms':'Nuestro showroom';q.lastChild.innerHTML=Z.map(([c,d])=>`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d+(c?', '+c:'')+', Argentina')}"><b>${esc(c||d)}</b>${c?`<span>${esc(d)}</span>`:''}<u>Cómo llegar</u></a>`).join('')});
+ const w=enlace(D.web),i=enlace(D.instagram,true);
  $('red').innerHTML=[[w,'Nuestra página'],[i,'Instagram']].filter(x=>x[0]).map(([u,n])=>`<a class="btn" target="_blank" rel="noopener" href="${esc(u)}">${n}</a>`).join('');
  $('obra').hidden=!D.obra;$('falta').hidden=!!D.whatsapp.replace(/\D/g,'');pinta()}
 contacto();
-for(const [i,k] of [['largo','l'],['ancho','a'],['prof','p']]){$(i).value=st[k];$(i).addEventListener('input',e=>{st[k]=e.target.value;pinta()})}
+for(const [i,k] of [['mts','m'],['largo','l'],['ancho','a'],['prof','p']]){$(i).value=st[k];$(i).addEventListener('input',e=>{st[k]=e.target.value;pinta()})}
+$('nose').open=!!(st.l&&!st.m);
 let tocado=false,db=null;
+$('fv').addEventListener('submit',async e=>{e.preventDefault();const u=$('vurl').value.trim(),id=act;if(u&&!yt(u)){$('vok').textContent='Ese enlace no es de un video de YouTube.';return}
+ const n={obra:D.obra,videos:{...D.videos,[id]:u}};CAM.forEach(c=>n[c]=D[c]);$('vok').textContent='Guardando…';
+ try{await db.doc('ajustes/contacto').set(n);D=n;ver();$('vok').textContent=u?'Video guardado.':'Video quitado.'}catch(x){$('vok').textContent='No se pudo guardar. Probá de nuevo.'}});
+// En la página pública el video se ve sin salir del folleto; dentro de Claude se abre en YouTube
+$('dvid').addEventListener('click',e=>{if(window.anisaHost||window.claude)return;e.preventDefault();$('vid').lastChild.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${yt(D.videos[act])}?autoplay=1&playsinline=1&rel=0" title="Video del producto" allow="autoplay; fullscreen" allowfullscreen></iframe>`;$('vid').showModal()});
+$('vidx').addEventListener('click',()=>$('vid').close());$('vid').addEventListener('close',()=>$('vid').lastChild.innerHTML='');
 const llenar=()=>{if(tocado)return;CAM.forEach(c=>$('d-'+c).value=D[c]);$('d-obra').checked=D.obra};
 $('fd').addEventListener('input',()=>{tocado=true;$('dok').textContent=''});
-$('fd').addEventListener('submit',async e=>{e.preventDefault();const n={obra:$('d-obra').checked};CAM.forEach(c=>n[c]=$('d-'+c).value.trim());
+$('fd').addEventListener('submit',async e=>{e.preventDefault();const n={obra:$('d-obra').checked,videos:D.videos||{}};CAM.forEach(c=>n[c]=$('d-'+c).value.trim());
  const t=n.whatsapp.replace(/\D/g,'').length;if(n.whatsapp&&(t<10||t>13)){$('dok').textContent='Revisá el WhatsApp: tiene que llevar código de área y número, 10 dígitos.';return}
  if(n.web&&!enlace(n.web)){$('dok').textContent='Revisá la dirección de tu página. Ejemplo: www.tupagina.com.ar';return}
  $('dok').textContent='Guardando…';try{await db.doc('ajustes/contacto').set(n);tocado=false;D=n;contacto();$('dok').textContent='Guardado.'}catch(x){$('dok').textContent='No se pudo guardar. Probá de nuevo.'}});
 (async()=>{const H=window.anisaHost||window.claude;if(!H?.use)return;const [base,user]=await Promise.all([H.use('db'),H.use('user')]);if(!base)return;db=base;
  const duenio=(await user?.isOwner())??false;
- db.doc('ajustes/contacto').onSnapshot(q=>{const v=q.exists?q.data():{};D={...DATOS};CAM.forEach(c=>{if(typeof v[c]==='string')D[c]=v[c]});if(typeof v.obra==='boolean')D.obra=v.obra;contacto();llenar();if(duenio)$('due').hidden=false},()=>{})})().catch(()=>{});
+ db.doc('ajustes/contacto').onSnapshot(q=>{const v=q.exists?q.data():{};D={...DATOS};CAM.forEach(c=>{if(typeof v[c]==='string')D[c]=v[c]});if(typeof v.obra==='boolean')D.obra=v.obra;if(v.videos&&typeof v.videos==='object')D.videos={...DATOS.videos,...v.videos};if(duenio)$('fv').hidden=false;contacto();llenar();if(duenio)$('due').hidden=false},()=>{})})().catch(()=>{});
 }
 </script>
 </body>
