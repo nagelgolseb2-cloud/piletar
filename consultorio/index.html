@@ -738,7 +738,8 @@ function mRec(t){const r=recetaDe(t),ms=[...matsL()].sort((a,b)=>a.n.localeCompa
  $('#recmas').onclick=()=>{$('#recrows').insertAdjacentHTML('beforeend',fila(null));calc()};f.addEventListener('input',calc);f.addEventListener('change',calc);calc()}
 async function guardarCostos(c,ok){if(await guardar(()=>db.doc('interno/costos').set(c),ok)){S.costos=c;render();return true}return false}
 async function guardarGastos(g,ok){if(await guardar(()=>db.doc('interno/gastos').set(g),ok)){S.gastos=g;render();return true}return false}
-async function fijarCosto(pid,t){if(!isStaff()||!t?.id)return;const c=costoTrat(t);try{await db.doc('interno/tcost/'+t.id).set({pid,titulo:t.titulo,fecha:t.fecha,total:+t.total||0,costo:c.costo,items:c.items,cuando:Date.now()})}catch(e){console.error(e)}}
+async function fijarCosto(pid,t){if(!isStaff()||!t?.id||!S.got.costos)return; // sin los precios cargados no se guarda un costo en cero
+const c=costoTrat(t);try{await db.doc('interno/tcost/'+t.id).set({pid,titulo:t.titulo,fecha:t.fecha,total:+t.total||0,costo:c.costo,items:c.items,cuando:Date.now()})}catch(e){console.error(e)}}
 const numTxt=s=>{s=String(s||'').replace(/[^\d.,]/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');return +s||0};
 function vPlanilla(){
  let h=`<h1>Cobros</h1><div class="seg" role="tablist" aria-label="Sección de cobros"><button role="tab" data-a="cobsec" data-s="cuotas" aria-selected="${(S.cobsec||'cuotas')==='cuotas'}">Cuotas</button><button role="tab" data-a="cobsec" data-s="planilla" aria-selected="${S.cobsec==='planilla'}">Planilla</button></div>`;
@@ -1152,7 +1153,7 @@ const A={
  veraud:()=>{S.aud=[];render();cargarAudit()},
  exphist:async el=>{const pid=el.dataset.p,p=S.perfiles[pid]||{};const data=JSON.stringify({tipo:'Historia clínica odontológica',consultorio:cfg().nombre,exportado:new Date().toISOString(),paciente:p,turnos:turnosArr().filter(t=>t.p===pid),tratamientos:S.ptrat,pagos:S.ppagos},null,2);
   if(await bajar(`historia-${String(p.nombre||'paciente').replace(/[^\wáéíóúñ]+/gi,'-')}-${today()}.json`,data))audit('Exportó','Historia clínica',pid)},
- backup:async el=>{el.disabled=true;toast('Armando la copia…');const out={consultorio:cfg(),exportado:new Date().toISOString(),pacientes:S.perfiles,turnos:turnosArr(),historia:{}};
+ backup:async el=>{el.disabled=true;toast('Armando la copia…');const out={consultorio:cfg(),exportado:new Date().toISOString(),pacientes:S.perfiles,turnos:turnosArr(),historia:{},cuentas:{costos:S.costos||null,gastos:S.gastos||null,costoPorTratamiento:S.tcost||{}}};
   for(const pid of Object.keys(S.perfiles)){try{const[t,p]=await Promise.all([db.collection(`historia/${pid}/trat`).get(),db.collection(`historia/${pid}/pagos`).get()]);out.historia[pid]={tratamientos:docs(t),pagos:docs(p)}}catch(e){}}
   if(await bajar(`copia-consultorio-${today()}.json`,JSON.stringify(out,null,2)))audit('Exportó','Copia de seguridad completa','',Object.keys(S.perfiles).length+' pacientes');el.disabled=false},
  csv:async()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const lines=[['Fecha','Paciente','DNI','Tratamiento','Piezas','Detalle','Fotos','Total','Pagado','Saldo','Recargo por mora','Días de atraso','Cuotas','Cuotas pagas','Valor cuota','Próximo vencimiento'].map(q).join(';')];
