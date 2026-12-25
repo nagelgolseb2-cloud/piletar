@@ -23,3 +23,7 @@ Abrí `index.html` en el navegador, o publicala con GitHub Pages (Settings → P
 ## Estado
 
 Prototipo: los datos se guardan en el navegador de cada persona. Para usarla en serio falta un servidor con base de datos, ingreso con WhatsApp y el envío real de mensajes.
+
+## Colocadores
+
+`colocadores/` abre Tu Obra solo en el pedido de mano de obra, sin productos (vista `#colocadores` de `index.html`). Acepta `?a=Anisa&t=Símil Bali&m=71`: quién manda el enlace, material y m². El pedido va por WhatsApp al número de `REFWA`.

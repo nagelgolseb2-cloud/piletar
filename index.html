@@ -24,6 +24,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
+[data-solo] #nav,[data-solo] .fnav{display:none}[data-solo] header .logo{pointer-events:none}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 .band{padding-inline:max(4vw,16px)}
 .in{max-width:1240px;margin-inline:auto}
@@ -1069,7 +1070,27 @@ function vConsejos(){return `<div class="sub band"><div class="in"><h1>¿Por qu�
  <div class="row" style="margin-top:12px"><button data-ancla="g-simil">Símil Bali</button><button class="g" data-ancla="g-marmol" style="color:#fff;border-color:#fff8;background:transparent">Mármol travertino</button></div></div></div>
  <main class="band"><div class="in"><div id="g-simil">${guiaSimil()}</div><div id="g-marmol">${guia()}</div>
  <section class="c" style="margin-top:28px;background:var(--soft);border:0;gap:10px"><h3 style="margin:0">¿Ya sabés cuál querés?</h3><span class="m">Pedí precio a las casas de venta y presupuesto a colocadores de tu zona. Es gratis.</span><div class="row"><button data-go="cotizar">Pedir presupuesto de materiales</button><button class="g" data-go="colocacion">Presupuesto de colocación</button></div></section></div></main>`}
-const VIEWS={inicio:vInicio,consejos:vConsejos,porcelanatos:vPorc,'porcelanatos-catalogo':vPorcCat,construir:vConstruir,marmol:vMarmol,materiales:vMat,profesional:vPro,panel:vPanel,empresas:vEmp,privacidad:vPriv};
+// #colocadores: solo mano de obra, para clientes que ya compraron el material. Enlace: ?a=Anisa&t=Símil Bali&m=71#colocadores
+// El pedido llega por WhatsApp a quien mandó el enlace (REFWA) o, si no, al de Tu Obra (CFG.wa).
+const REFWA={anisa:'2265 44-0544'};
+const COLT=['Símil Bali','Piedra Bali','Venecitas','Mármol o travertino','Hidrocoat','Porcelanato','Otro trabajo'];
+function vColoc(){const u=new URLSearchParams(location.search),t=u.get('t')||'',m=parseFloat(String(u.get('m')||'').replace(',','.')),c=st.cli||{},q=REFWA[(st.src?.a||'').toLowerCase()]||CFG.wa;
+ return `<div class="sub band"><div class="in"><h1>Colocadores para tu obra</h1><p>¿Ya tenés el material? Contanos qué hay que colocar y dónde, y te buscamos un profesional de tu zona.</p></div></div>
+ <main class="band"><div class="in" style="max-width:720px">${q?`<form id="colf" class="c" style="gap:16px">
+  <label>¿Qué hay que colocar?<select name="t">${COLT.map(x=>`<option${x===t?' selected':''}>${x}</option>`).join('')}</select></label>
+  <label>Metros cuadrados aproximados<input name="m" inputmode="decimal" maxlength="7" placeholder="Ej.: 60" value="${m>0?String(m).replace('.',','):''}"></label>
+  <div class="row"><label style="flex:1 1 200px">Zona<select name="z" required><option value="">Elegí tu zona</option>${ZONAS.map(z=>`<option>${z}</option>`).join('')}</select></label><label style="flex:1 1 200px">Localidad o barrio<input name="l" maxlength="40" required value="${esc(c.loc||'')}"></label></div>
+  <label>¿Para cuándo?<select name="c">${CUANDO.map(x=>`<option>${x}</option>`).join('')}</select></label>
+  <label>Tu nombre<input name="n" maxlength="40" required autocomplete="name" value="${esc(c.n||'')}"></label>
+  <label>Algo más que debamos saber (opcional)<textarea name="d" rows="3" maxlength="300" placeholder="Ej.: la pileta es nueva, hay que sacar lo viejo…"></textarea></label>
+  <button style="min-height:54px;font-size:18px">Pedir un colocador</button>
+  <p class="note" style="margin:0">Se abre WhatsApp con tu pedido ya escrito: solo tocá enviar. Es gratis y sin compromiso. <a href="#privacidad">Privacidad</a></p></form>`:'<div class="empty">Todavía no estamos recibiendo pedidos por acá. Escribile a quien te pasó este enlace.</div>'}
+ <section style="margin-top:32px"><h2>Cómo sigue</h2><div class="steps"><div><h3>1. Mandás tu pedido</h3><p>Con el trabajo, los metros y la zona.</p></div><div><h3>2. Buscamos al colocador</h3><p>Le pasamos el trabajo a un profesional de tu zona.</p></div><div><h3>3. Te pasan su precio</h3><p>Lo hablás y decidís.</p></div></div></section></div></main>`}
+document.addEventListener('submit',e=>{if(e.target.id!=='colf')return;e.preventDefault();const f=new FormData(e.target),v=k=>String(f.get(k)||'').trim(),a=(st.src?.a||''),q=REFWA[a.toLowerCase()]||CFG.wa,m=parseFloat(v('m').replace(',','.'));
+ st.cli={...(st.cli||{}),n:v('n'),loc:v('l')};st.q.z=v('z');save();px('Lead');
+ const x='¡Hola'+(a?' '+a:'')+'! Necesito un colocador.\n• Colocación de '+(v('t')==='Otro trabajo'?'otro material':v('t').toLowerCase().replace('bali','Bali').replace('hidrocoat','Hidrocoat'))+(m>0?'\nMetros: '+num(m)+' m²':'')+'\nZona: '+v('z')+' ('+v('l')+')\nPara cuándo: '+v('c')+'\nNombre: '+v('n')+(v('d')?'\nDetalle: '+v('d'):'');
+ const w=waCli(q,x);if(!window.open(w,'_blank'))location.href=w});
+const VIEWS={inicio:vInicio,consejos:vConsejos,porcelanatos:vPorc,'porcelanatos-catalogo':vPorcCat,construir:vConstruir,marmol:vMarmol,materiales:vMat,profesional:vPro,panel:vPanel,empresas:vEmp,privacidad:vPriv,colocadores:vColoc};
 // Enlaces de cada anuncio: llevan a la pantalla justa con las opciones ya elegidas
 const ALIAS={pileta:['construir',()=>{st.q.t='h';st.q.rev='v'},'Tu pileta desde cero'],
  colocacion:['materiales',()=>{st.modo='col'},''],
@@ -1094,10 +1115,10 @@ function route(){const hh=location.hash.slice(1);if(OCULTAS.some(o=>hh==='tu-'+o
 function render(){
  const h=location.hash.slice(1),k=ALIAS[h]?ALIAS[h][0]:VIEWS[h]?h:'inicio';
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+k));
- const PM=['porcelanatos','porcelanatos-catalogo'];if(PM.includes(k))st.marca='por';else if(k!=='panel'&&k!=='privacidad')st.marca='pil';const mp=st.marca==='por';document.documentElement.dataset.marca=mp?'por':'pil';
- const sol=solDe(k);document.title='Tu Obra · '+(sol==='casa'?'Porcelanatos':SOLN[sol]||'Todo para tu obra');
+ document.documentElement.toggleAttribute('data-solo',k==='colocadores');const PM=['porcelanatos','porcelanatos-catalogo'];if(PM.includes(k))st.marca='por';else if(k!=='panel'&&k!=='privacidad')st.marca='pil';const mp=st.marca==='por';document.documentElement.dataset.marca=mp?'por':'pil';
+ const sol=solDe(k);document.title='Tu Obra · '+(k==='colocadores'?'Colocadores':sol==='casa'?'Porcelanatos':SOLN[sol]||'Todo para tu obra');
  const cli=CLI.includes(k)&&!proOn();if(cli){const N=promosAct().filter(p=>!(st.pvis||[]).includes(p.id));if(N.length){st.pvis=[...(st.pvis||[]),...N.map(p=>p.id)];save();setTimeout(()=>{sonar('Nueva promoción: '+N[0].tit);toast('🔔 Nueva promoción: '+N[0].tit)},300)}}
- $('view').innerHTML=(cli?solapas(sol)+promoStrip(sol):'')+(st.src?.s==='personal'&&st.src.a&&!['panel','profesional','empresas'].includes(k)?`<div class="atiende">👋 Te atiende ${esc(st.src.a)}. Pedí tu presupuesto acá y te respondemos.</div>`:'')+(proOn()&&['materiales','construir','marmol'].includes(k)?vBloq():VIEWS[k]());
+ $('view').innerHTML=(cli?solapas(sol)+promoStrip(sol):'')+(st.src?.s==='personal'&&st.src.a&&!['panel','profesional','empresas','colocadores'].includes(k)?`<div class="atiende">👋 Te atiende ${esc(st.src.a)}. Pedí tu presupuesto acá y te respondemos.</div>`:'')+(proOn()&&['materiales','construir','marmol'].includes(k)?vBloq():VIEWS[k]());
  $('lpro').textContent=proOn()?'Mi panel profesional':'Soy profesional';
  if(k==='materiales')st.cot.forEach(c=>{if(c.est!=='env')c.vis=1});
  $('nc').textContent=st.cot.filter(c=>c.est==='resp'&&!c.vis).length||'';
