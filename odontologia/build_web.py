@@ -33,7 +33,7 @@ rep('<meta name="viewport" content="width=device-width,initial-scale=1">',
     '<meta name="apple-mobile-web-app-title" content="Consultorio">')
 rep('<div id="modal"></div>\n<script>',
     '<div id="modal"></div>\n<script src="config.js"></script>\n<script src="supabase.js"></script>\n'
-    '<script src="qrcode.js"></script>\n<script src="supa.js"></script>\n<script>')
+    '<script src="qrcode.js"></script>\n<script src="supa.js"></script>\n<script src="ocr.js" defer></script>\n<script>')
 
 # 1b. en la versión real cada uno ve solo lo suyo: sin el selector Odontóloga / Paciente
 rep("const role=()=>isStaff()&&S.role!=='pac'?'od':'pac';", "const role=()=>isStaff()?'od':'pac';")
@@ -100,7 +100,7 @@ rep("</style>", """#login{position:fixed;inset:0;z-index:100;background:var(--bg
 </style>""")
 
 WEB = s  # versión web con los datos de Natalia
-COMUNES = ['supa.js', 'supabase.js', 'qrcode.js', 'sw.js', 'supabase.sql', 'titular.sql', 'push.sql', 'avisar.ts']
+COMUNES = ['supa.js', 'supabase.js', 'qrcode.js', 'sw.js', 'supabase.sql', 'titular.sql', 'push.sql', 'avisar.ts', 'ocr.js']
 
 def generar(c):
     """c: datos del cliente (ver clientes/ejemplo.json)."""
@@ -118,6 +118,7 @@ def generar(c):
     if destino != raiz / 'consultorio':
         for f in COMUNES + ['icono-180.png', 'icono-192.png', 'icono-512.png']:
             shutil.copy(raiz / 'consultorio' / f, destino / f)
+        shutil.copytree(raiz / 'consultorio' / 'ocr', destino / 'ocr', dirs_exist_ok=True)
         g = (raiz / 'consultorio' / 'GUIA.md').read_text(encoding='utf-8').replace('Natalia', c['titular'].split()[0]).replace('/piletar/consultorio/', '/piletar/' + c['carpeta'] + '/')
         (destino / 'GUIA.md').write_text(g, encoding='utf-8')
     (destino / 'config.js').write_text(
