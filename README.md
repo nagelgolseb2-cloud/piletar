@@ -16,6 +16,10 @@ El cliente elige los productos, carga las medidas y pide presupuesto a casas de 
 
 En `anisa/` está el folleto interactivo de Anisa: galería de fotos por producto, consejos y contacto por WhatsApp. No depende de Tu Obra. Los productos y el teléfono se cambian en `anisa/productos.js`. Publicado, queda en `/anisa/`.
 
+## Grupo A
+
+En `grupoa/` está el folleto interactivo de productos de Grupo A, independiente del de Anisa. Los productos, el WhatsApp y la dirección pública se cambian en `grupoa/productos.js`. `grupoa/p/<id>.html` es el enlace para mandar un producto suelto, con su foto en la vista previa.
+
 ## Cómo verla
 
 Abrí `index.html` en el navegador, o publicala con GitHub Pages (Settings → Pages → rama `main`, carpeta raíz).
