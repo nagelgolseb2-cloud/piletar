@@ -254,8 +254,10 @@ const fx=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d
 const blob=id=>window.__blob(id);
 const today=()=>ymd(new Date());
 const ESTADOS={reservado:'Falta la seña',sena:'Seña enviada',confirmado:'Confirmado',atendido:'Atendido',ausente:'No vino'};
-const MOTIVOS=['Primera consulta','Control','Limpieza','Dolor o urgencia','Arreglo','Ortodoncia','Continuar tratamiento','Otro'];
-const motivos=()=>{const m=S.cfg?.motivos;return Array.isArray(m)&&m.length?m:MOTIVOS};
+const MOTIVOS=['Primera consulta','Control','Limpieza','Dolor o urgencia','Restauración','Ortodoncia','Continuar tratamiento','Otro'];
+/* "Arreglo" pasó a llamarse "Restauración": lo guardado con el nombre viejo se muestra con el nuevo */
+const motTxt=m=>/^\s*arreglos?\s*$/i.test(m||'')?'Restauración':(m||'');
+const motivos=()=>{const m=S.cfg?.motivos;return Array.isArray(m)&&m.length?[...new Set(m.map(motTxt))]:MOTIVOS};
 const TRATS=['Consulta y diagnóstico','Limpieza','Arreglo (restauración)','Tratamiento de conducto','Extracción','Ortodoncia','Implante','Prótesis','Blanqueamiento','Control','Otro'];
 const MEDIOS=['Transferencia','Efectivo','Mercado Pago','Tarjeta de débito','Tarjeta de crédito'];
 const ENF=['Diabetes','Hipertensión','Problemas cardíacos','Toma anticoagulantes','Asma','Embarazo','Fuma','Sangrado al cepillarse'];
@@ -480,7 +482,7 @@ function vPacTurno(){
 const minSol=()=>{const d=new Date();d.setDate(d.getDate()+(+cfg().antic||10));return ymd(d)};
 const SOLEST={pendiente:['Esperando respuesta','sena'],aceptada:['Aceptada','atendido'],rechazada:['No se pudo','ausente']};
 function misSolicitudes(){const ls=[...(S.me?.sol||[])].reverse();if(!ls.length)return '';
- return `<h2>Tus pedidos de turno</h2>`+ls.slice(0,5).map(x=>`<div class="card"><div class="row"><h3 class="grow">${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</h3><span class="chip ${SOLEST[x.estado]?.[1]||''}">${SOLEST[x.estado]?.[0]||esc(x.estado)}</span></div><p class="sm mute">${esc(x.motivo||'')}${x.nota?' · '+esc(x.nota):''}${x.resp?' · Respuesta: '+esc(x.resp):''}</p>${x.estado==='pendiente'?`<button class="btn s del" data-a="solcancel" data-id="${esc(x.id)}">Retirar pedido</button>`:''}</div>`).join('');}
+ return `<h2>Tus pedidos de turno</h2>`+ls.slice(0,5).map(x=>`<div class="card"><div class="row"><h3 class="grow">${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</h3><span class="chip ${SOLEST[x.estado]?.[1]||''}">${SOLEST[x.estado]?.[0]||esc(x.estado)}</span></div><p class="sm mute">${esc(motTxt(x.motivo))}${x.nota?' · '+esc(x.nota):''}${x.resp?' · Respuesta: '+esc(x.resp):''}</p>${x.estado==='pendiente'?`<button class="btn s del" data-a="solcancel" data-id="${esc(x.id)}">Retirar pedido</button>`:''}</div>`).join('');}
 function solicitudBox(){
  const pend=(S.me?.sol||[]).find(x=>x.estado==='pendiente'),dr=S.draft.sol||{},c=cfg();
  let h=`<h2>¿Necesitás un día y horario en particular?</h2>`;
@@ -563,7 +565,7 @@ function vAgenda(){
  const hoyT=all.filter(t=>t.fecha===hoy&&t.estado!=='ausente');
  h+=`<div class="kpi"><div><span>Turnos hoy</span><b>${hoyT.length}</b></div><div><span>Señas a revisar</span><b style="color:var(--acc2)">${senas.length}</b></div><div><span>Pagos informados</span><b>${avisos.length}</b></div><div><span>Falta cargar tratamiento</span><b>${sinT.length}</b></div></div>`;
  if(senas.length)h+=`<h2>Señas a revisar</h2>`+senas.map(t=>turnoRow(t,1)).join('');
- if(sols.length)h+=`<h2>Pedidos de turno</h2>`+sols.map(({pid,x})=>{const oc=S.turnos[idTurno(x.fecha,x.hora)];return `<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))}</h3><span class="chip sena">Pide turno</span></div><p style="margin:4px 0"><b>${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</b> · ${esc(x.motivo||'')}</p>${x.nota?`<p class="sm mute">Alternativa: ${esc(x.nota)}</p>`:''}${oc?`<p class="alert sm">Ese horario ya lo tiene ${esc(nombre(oc.p))}.</p>`:''}<div class="row"><button class="btn s" data-a="solok" data-p="${esc(pid)}" data-id="${esc(x.id)}" ${oc?'disabled':''}>Dar este turno</button><button class="btn s del" data-a="solno" data-p="${esc(pid)}" data-id="${esc(x.id)}">Rechazar o proponer otro</button></div></div>`}).join('');
+ if(sols.length)h+=`<h2>Pedidos de turno</h2>`+sols.map(({pid,x})=>{const oc=S.turnos[idTurno(x.fecha,x.hora)];return `<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))}</h3><span class="chip sena">Pide turno</span></div><p style="margin:4px 0"><b>${esc(fLarga(x.fecha))} · ${esc(x.hora)} hs</b> · ${esc(motTxt(x.motivo))}</p>${x.nota?`<p class="sm mute">Alternativa: ${esc(x.nota)}</p>`:''}${oc?`<p class="alert sm">Ese horario ya lo tiene ${esc(nombre(oc.p))}.</p>`:''}<div class="row"><button class="btn s" data-a="solok" data-p="${esc(pid)}" data-id="${esc(x.id)}" ${oc?'disabled':''}>Dar este turno</button><button class="btn s del" data-a="solno" data-p="${esc(pid)}" data-id="${esc(x.id)}">Rechazar o proponer otro</button></div></div>`}).join('');
  const cons=Object.entries(S.perfiles).filter(([,p])=>msgPend(p));
  if(cons.length)h+=`<div class="card pend"><div class="row"><h3 class="grow">💬 ${cons.length} consulta${cons.length>1?'s':''} a responder</h3><button class="btn s" data-a="tab" data-t="consultas">Ver</button></div></div>`;
  if(cons.length)h+=`<h2>Consultas sin responder</h2>`+cons.map(([pid,p])=>{const m=p.msgs.filter(x=>x.de==='pac').pop();return `<div class="card pend"><div class="row"><h3 class="grow">${esc(nombre(pid))}</h3><span class="chip sena">Ya recibió la respuesta automática</span></div><p>${esc(m.txt)}</p><button class="btn s" data-a="verpac" data-p="${esc(pid)}">Responder</button></div>`}).join('');
@@ -959,7 +961,7 @@ function presList(ls,od,pid){if(!ls.length)return '';
  return `<h2>Presupuestos</h2>`+ls.map(x=>`<div class="card"><div class="row"><h3 class="grow">${esc(x.items.map(i=>i.d).join(' + '))}</h3><b>${money(x.total)}</b></div>
  <p class="sm mute">${esc(fCorta(x.fecha))} · válido hasta ${esc(fCorta(presVence(x)))}${x.cuotas>0?` · ${x.anticipo?'anticipo '+money(x.anticipo)+' + ':''}${x.cuotas} cuotas de ${money(presCuota(x))}`:' · contado'}${x.estado==='aceptado'?' · <b style="color:var(--ok)">Aceptado</b>':x.estado==='rechazado'?' · No aceptado':''}</p>
  <div class="row"><button class="btn s alt" data-a="presver" data-id="${esc(x.id)}" data-p="${esc(pid||'')}">Ver y enviar</button><button class="btn s line" data-a="presimg" data-id="${esc(x.id)}" data-p="${esc(pid||'')}">Descargar imagen</button></div></div>`).join('');}
-function presRow(i){return `<div class="pit f2" style="grid-template-columns:minmax(0,1fr) 130px 44px;gap:8px;align-items:end"><div><label>Tratamiento</label><input name="pd" list="tlist2" value="${esc(i.d||'')}" required placeholder="Ej.: Arreglo pieza 16"></div><div><label>Precio</label><input name="pp" type="number" min="0" step="100" value="${esc(i.p??'')}" required></div><button type="button" class="x" data-a="presdel" aria-label="Quitar">×</button></div>`}
+function presRow(i){return `<div class="pit f2" style="grid-template-columns:minmax(0,1fr) 130px 44px;gap:8px;align-items:end"><div><label>Tratamiento</label><input name="pd" list="tlist2" value="${esc(i.d||'')}" required placeholder="Ej.: Restauración pieza 16"></div><div><label>Precio</label><input name="pp" type="number" min="0" step="100" value="${esc(i.p??'')}" required></div><button type="button" class="x" data-a="presdel" aria-label="Quitar">×</button></div>`}
 function presCalc(){const f=$('#modal form[data-form=pres]');if(!f)return;const tot=[...f.querySelectorAll('input[name=pp]')].reduce((a,x)=>a+num(x.value),0),an=num(f.anticipo.value),n=+f.cuotas.value;$('#ptot').textContent=`Total ${money(tot)}`+(n?` · ${n} cuota${n>1?'s':''} de ${money(Math.ceil(Math.max(0,tot-an)/n))}`:'')}
 function mPres(pid){
  modal('Nuevo presupuesto',`<p class="mute" style="margin:0">${esc(nombre(pid))}</p><form data-form="pres" data-p="${esc(pid)}"><datalist id="tlist2">${TRATS.map(x=>`<option value="${x}">`).join('')}</datalist>
@@ -1159,7 +1161,7 @@ const A={
   const id=idTurno(x.fecha,x.hora),ref=db.doc('turnos/'+id);
   const ok=await guardar(async()=>{const l=await ref.acquire({holder:S.uid,ttlMs:8000});if(!l.acquired)throw new Error('Ese horario se está ocupando. Probá de nuevo.');
    const sn=await ref.get();if(sn.exists&&sn.data()?.p)throw new Error('Ese horario ya está ocupado. Rechazá el pedido y proponé otro.');
-   await ref.set({p:pid,fecha:x.fecha,hora:x.hora,motivo:x.motivo||'Consulta',estado:cfg().sena>0?'reservado':'confirmado',creado:Date.now(),por:S.uid,sol:x.id});
+   await ref.set({p:pid,fecha:x.fecha,hora:x.hora,motivo:motTxt(x.motivo)||'Consulta',estado:cfg().sena>0?'reservado':'confirmado',creado:Date.now(),por:S.uid,sol:x.id});
    await db.doc('pacientes/'+pid).update({sol:(S.perfiles[pid].sol||[]).map(y=>y.id===x.id?{...y,estado:'aceptada',resp:''}:y)})},'Turno dado: el paciente recibe el aviso');
   if(ok)audit('Aceptó','Pedido de turno',pid,`${fCorta(x.fecha)} ${x.hora}`);else el.disabled=false},
  solno:el=>{const pid=el.dataset.p,id=el.dataset.id;modal('Responder pedido',`<form data-form="solno" data-p="${esc(pid)}" data-id="${esc(id)}"><label for="sr">Mensaje para el paciente (opcional)</label><input id="sr" name="resp" placeholder="Ej.: ese día no atiendo, te puedo dar el jueves a las 10"><div class="row" style="margin-top:12px"><button class="btn del" type="submit">Rechazar pedido</button></div></form>`)},
@@ -1440,7 +1442,7 @@ async function boot(hot){
  let firstT=true;
  db.collection('clinica/config/dias').onSnapshot(q=>{const m={};for(const d of q.docs)m[d.id]=d.data();for(const f in diaT)if(S.dias[f])m[f]=S.dias[f];S.dias=m;if(S.redrawPick&&$('#mpk'))S.redrawPick();render()},onErr);
  db.collection('turnos').onSnapshot(q=>{
-  const prev=S.turnos;S.turnos={};for(const d of q.docs){const x=d.data();if(x?.p&&x.fecha)S.turnos[d.id]=x}
+  const prev=S.turnos;S.turnos={};for(const d of q.docs){const x=d.data();if(x?.p&&x.fecha)S.turnos[d.id]={...x,motivo:motTxt(x.motivo)}}
   if(!firstT){for(const ch of q.docChanges()){const t={id:ch.doc.id,...ch.doc.data()},was=prev[t.id];if(!t.p||!t.fecha)continue;
    if(role()==='od'&&t.por!==S.uid){if(ch.type==='added')alarma('Nuevo turno',`${nombre(t.p)} · ${fCorta(t.fecha)} ${t.hora}`);else if(ch.type==='modified'&&t.estado==='sena'&&was?.estado!=='sena')alarma('Llegó una seña',`${nombre(t.p)} subió el comprobante`);else if(ch.type==='removed'&&was&&activo(was))toast(`${nombre(t.p)} canceló su turno del ${fCorta(t.fecha)} ${t.hora}`)}
    if(t.p===S.uid&&role()==='pac'&&ch.type==='modified'&&was&&was.estado!==t.estado){if(t.estado==='confirmado')alarma('Turno confirmado',`${fLarga(t.fecha)} a las ${t.hora}`);if(t.estado==='reservado'&&was.estado==='sena')alarma('Revisá tu seña','La odontóloga no pudo verificar el comprobante')}
