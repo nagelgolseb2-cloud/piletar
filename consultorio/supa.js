@@ -68,7 +68,12 @@ async function leerCol(c,f){const out=[],T=1000;
   if(f)q=q.filter('data->>'+f[0],{'>=':'gte','>':'gt','<=':'lte','<':'lt','==':'eq'}[f[1]]||'eq',f[2]);
   if(c==='turnos')q=q.gte('path',desdeTurnos());
   const{data,error}=await q.order('path').range(i,i+T-1);if(error)throw err(error);out.push(...(data||[]));if(!data||data.length<T)break}
- return out.map(r=>snap(r.path,r.data))}
+ const l=out.map(r=>snap(r.path,r.data));
+ if(c==='turnos'){const ya=new Set(l.map(d=>d.id));for(const id of await ocupados()||[])if(!ya.has(id))l.push(snap('turnos/'+id,{ocupado:1}))}
+ return l}
+/* Un paciente solo puede leer sus propios turnos. De los demás recibe nada más que el horario tomado ("2027-01-15_1000"),
+   sin nombre, motivo ni estado. Da null si en Supabase todavía no se corrió turnos-privados.sql. */
+async function ocupados(){const{data,error}=await sb.rpc('turnos_ocupados');if(error){if(error.code==='PGRST202')return null;throw err(error)}return data||[]}
 const subs=new Set();let canal=null,tic=null;const sucios=new Set();
 function avisar(path){for(const s of subs)if(s.match(path))sucios.add(s);clearTimeout(tic);tic=setTimeout(()=>{const l=[...sucios];sucios.clear();l.forEach(s=>s.run())},120)}
 function realtime(){if(canal)return;canal=sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},m=>{const p=m.new?.path||m.old?.path;if(p)avisar(p)}).subscribe(st=>{if(st==='SUBSCRIBED')subs.forEach(s=>s.run())})}
@@ -91,7 +96,7 @@ function col(c,f){
   onSnapshot:(next,onErr)=>{let ant=null;return sub(x=>padre(x)===c,()=>leerCol(c,f),ds=>{const now={},ch=[];for(const d of ds){const j=JSON.stringify(d.data());now[d.id]=j;if(!ant||!(d.id in ant))ch.push({type:'added',doc:d});else if(ant[d.id]!==j)ch.push({type:'modified',doc:d})}
    if(ant)for(const k in ant)if(!(k in now)){const v=JSON.parse(ant[k]);ch.push({type:'removed',doc:{id:k,exists:false,data:()=>v}})}
    const cambio=!ant||ch.length;ant=now;if(cambio)next({docs:ds,size:ds.length,empty:!ds.length,docChanges:()=>ch,metadata:meta})},onErr)}}}
-const db={doc,collection:c=>col(c)};
+const db={doc,collection:c=>col(c),ocupados};
 
 /* ---------- usuario ---------- */
 let rolP=null;const rol=()=>rolP||(rolP=sb.rpc('mi_rol').then(r=>r.data||null,()=>null));

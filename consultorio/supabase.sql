@@ -62,7 +62,7 @@ insert into public.staff(uid, rol)
 create or replace function public.puede_leer(p text) returns boolean
 language sql stable as $$
   select public.is_staff()
-    or split_part(p, '/', 1) in ('clinica', 'turnos')
+    or split_part(p, '/', 1) = 'clinica'
     or (split_part(p, '/', 1) in ('pacientes', 'historia') and split_part(p, '/', 2) = auth.uid()::text);
 $$;
 
@@ -82,7 +82,8 @@ drop policy if exists docs_leer on public.docs;
 drop policy if exists docs_crear on public.docs;
 drop policy if exists docs_cambiar on public.docs;
 drop policy if exists docs_borrar on public.docs;
-create policy docs_leer on public.docs for select to authenticated using (public.puede_leer(path));
+create policy docs_leer on public.docs for select to authenticated
+  using (public.puede_leer(path) or (path ~ '^turnos/' and data->>'p' = auth.uid()::text));
 create policy docs_crear on public.docs for insert to authenticated
   with check (public.is_staff() or public.paciente_puede_escribir(path, data));
 create policy docs_cambiar on public.docs for update to authenticated
@@ -109,6 +110,16 @@ begin
     on conflict (path) do update set until = excluded.until where leases.holder = excluded.holder;
   return found;
 end $$;
+
+-- horarios ya tomados, para que nadie los elija: solo día y hora, nunca de quién son, el motivo ni el estado
+create or replace function public.turnos_ocupados() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when auth.uid() is null then '[]'::jsonb else coalesce(jsonb_agg(split_part(path, '/', 2)), '[]'::jsonb) end
+  from docs where parent = 'turnos' and data->>'p' is not null
+    and data->>'fecha' >= ((now() at time zone 'America/Argentina/Buenos_Aires')::date)::text;
+$$;
+revoke execute on function public.turnos_ocupados() from public, anon;
+grant execute on function public.turnos_ocupados() to authenticated;
 
 -- espacio usado por las imágenes (solo para el consultorio)
 create or replace function public.espacio() returns bigint
