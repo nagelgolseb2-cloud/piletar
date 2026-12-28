@@ -361,16 +361,17 @@ function slotsDe(f){
  return out;
 }
 const idTurno=(f,h)=>f+'_'+h.replace(':','');
-const libre=(f,h)=>!S.turnos[idTurno(f,h)]&&at(f,h)>Date.now()+30*60e3;
+/* S.ocup: horarios tomados por otras personas. Al paciente le llega solo el horario, nunca de quién es */
+const libre=(f,h)=>!S.turnos[idTurno(f,h)]&&!S.ocup?.[idTurno(f,h)]&&at(f,h)>Date.now()+30*60e3;
 function proxDias(n=28){const out=[],d=new Date();d.setHours(0,0,0,0);for(let i=0;i<n;i++){const f=ymd(d);const s=slotsDe(f);if(s.length)out.push({f,libres:s.filter(h=>libre(f,h)).length});d.setDate(d.getDate()+1)}return out}
 
 function picker(ctx){
- const dias=proxDias();const p=S.pick;
- if(!p.f||!dias.some(d=>d.f===p.f))p.f=(dias.find(d=>d.libres)||{}).f;
- if(!dias.length)return '<p class="note">El consultorio todavía no tiene días de atención cargados.</p>';
- const hs=p.f?slotsDe(p.f):[];
- return `<div class="days" role="group" aria-label="Elegí el día">${dias.map(d=>{const x=at(d.f);return `<button data-a="pday" data-f="${d.f}" aria-pressed="${d.f===p.f}" ${d.libres?'':'disabled'}>${DIAS[x.getDay()].slice(0,3)}<b>${x.getDate()}</b>${MESES[x.getMonth()].slice(0,3)}</button>`}).join('')}</div>
- ${p.f?`<p class="sm mute">${esc(fLarga(p.f))} · tocá un horario</p><div class="slots">${hs.map(h=>`<button data-a="phora" data-h="${h}" aria-pressed="${p.h===h&&p.hf===p.f}" ${libre(p.f,h)?'':'disabled'}>${h}</button>`).join('')}</div>`:''}
+ const todos=proxDias(),dias=todos.filter(d=>d.libres);const p=S.pick;
+ if(!p.f||!dias.some(d=>d.f===p.f))p.f=dias[0]?.f;
+ if(!dias.length)return `<p class="note">${todos.length?'Por ahora no quedan horarios libres.':'El consultorio todavía no tiene días de atención cargados.'}</p>`;
+ const hs=p.f?slotsDe(p.f).filter(h=>libre(p.f,h)):[];if(p.h&&p.hf===p.f&&!hs.includes(p.h))p.h=null;
+ return `<div class="days" role="group" aria-label="Elegí el día">${dias.map(d=>{const x=at(d.f);return `<button data-a="pday" data-f="${d.f}" aria-pressed="${d.f===p.f}">${DIAS[x.getDay()].slice(0,3)}<b>${x.getDate()}</b>${MESES[x.getMonth()].slice(0,3)}</button>`}).join('')}</div>
+ ${p.f?`<p class="sm mute">${esc(fLarga(p.f))} · tocá un horario</p><div class="slots">${hs.map(h=>`<button data-a="phora" data-h="${h}" aria-pressed="${p.h===h&&p.hf===p.f}">${h}</button>`).join('')}</div>`:''}
  ${p.h&&p.hf===p.f?`<div class="card" style="margin-top:14px"><h3>${esc(fLarga(p.f))} a las ${p.h}</h3>
   <label for="pmot">Motivo</label><select id="pmot"><option value="" ${p.m?'':'selected'} disabled>Elegí el motivo de la consulta</option>${motivos().map(m=>`<option ${p.m===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
   ${ctx.pac&&cfg().sena>0?`<p class="sm mute" style="margin-top:10px">Para confirmar el turno se pide una seña de <b>${money(cfg().sena)}</b>. Después de reservar te mostramos los datos para transferir y subís el comprobante.</p>`:''}
@@ -1224,7 +1225,7 @@ const A={
   if(pac&&misActivos().length>=MAXT)return toast(`Ya tenés ${MAXT} turnos pedidos. Cancelá uno para sacar otro.`);
   el.disabled=true;const id=idTurno(f,h),ref=db.doc('turnos/'+id);
   const ok=await guardar(async()=>{const l=await ref.acquire({holder:S.uid,ttlMs:8000});if(!l.acquired)throw new Error('Alguien está tomando ese horario. Elegí otro.');
-   const s=await ref.get();if(s.exists&&s.data()?.p)throw new Error('Ese horario se acaba de ocupar. Elegí otro.');
+   const s=await ref.get();if((s.exists&&s.data()?.p)||(pac&&(await db.ocupados?.())?.includes(id))){(S.ocup=S.ocup||{})[id]=1;throw new Error('Ese horario se acaba de ocupar. Elegí otro.')}
    await ref.set({p,fecha:f,hora:h,motivo:mot,estado:pac&&cfg().sena>0?'reservado':'confirmado',creado:Date.now(),por:S.uid})});
   if(ok){S.pick={};close();toast(pac?'¡Turno reservado!':'Turno dado a '+nombre(p));if(pac)S.tab='inicio';render()}else{el.disabled=false;render()}
  },
@@ -1445,6 +1446,7 @@ async function boot(hot){
    if(role()==='od'&&t.por!==S.uid){if(ch.type==='added')alarma('Nuevo turno',`${nombre(t.p)} · ${fCorta(t.fecha)} ${t.hora}`);else if(ch.type==='modified'&&t.estado==='sena'&&was?.estado!=='sena')alarma('Llegó una seña',`${nombre(t.p)} subió el comprobante`);else if(ch.type==='removed'&&was&&activo(was))toast(`${nombre(t.p)} canceló su turno del ${fCorta(t.fecha)} ${t.hora}`)}
    if(t.p===S.uid&&role()==='pac'&&ch.type==='modified'&&was&&was.estado!==t.estado){if(t.estado==='confirmado')alarma('Turno confirmado',`${fLarga(t.fecha)} a las ${t.hora}`);if(t.estado==='reservado'&&was.estado==='sena')alarma('Revisá tu seña','La odontóloga no pudo verificar el comprobante')}
    if(t.p===S.uid&&role()==='pac'&&ch.type==='removed'&&was&&was.por!==S.uid&&activo(was))alarma('Turno cancelado','El consultorio canceló tu turno del '+fCorta(was.fecha))}}
+  S.ocup={};for(const d of q.docs)if(d.data()?.ocupado)S.ocup[d.id]=1;
   if(!q.metadata.fromCache)firstT=false;S.got.turnos=1;
   if(S.redrawPick&&$('#mpk'))S.redrawPick();render();recordar()},e=>{S.got.turnos=1;onErr(e);render()});
  if(S.uid){
