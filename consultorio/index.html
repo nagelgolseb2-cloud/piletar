@@ -55,7 +55,7 @@ header{background:var(--br);color:#fff;position:sticky;top:0;z-index:20}
 .chip.mot{display:inline-flex;align-items:center;gap:4px;font-size:15px;padding:6px 6px 6px 12px}.chip.mot button{border:0;background:rgba(0,0,0,.08);color:inherit;border-radius:50%;width:28px;height:28px;font-size:18px;cursor:pointer;line-height:1}
 .agw{margin:6px 0 18px}.agb{width:100%;display:flex;align-items:center;gap:12px;border:0;cursor:pointer;text-align:left;color:#fff;font:inherit;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,#5b5ff0,#3b3fd8);box-shadow:0 6px 0 #2a2da3,0 10px 18px rgba(40,40,120,.3);position:relative}
 .agb:active{transform:translateY(4px);box-shadow:0 2px 0 #2a2da3}.agb .b3t{flex:1}.agb .b3t b{display:block;font-size:20px}.agb .b3t small{opacity:.9;font-size:14px}.agb .b3i{width:44px;height:44px;border-radius:12px;background:rgb(255 255 255/.18);display:grid;place-items:center}.agb .b3i svg{width:26px;height:26px}.agb .b3c{font-size:20px}
-.agb.ab{background:linear-gradient(180deg,#ff8a6e,#ff6a4d);box-shadow:0 6px 0 #c94a30,0 10px 18px rgba(160,60,30,.3)}.agb.ab:active{box-shadow:0 2px 0 #c94a30}
+.agb.ab{background:linear-gradient(180deg,#ff8a6e,#ff6a4d);box-shadow:0 6px 0 #c94a30,0 10px 18px rgba(160,60,30,.3)}.agb.ab:active{box-shadow:0 2px 0 #c94a30}.agb.dt{background:linear-gradient(180deg,#1f9d83,#147a65);box-shadow:0 6px 0 #0d5545,0 10px 18px rgba(15,90,70,.3)}.agb.dt:active{box-shadow:0 2px 0 #0d5545}
 .agn{font-style:normal;background:var(--acc);color:#fff;border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:14px}
 .agp{border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:12px;margin-top:-8px;padding-top:20px;background:var(--card)}
 .cond{white-space:pre-wrap;line-height:1.55;font-size:16px}
@@ -576,6 +576,7 @@ function vAgenda(){
  const del=all.filter(t=>t.fecha===S.aday);
  h+=`<h3 style="margin-top:6px">${esc(fLarga(S.aday))}</h3>`;
  h+=del.length?del.map(t=>turnoRow(t)).join(''):`<p class="empty">Sin turnos este día.</p>`;
+ if(S.aday>=hoy)h+=`<div class="row"><button class="btn alt" data-a="mdarn" data-f="${S.aday}">+ Dar un turno este día</button></div>`;
  return h;
 }
 function turnoRow(t,showDate){
@@ -606,7 +607,7 @@ function vPaciente(pid){
  const fut=ts.filter(t=>activo(t)&&tStart(t)>Date.now()-60*60e3);
  const ok=(p.enf||[]).length||(p.alergias&&!/^ningun/i.test(p.alergias)),clin=puede('clin');
  let h=`<button class="btn s line" data-a="back">‹ Pacientes</button><h1 style="margin-top:12px">${esc(p.nombre||'Paciente')}</h1>
- <p class="mute">${[p.dni?'DNI '+esc(p.dni):'',p.nac?'nació el '+esc(fCorta(p.nac)):''].filter(Boolean).join(' · ')}</p>
+ <p class="mute">${[p.dni?'DNI '+esc(p.dni):'',p.nac?'nació el '+esc(fCorta(p.nac)):'',p.tel?'tel. '+esc(p.tel):''].filter(Boolean).join(' · ')}</p>
  ${ok&&clin?`<p class="alert">${p.alergias&&!/^ningun/i.test(p.alergias)?'Alergias: '+esc(p.alergias)+'. ':''}${(p.enf||[]).map(esc).join(' · ')}</p>`:''}
  `;
  const sec=S.psec||'aten',av=(p.avisos||[]).filter(a=>a.estado==='enviado').length,sal=S.ptrat.reduce((a,t)=>a+plan(t,S.ppagos).saldo,0);
@@ -896,7 +897,8 @@ function vAbrir(){
  const libres=libresDe(f).length,ocup=[...set].filter(h=>S.turnos[idTurno(f,h)]).length;
  const ag=vAgenda().replace(/^<h1>Agenda<\/h1>/,''),pend=turnosArr().filter(t=>t.estado==='sena').length+Object.values(S.perfiles).reduce((a,p)=>a+(p.sol||[]).filter(x=>x.estado==='pendiente').length+(p.avisos||[]).filter(x=>x.estado==='enviado').length,0)+Object.values(S.perfiles).filter(msgPend).length;
  const hoyN=turnosArr().filter(t=>t.fecha===today()&&activo(t)).length;
- return `<h1>Turnos</h1><div class="agw"><button class="agb ${pend?'pend':''}" data-a="agtog" aria-expanded="${!!S.agOpen}"><span class="b3i">${svg('agenda')}</span><span class="b3t"><b>Agenda</b><small>${hoyN} turno${hoyN===1?'':'s'} hoy${pend?` · ${pend} pendiente${pend>1?'s':''}`:''}</small></span>${pend?`<i class="agn">${pend}</i>`:''}<span class="b3c" aria-hidden="true">${S.agOpen?'▴':'▾'}</span></button>${S.agOpen?`<div class="agp">${ag}</div>`:''}</div>
+ return `<h1>Turnos</h1><div class="agw"><button class="agb dt" data-a="mdarn"><span class="b3i">${svg('ficha')}</span><span class="b3t"><b>Dar un turno</b><small>Vos elegís día, horario y paciente</small></span><span class="b3c" aria-hidden="true">+</span></button></div>
+ <div class="agw"><button class="agb ${pend?'pend':''}" data-a="agtog" aria-expanded="${!!S.agOpen}"><span class="b3i">${svg('agenda')}</span><span class="b3t"><b>Agenda</b><small>${hoyN} turno${hoyN===1?'':'s'} hoy${pend?` · ${pend} pendiente${pend>1?'s':''}`:''}</small></span>${pend?`<i class="agn">${pend}</i>`:''}<span class="b3c" aria-hidden="true">${S.agOpen?'▴':'▾'}</span></button>${S.agOpen?`<div class="agp">${ag}</div>`:''}</div>
  <div class="agw"><button class="agb ab" data-a="abtog" aria-expanded="${!!S.abOpen}"><span class="b3i">${svg('abrir')}</span><span class="b3t"><b>Abrir turnos</b><small>${esc(f===today()?'Hoy':fLarga(f))} · ${libres} libre${libres===1?'':'s'}${ocup?` · ${ocup} tomado${ocup>1?'s':''}`:''}</small></span><span class="b3c" aria-hidden="true">${S.abOpen?'▴':'▾'}</span></button>${S.abOpen?`<div class="agp">
  <p class="mute" style="margin-top:0">Elegí el día y tocá los horarios en que podés atender. Los pacientes los ven al instante y toman el que quieren.</p>
  <div class="days" role="group" aria-label="Día">${dias.map(x=>{const z=at(x.f);return `<button data-a="oday" data-f="${x.f}" aria-pressed="${x.f===f}">${x.f===today()?'hoy':DIAS[z.getDay()].slice(0,3)}<b>${z.getDate()}</b>${x.n?x.n+' abiertos':'cerrado'}</button>`}).join('')}</div>
@@ -908,6 +910,43 @@ function vAbrir(){
   return `<button data-a="otog" data-h="${h}" aria-pressed="${on}" ${past?'disabled':''}>${h}<small>${on?'abierto':'cerrado'}</small></button>`}).join('')}</div>
  <p class="sm mute" style="margin-top:10px">Azul: abierto para reservar. Naranja: ya lo tomó un paciente. Tocá de nuevo para cerrar un horario.</p></div>`:''}</div>`;
 }
+
+/* ---------- dar un turno desde el consultorio (por ejemplo, a alguien que llama por teléfono) ---------- */
+const minDe=h=>{const[a,b]=h.split(':');return a*60+ +b};
+/* abiertos: los que ve el paciente. otros: el resto del día, sin pisar un turno dado ni un horario abierto */
+function horasDar(f){
+ const dur=Math.max(10,+cfg().dur||30),ab=slotsDe(f),tom=turnosArr().filter(t=>t.fecha===f).map(t=>t.hora);
+ const pisa=(h,l)=>l.some(x=>Math.abs(minDe(x)-minDe(h))<dur),va=h=>at(f,h).getTime()+dur*60e3>Date.now();
+ return {abiertos:ab.filter(h=>va(h)&&!pisa(h,tom)),otros:gridHoras().filter(h=>va(h)&&!pisa(h,tom)&&!pisa(h,ab))};
+}
+function darHoras(){
+ const f=$('#dfe')?.value,sel=$('#dho');if(!sel)return;const antes=sel.value,{abiertos,otros}=f&&f>=today()?horasDar(f):{abiertos:[],otros:[]};
+ const op=l=>l.map(h=>`<option ${h===antes?'selected':''}>${h}</option>`).join('');
+ sel.innerHTML=`<option value="" ${[...abiertos,...otros].includes(antes)?'':'selected'} disabled>${abiertos.length||otros.length?'Elegí el horario':'No quedan horarios ese día'}</option>${abiertos.length?`<optgroup label="Abiertos para pacientes">${op(abiertos)}</optgroup>`:''}${otros.length?`<optgroup label="Otros horarios">${op(otros)}</optgroup>`:''}`;
+}
+function darBuscar(){
+ const q=sinAc($('#dno')?.value).trim(),b=$('#dcoi');if(!b)return;
+ const ls=q.length<2?[]:Object.entries(S.perfiles).filter(([,p])=>q.split(/\s+/).every(w=>sinAc(p.nombre+' '+(p.dni||'')).includes(w))).slice(0,5);
+ b.innerHTML=ls.length?`<p class="sm mute" style="margin:8px 0 6px">¿Ya es paciente? Tocá su nombre:</p><div class="row">${ls.map(([id,p])=>`<button type="button" class="btn s alt" data-a="darpac" data-p="${esc(id)}">${esc(p.nombre||'Sin nombre')}${p.dni?' · DNI '+esc(p.dni):''}</button>`).join('')}</div>`:'';
+}
+function darElegir(pid){
+ const fm=$('#modal form[data-form=dar]');if(!fm)return;fm.dataset.p=pid||'';
+ $('#dnue').hidden=!!pid;$('#dno').required=!pid;
+ $('#dele').innerHTML=pid?`<div class="card" style="margin:10px 0 0"><div class="row"><b class="grow">${esc(nombre(pid))}</b><button type="button" class="btn s line" data-a="darpac" data-p="">Cambiar</button></div></div>`:'';
+}
+function mDarNuevo(f){
+ const hoy=today();f=f&&f>=hoy?f:hoy;
+ modal('Dar un turno',`<form data-form="dar"><div class="f2"><div><label for="dfe">Día</label><input id="dfe" name="fecha" type="date" required min="${hoy}" value="${f}"></div>
+ <div><label for="dho">Horario</label><select id="dho" name="hora" required></select></div></div>
+ <div id="dele"></div><div id="dnue"><label for="dno">Nombre y apellido del paciente</label><input id="dno" name="nombre" required maxlength="80" autocomplete="off"><div id="dcoi"></div>
+ <div class="f2"><div><label for="dte">Teléfono (opcional)</label><input id="dte" name="tel" type="tel" maxlength="30" autocomplete="off"></div>
+ <div><label for="ddn">DNI (opcional)</label><input id="ddn" name="dni" inputmode="numeric" maxlength="12" autocomplete="off"></div></div></div>
+ <label for="dmo">Motivo</label><select id="dmo" name="motivo" required><option value="" selected disabled>Elegí el motivo de la consulta</option>${motivos().map(m=>`<option>${esc(m)}</option>`).join('')}</select>
+ <p class="sm mute" style="margin-top:10px">El turno queda confirmado, sin pedir seña, y nadie más puede tomar ese horario.</p>
+ <div class="row" style="margin-top:12px"><button class="btn acc" type="submit">Dar este turno</button></div></form>`);
+ darHoras();
+}
+const waTurno=(p,t)=>waLink(p.tel,`Hola ${(p.nombre||'').split(' ')[0]}, te confirmo tu turno con ${cfg().nombre} el ${fLarga(t.fecha)} a las ${t.hora} hs.${cfg().dir?' La dirección es '+cfg().dir+'.':''}`);
 
 /* ---------- presupuestos ---------- */
 const presCuota=x=>x.cuotas>0?Math.ceil(Math.max(0,x.total-(x.anticipo||0))/x.cuotas):0;
@@ -1209,6 +1248,8 @@ const A={
  back:()=>{cerrarPac();render()},
  mtrat:el=>{const pid=el.dataset.p;if(el.dataset.pre){const x=S.ppres.find(y=>y.id===el.dataset.pre);if(x){close();return mTrat(pid,'','',{titulo:x.items.map(i=>i.d).join(' + '),total:x.total,cuotas:x.cuotas,entrega:x.anticipo,detalle:x.notas||''})}}if(S.pid!==pid)abrirPac(pid);const go=()=>mTrat(pid,el.dataset.t,el.dataset.turno);el.dataset.t&&!S.ptrat.length?setTimeout(go,600):go()},
  mpago:el=>{const pid=el.dataset.p;if(S.pid!==pid){abrirPac(pid);S.psec='pagos';setTimeout(()=>mPago(pid,el.dataset.t),700)}else mPago(pid,el.dataset.t)},
+ mdarn:el=>mDarNuevo(el.dataset.f||''),
+ darpac:el=>darElegir(el.dataset.p),
  mdar:el=>{S.pick={};const pid=el.dataset.p;modal('Dar turno a '+nombre(pid),`<div id="mpk"></div>`);const draw=()=>{const x=$('#mpk');if(x)x.innerHTML=picker({pac:0,p:pid})};draw();S.redrawPick=draw},
  mficha:el=>{const p=S.perfiles[el.dataset.p]||{};audit('Vio','Ficha médica',el.dataset.p);modal('Ficha médica',`<p class="sm mute">${esc(p.nombre||'')}</p><div class="sm">${[['DNI',p.dni],['Nacimiento',fCorta(p.nac)],['Alergias',p.alergias],['Medicación',p.medic],['Antecedentes',(p.enf||[]).join(', ')],['Otras',p.otras],['Qué quiere resolver',p.motivo]].map(([k,v])=>`<p><b>${k}:</b> ${esc(v||'—')}</p>`).join('')}</div>`)},
  mavisopago:el=>mAvisoPago(el.dataset.t,!!el.dataset.parcial),
@@ -1240,12 +1281,14 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const el=e.target;
  if(el.dataset.a==='pq'){S.q=el.value;clearTimeout(S.qt);S.qt=setTimeout(()=>{const id=el.id,pos=el.selectionStart;el.blur();render();const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},350);return}
+ if(el.id==='dno'){darBuscar();return}
  const fm=el.closest('form[data-draft]');if(!fm||!el.name)return;
  const k=fm.dataset.draft,d=S.draft[k]||(S.draft[k]={});
  if(el.name==='enf')d.enf=[...fm.querySelectorAll('input[name=enf]:checked')].map(x=>x.value);
  else d[el.name]=el.type==='checkbox'?(el.checked?1:0):el.value;
 });
 document.addEventListener('change',async e=>{
+ if(e.target.id==='dfe'){darHoras();return}
  if(e.target.id==='pmot'){S.pick.m=e.target.value;return}
  const el=e.target;
  if(el.dataset.a==='cfoto'){el.disabled=true;await A.cfoto(el);return}
@@ -1266,6 +1309,23 @@ document.addEventListener('change',async e=>{
  }
 });
 const F={
+ dar:async fm=>{const fd=new FormData(fm),v=k=>String(fd.get(k)||'').trim().replace(/\s+/g,' '),f=v('fecha'),h=v('hora'),motivo=v('motivo'),btn=fm.querySelector('[type=submit]');
+  if(!f||f<today()||!h)return toast('Elegí el día y el horario.');
+  let pid=fm.dataset.p,p=S.perfiles[pid],nuevo=null;
+  if(!pid){const nom=v('nombre'),dni=v('dni').replace(/\D/g,'');if(nom.length<2)return toast('Escribí el nombre del paciente.');
+   const ya=dni&&Object.entries(S.perfiles).find(([id,x])=>id!==fm.dataset.nuevo&&String(x.dni||'').replace(/\D/g,'')===dni);
+   if(ya){darElegir(ya[0]);return toast(`Ese DNI ya es de ${ya[1].nombre||'un paciente'}. Si es esa persona, tocá "Dar este turno".`)}
+   pid=fm.dataset.nuevo||(fm.dataset.nuevo=crypto.randomUUID());
+   p=nuevo={nombre:nom,nom:nom.split(' ')[0],ape:nom.split(' ').slice(1).join(' '),dni,tel:v('tel'),avisos:[],manual:1,creado:Date.now()}}
+  btn.disabled=true;const t={p:pid,fecha:f,hora:h,motivo,estado:'confirmado',creado:Date.now(),por:S.uid},ref=db.doc('turnos/'+idTurno(f,h));
+  const ok=await guardar(async()=>{const l=await ref.acquire({holder:S.uid,ttlMs:8000});if(!l.acquired)throw new Error('Alguien está tomando ese horario. Elegí otro.');
+   const s=await ref.get();if(s.exists&&s.data()?.p)throw new Error('Ese horario se acaba de ocupar. Elegí otro.');
+   if(nuevo)await db.doc('pacientes/'+pid).set(nuevo);
+   await ref.set(t)});
+  if(!ok){btn.disabled=false;darHoras();return}
+  if(nuevo)S.perfiles[pid]=nuevo;S.turnos[idTurno(f,h)]=t;S.aday=f;audit('Dio','Turno',pid,`${fCorta(f)} ${h}`);
+  modal('Turno dado',`<p style="font-size:18px"><b>${esc(p?.nombre||nombre(pid))}</b><br>${esc(fLarga(f))} a las ${esc(h)} hs · ${esc(motivo)}</p><div class="row">${p?.tel?`<a class="btn acc" href="${esc(waTurno(p,t))}" target="_blank" rel="noopener">Avisarle por WhatsApp</a>`:''}<button class="btn alt" data-a="close">Listo</button></div>`);
+  document.activeElement?.blur();render()},
  facok:async fm=>{let ms=[...matsL()],nu=0,ac=0;
   fm.querySelectorAll('.facrow').forEach(r=>{if(!r.querySelector('[name=ok]').checked)return;const n=r.querySelector('[name=n]').value.trim(),p=Math.round(+r.querySelector('[name=p]').value||0),id=r.querySelector('[name=m]').value;if(!n||!p)return;
    if(id&&ms.some(m=>m.id===id)){ms=ms.map(m=>m.id===id?conHist(m,p):m);ac++}else{ms.push({id:uid8(),n,pres:'',precio:p,rinde:1,act:today()});nu++}});
