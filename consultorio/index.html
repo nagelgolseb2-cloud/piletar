@@ -256,6 +256,7 @@ a{color:var(--br2)}
 <script src="lista.js" defer></script>
 <script src="aranceles.js"></script>
 <script src="presupuesto.js"></script>
+<script src="reporte.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -731,6 +732,25 @@ const mesTxt=m=>{const[y,mm]=m.split('-');return MESES[+mm-1]+' '+y};
 const mesMas=(m,d)=>{const x=new Date(+m.slice(0,4),+m.slice(5,7)-1+d,1);return x.getFullYear()+'-'+pad(x.getMonth()+1)};
 const gFijos=()=>(S.gastos?.fijos||[]);
 const gExtra=m=>(S.gastos?.extra||[]).filter(g=>String(g.f).startsWith(m));
+// los números del mes: los usan la pantalla y el reporte en PDF, así siempre coinciden
+function cuentasMes(){
+ const m=S.cmes||today().slice(0,7);
+ const rows=S.plan.filter(r=>String(r.t.fecha).startsWith(m)).map(r=>({...r,c:costoDe(r.t)}));
+ const fact=rows.reduce((a,r)=>a+(+r.t.total||0),0),mat=rows.reduce((a,r)=>a+(+r.c.costo||0),0),lab=rows.reduce((a,r)=>a+(+r.c.lab||0),0),sinLab=rows.filter(r=>faltaLab(r.t,r.c)).length;
+ const cob=S.planPagos.filter(p=>String(p.fecha).startsWith(m)).reduce((a,p)=>a+(+p.monto||0)+(+p.recargo||0),0);
+ const fij=gFijos().reduce((a,g)=>a+(+g.m||0),0),ext=gExtra(m).reduce((a,g)=>a+(+g.m||0),0),queda=cob-mat-lab-fij-ext;
+ return {m,rows,fact,mat,lab,sinLab,cob,fij,ext,queda}}
+// solo totales: al PDF no va ningún nombre de paciente
+function datosReporte(){const c=cuentasMes(),{m,rows}=c,g=new Map(),n=(k,a,b)=>k===1?a:b.replace('#',k),K=window.CONSULTORIO?.PRESUPUESTO||{};
+ for(const r of rows){const k=r.t.titulo||'Otro',x=g.get(k)||{n:k,q:0,f:0,m:0,l:0,fl:0};x.q++;x.f+=+r.t.total||0;x.m+=+r.c.costo||0;x.l+=+r.c.lab||0;if(faltaLab(r.t,r.c))x.fl++;g.set(k,x)}
+ const sinP=rows.filter(r=>!(+r.t.total>0)).length,sinM=[...g.keys()].filter(t=>!recetaDe(t).items.length&&rows.some(r=>(r.t.titulo||'Otro')===t&&!(r.c.extra||[]).length&&(r.c.items||[]).length<=recetaDe(BASE).items.length)),est=rows.filter(r=>r.c.est&&+r.c.costo).length,avisos=[];
+ if(c.sinLab)avisos.push(n(c.sinLab,'A un trabajo le falta anotar lo que cobró el mecánico dental: la ganancia real es menor.','A # trabajos les falta anotar lo que cobró el mecánico dental: la ganancia real es menor.'));
+ if(sinM.length)avisos.push(`Sin materiales cargados: ${sinM.slice(0,6).join(', ')}${sinM.length>6?` y ${sinM.length-6} más`:''}. Si usan materiales, la ganancia real es menor.`);
+ if(sinP)avisos.push(n(sinP,'Un tratamiento no tiene precio cargado.','# tratamientos no tienen precio cargado.'));
+ if(!gFijos().length)avisos.push('No hay gastos fijos cargados (alquiler, luz, sueldos): la ganancia real es menor.');
+ if(m===today().slice(0,7))avisos.push('El mes todavía no terminó. Los gastos fijos ya están contados enteros.');
+ if(est)avisos.push(n(est,'El costo de materiales de un tratamiento está estimado con los precios de hoy.','El costo de materiales de # tratamientos está estimado con los precios de hoy.'));
+ return {mes:mesTxt(m).toLowerCase(),hecho:fCorta(today()),titulo:K.titulo||cfg().nombre,cob:c.cob,mat:c.mat,lab:c.lab,fij:c.fij,ext:c.ext,queda:c.queda,trats:[...g.values()],fijos:gFijos().map(x=>({n:x.n,m:+x.m||0})),extras:gExtra(m).map(x=>({n:x.n,m:+x.m||0})),avisos}}
 function vCuentas(){
  const sec=S.cusec||'res';
  let h=`<h1>Cuentas</h1><div class="seg" role="tablist" aria-label="Sección de cuentas">${[['res','Resumen'],['mat','Materiales'],['gas','Gastos']].map(([k,l])=>`<button role="tab" data-a="cusec" data-s="${k}" aria-selected="${sec===k}">${l}</button>`).join('')}</div>`;
@@ -739,11 +759,7 @@ function vCuentas(){
  if(sec==='mat')return h+vMateriales();
  if(sec==='gas')return h+vGastos();
  if(!S.plan){cargarPlanilla();return h+'<p class="empty">Armando las cuentas…</p>'}
- const m=S.cmes||today().slice(0,7);
- const rows=S.plan.filter(r=>String(r.t.fecha).startsWith(m)).map(r=>({...r,c:costoDe(r.t)}));
- const fact=rows.reduce((a,r)=>a+(+r.t.total||0),0),mat=rows.reduce((a,r)=>a+(+r.c.costo||0),0),lab=rows.reduce((a,r)=>a+(+r.c.lab||0),0),sinLab=rows.filter(r=>faltaLab(r.t,r.c)).length;
- const cob=S.planPagos.filter(p=>String(p.fecha).startsWith(m)).reduce((a,p)=>a+(+p.monto||0)+(+p.recargo||0),0);
- const fij=gFijos().reduce((a,g)=>a+(+g.m||0),0),ext=gExtra(m).reduce((a,g)=>a+(+g.m||0),0),queda=cob-mat-lab-fij-ext;
+ const {m,rows,fact,mat,lab,sinLab,cob,fij,ext,queda}=cuentasMes();
  h+=`<div class="mesnav"><button class="btn s line" data-a="cmes" data-d="-1" aria-label="Mes anterior">‹</button><b>${esc(mesTxt(m))}</b><button class="btn s line" data-a="cmes" data-d="1" aria-label="Mes siguiente" ${m>=today().slice(0,7)?'disabled':''}>›</button></div>`;
  if(!matsL().length)h+=`<div class="note">Todavía no cargaste materiales. Andá a <button class="lnk" data-a="cusec" data-s="mat">Materiales</button> para que la app calcule el costo de cada tratamiento.</div>`;
  h+=`<div class="card cuenta"><div><span>Cobrado en el mes</span><b>${money(cob)}</b></div>
@@ -752,6 +768,7 @@ function vCuentas(){
   <div><span>− Gastos fijos</span><b>${money(fij)}</b></div>
   ${ext?`<div><span>− Otros gastos del mes</span><b>${money(ext)}</b></div>`:''}
   <div class="tot ${queda<0?'neg':''}"><span>${queda<0?'Este mes perdiste':'Te queda'}</span><b>${money(Math.abs(queda))}</b></div></div>`;
+ if(window.REP&&window.PRES?.letra&&(rows.length||cob||fij||ext))h+=`<button class="btn alt" data-a="reppdf" style="width:100%;margin:0 0 12px">📊 Bajar el reporte en PDF</button>`;
  if(sinLab)h+=`<div class="note">🦷 ${sinLab===1?'A un trabajo le falta':`A ${sinLab} trabajos les falta`} anotar lo que cobró el mecánico dental. Hasta entonces la ganancia figura más alta de lo real.</div>`;
  h+=`<div class="kpi"><div><span>Tratamientos del mes</span><b>${rows.length}</b></div><div><span>Facturado</span><b>${money(fact)}</b></div><div><span>Ganancia sin gastos fijos</span><b style="color:var(--ok,#178a4c)">${money(fact-mat-lab)}</b></div><div><span>Margen</span><b>${pct(fact-mat-lab,fact)}</b></div></div>`;
  h+=`<p class="sm mute">“Cobrado” es la plata que entró este mes. “Facturado” es el precio de los tratamientos hechos este mes, aunque se paguen en cuotas.</p>`;
@@ -1351,6 +1368,10 @@ const A={
  psec:el=>{S.psec=el.dataset.s;render()},
  cobsec:el=>{S.cobsec=el.dataset.s;render()},
  cusec:el=>{S.cusec=el.dataset.s;render();scrollTo(0,0)},
+ reppdf:async el=>{if(!puede('cuentas')||!S.plan||!S.got.costos)return;const x=datosReporte();let f;
+  try{f=new File([REP.pdf(x)],`Reporte ${x.mes}.pdf`,{type:'application/pdf'})}catch(e){console.error(e);return toast('No se pudo armar el reporte. Probá de nuevo.')}
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e?.name==='AbortError')return;console.error(e)}}
+  el.disabled=true;if(await bajar(f.name,f))toast('Reporte descargado');el.disabled=false},
  cmes:el=>{S.cmes=mesMas(S.cmes||today().slice(0,7),+el.dataset.d);render()},
  mmat:el=>mMat(el.dataset.id||''),
  maum:()=>mAum(),

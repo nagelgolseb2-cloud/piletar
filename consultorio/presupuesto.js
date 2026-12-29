@@ -365,5 +365,5 @@ function iniciar(app){
   pvver:()=>{tomar();if(!D.items.length)return toast('Agregá al menos un tratamiento.');listo()}
  })}
 const boton=()=>`<div class="agw"><button class="agb pv" data-a="pvabrir"><span class="b3i" aria-hidden="true" style="font-size:24px">📄</span><span class="b3t"><b>Presupuesto rápido</b><small>Tocás los tratamientos y sale el PDF</small></span><span class="b3c" aria-hidden="true">+</span></button></div>`;
-window.PRES={leer,separarOrto,pdf,iniciar,boton};
+window.PRES={leer,separarOrto,pdf,iniciar,boton,letra:{bytes,mide,cortar}};
 })();
