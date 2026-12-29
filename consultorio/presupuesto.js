@@ -137,7 +137,7 @@ function cortar(s,z,f,max){const out=[];for(const par of String(s||'').split('\n
 /* Mismo orden que el presupuesto del consultorio: encabezado, datos del paciente, detalle, condiciones, totales y firmas.
    x: {titulo, prof, pendiente, num, fecha, pac:{nombre,dni,tel,mail,cob}, items:[{d,pz,q,p}], sub, desc, descTxt, total, anticipo, cuotas, cuota, cond:[...]} */
 function pdf(x){
- const W=595,H=842,M=42,D=W-M,INK='.13 .15 .2',MUTE='.42 .45 .52',AZ='.2 .32 .5',SUAVE='.925 .945 .975',LINEA='.8 .83 .88';
+ const W=595,H=842,M=42,D=W-M,INK='.13 .15 .2',MUTE='.42 .45 .52',AZ='.2 .32 .5',SUAVE='.87 .925 .965',LINEA='.8 .83 .88';
  const plata=n=>'$ '+(+n||0).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
  const pags=[];let o,y;
  const rect=(c,a,b,w,h)=>o.push(`${c} rg ${a} ${(H-b-h).toFixed(2)} ${w} ${h} re f`);
@@ -164,7 +164,7 @@ function pdf(x){
  for(const i of filas){const ls=cortar(i.d,10.5,'r',250),ps=i.pz?cortar(i.pz,9.5,'r',62):['—'],n=Math.max(ls.length,ps.length);lugar(n*13+6,1);ls.forEach((l,k)=>txt(l,M+8,y+13+k*13,10.5));ps.forEach((l,k)=>txt(l,cP,y+13+k*13,i.pz?9.5:10,'r',i.pz?INK:MUTE,'c'));
   txt(String(i.q),cQ,y+13,10.5,'r',INK,'c');txt(plata(i.p),cU,y+13,entra(plata(i.p),10.5,'r',68),'r',INK,'d');txt(plata(i.q*i.p),cS,y+13,entra(plata(i.q*i.p),10.5,'b',76),'b',INK,'d');y+=n*13+6;raya(M,y,D,LINEA,.5)}
  // totales a la derecha, condiciones a la izquierda
- const tx=330,cl=x.cond.flatMap((c,i)=>[...(i?['']:[]),...cortar(c,9.5,'r',250)]);
+ const tx=330,cl=x.cond.flatMap((c,i)=>[...(i?['']:[]),...cortar(c,9,'r',246)]);
  const res=x.cuotas?[`${x.anticipo?'Anticipo de '+plata(x.anticipo):''}`,`${x.anticipo?'y ':''}${x.cuotas} cuotas de ${plata(x.cuota)}`].filter(Boolean):[x.anticipo?`Anticipo de ${plata(x.anticipo)}`:'Pago de contado',...(x.anticipo?[`y saldo de ${plata(x.total-x.anticipo)}`]:[])];
  const altoT=92+(x.anticipo||x.cuotas?40:0)+(x.cuotas?20:0)+res.length*17+16;
  y+=26;lugar(altoT+92);const y0=y;sec('TOTALES',tx,y);let t=y+22;
@@ -172,12 +172,12 @@ function pdf(x){
  fila('Subtotal',plata(x.sub));t+=19;fila('Descuento'+(x.descTxt?' '+x.descTxt:''),x.desc?'- '+plata(x.desc):'—');raya(tx,t+9,D,AZ,1);t+=28;fila('TOTAL',plata(x.total),15,'b');t+=23;
  if(x.anticipo||x.cuotas){fila('Anticipo / seña',x.anticipo?plata(x.anticipo):'—');t+=20;fila('Saldo a financiar',plata(x.total-x.anticipo));t+=20}
  if(x.cuotas){fila('Cuotas',String(x.cuotas));t+=20}
- t-=8;rect(SUAVE,tx,t,D-tx,res.length*17+14);res.forEach((l,k)=>txt(l,tx+12,t+19+k*17,entra(l,11,'b',D-tx-20),'b',AZ));t+=res.length*17+14;
- sec('CONDICIONES',M,y0);let c=y0+22,pag=o;
- for(const l of cl){if(c>H-120){y=c;hoja();c=y+10;t=c}txt(l,M+8,c,9.5);c+=14}
+ t-=8;rect(SUAVE,tx,t,D-tx,res.length*17+14);res.forEach((l,k)=>{const z=entra(l,11,'b',D-tx-20);let a=tx+12;for(const[i,q]of l.split(/(\$ [\d.,]+)/).entries())if(q){txt(q,a,t+19+k*17,z,i%2?'b':'r',INK);a+=mide(q,z,i%2?'b':'r')}});t+=res.length*17+14;
+ if(cl.length)sec('CONDICIONES',M,y0);let c=y0+(cl.length?26:22),pag=o;if(cl.length&&c+cl.length*14<H-60){o.push(`${LINEA} RG .7 w ${M} ${(H-y0-22-cl.length*14).toFixed(2)} 266 ${cl.length*14+12} re S`)}
+ for(const l of cl){if(c>H-120){y=c;hoja();c=y+10;t=c}txt(l,M+10,c,9);c+=14}
  y=Math.max(t,o===pag?c:c);lugar(84);
  const f=Math.max(y+52,Math.min(H-96,y+70));raya(M,f,M+230,MUTE);raya(D-230,f,D,MUTE);txt('Firma y sello del profesional',M+115,f+14,9,'r',MUTE,'c');txt('Conformidad del paciente',D-115,f+14,9,'r',MUTE,'c');
- if(x.pendiente)txt('[Acá van las dos líneas chicas del pie]',M,f+38,8,'r',MUTE);
+ txt('Presupuesto odontológico',M,f+38,8,'r',MUTE);txt(`Válido por ${x.valido} días desde la fecha de emisión`,D,f+38,8,'r',MUTE,'d');
  if(pags.length>1)pags.forEach((p,i)=>{o=p;txt(`Hoja ${i+1} de ${pags.length}`,D,H-24,8.5,'r',MUTE,'d')});
  const obj=['<</Type/Catalog/Pages 2 0 R/Lang(es-AR)>>',`<</Type/Pages/Count ${pags.length}/Kids[${pags.map((_,i)=>5+i*2+' 0 R').join(' ')}]>>`,...['Helvetica','Helvetica-Bold'].map(f=>`<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`)];
  pags.forEach((p,i)=>{const s=p.join('\n');obj.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+i*2} 0 R>>`,`<</Length ${s.length}>>stream\n${s}\nendstream`)});
@@ -238,7 +238,7 @@ function iniciar(app){
   n.innerHTML=falta?'<b style="color:var(--acc2)">Falta el precio.</b> No lo tenés cargado en Cuentas: escribilo acá.':de==='app'?'<span class="mute">Es tu precio habitual.</span>':de==='dicho'?'<span class="mute">Es el precio que dijiste.</span>':''};
  function tomar(){const f=$('#modal form[data-form=pvver]');if(!f)return;D.pac=f.pac.value.trim();
   D.items=[...f.querySelectorAll('.pvi')].map(r=>{const v=k=>r.querySelector(`[name=${k}]`).value.trim();return {d:v('d'),pz:v('pz'),q:Math.max(1,Math.round(+v('q'))||1),p:v('p')?Math.max(0,num(v('p').replace('$',''))):null,de:r.dataset.de||''}});
-  D.anticipo=Math.max(0,num(f.anticipo.value.replace('$','')));D.cuotas=+f.cuotas.value;D.valido=Math.max(1,Math.round(num(f.valido.value))||15);D.notas=f.notas.value.trim();
+  D.anticipo=Math.max(0,num(f.anticipo.value.replace('$','')));D.cuotas=+f.cuotas.value;D.valido=Math.max(1,Math.round(num(f.valido.value))||30);D.notas=f.notas.value.trim();
   D.desc=Math.max(0,num(f.desc.value.replace(/[$%]/g,'')));D.descTipo=f.descTipo.value;D.num=f.num.value.trim()||'0001';for(const k of['dni','tel','mail','cob'])D.con[k]=f.elements['c'+k].value.trim()}
  const suma=()=>{const t=$('#pvtot');if(t)t.textContent=`Total ${money(tot())}`+(desc()?` (con ${money(desc())} de descuento)`:'')+(D.cuotas?` · ${D.anticipo?'anticipo '+money(D.anticipo)+' y ':''}${D.cuotas} cuotas de ${money(cuota())}`:'')};
 
@@ -250,7 +250,7 @@ function iniciar(app){
   <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">Documento, teléfono, correo y cobertura</summary><div class="f2">${[['dni','Documento','numeric'],['tel','Teléfono','tel'],['mail','Correo','email'],['cob','Cobertura o seguro','text']].map(([k,l,m])=>`<div><label for="pvc${k}">${l}</label><input id="pvc${k}" name="c${k}" inputmode="${m}" autocomplete="off" value="${esc(D.con[k])}"></div>`).join('')}</div><p class="sm mute" style="margin:6px 0 0">Lo que dejes vacío sale con la línea en blanco.</p></details>
   <datalist id="pvl">${titulos().filter(t=>t!=='Otro').map(t=>`<option value="${esc(t==='Arreglo (restauración)'?'Restauración':t)}">`).join('')}</datalist>
   <div id="pvis">${(D.items.length?D.items:[{}]).map(fila).join('')}</div><button type="button" class="btn s line" data-a="pvmas" style="margin-top:10px">+ Agregar otro tratamiento</button>
-  <details ${D.cuotas||D.anticipo||D.notas||D.desc||D.valido!==15?'open':''} style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">Anticipo, cuotas, descuento y notas</summary><div class="f2"><div><label for="pva">Anticipo</label><input id="pva" name="anticipo" inputmode="numeric" autocomplete="off" value="${D.anticipo?pesos(D.anticipo):''}" placeholder="0"></div>
+  <details ${D.cuotas||D.anticipo||D.notas||D.desc||D.valido!==30?'open':''} style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">Anticipo, cuotas, descuento y notas</summary><div class="f2"><div><label for="pva">Anticipo</label><input id="pva" name="anticipo" inputmode="numeric" autocomplete="off" value="${D.anticipo?pesos(D.anticipo):''}" placeholder="0"></div>
   <div><label for="pvc">Cuotas mensuales</label><select id="pvc" name="cuotas">${cs.map(n=>`<option value="${n}" ${n===D.cuotas?'selected':''}>${n?n+' cuota'+(n>1?'s':''):'Contado'}</option>`).join('')}</select></div>
   <div><label for="pvde">Descuento</label><div style="display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:8px"><input id="pvde" name="desc" inputmode="decimal" autocomplete="off" value="${D.desc?(D.descTipo==='%'?String(D.desc).replace('.',','):pesos(D.desc)):''}" placeholder="0"><select name="descTipo" aria-label="Tipo de descuento"><option ${D.descTipo==='%'?'selected':''}>%</option><option ${D.descTipo==='$'?'selected':''}>$</option></select></div></div>
   <div><label for="pvnu">Número de presupuesto</label><input id="pvnu" name="num" inputmode="numeric" autocomplete="off" value="${esc(D.num)}"></div>
@@ -268,11 +268,10 @@ function iniciar(app){
    if(r)notaDe(r,r.dataset.de);tomar();suma()});
   verFichas();suma()}
 
- function datos(){const c=cfg(),v=at(D.fecha),K=window.CONSULTORIO?.PRESUPUESTO||{};v.setDate(v.getDate()+D.valido);const larga=d=>d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'});
-  const mat=K.matricula?' · M.P. '+K.matricula:K.pendiente?' · M.P. (falta)':'';
-  return {titulo:K.titulo||c.nombre,prof:K.titulo?c.nombre+mat:[c.dir,c.tel].filter(Boolean).join(' · ')+mat,pendiente:!!K.pendiente,num:D.num,fecha:larga(at(D.fecha)),pac:{nombre:D.pac,...D.con},
+ function datos(){const c=cfg(),K=window.CONSULTORIO?.PRESUPUESTO||{};const larga=d=>d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'});
+    return {titulo:K.titulo||c.nombre,prof:K.profesional||[c.dir,c.tel].filter(Boolean).join(' · '),valido:D.valido,pendiente:!!K.pendiente,num:D.num,fecha:larga(at(D.fecha)),pac:{nombre:D.pac,...D.con},
    items:D.items.map(({d,pz,q,p})=>({d,pz,q,p})),sub:sub(),desc:desc(),descTxt:D.desc&&D.descTipo==='%'?String(D.desc).replace('.',',')+'%':'',total:tot(),anticipo:D.anticipo,cuotas:D.cuotas,cuota:cuota(),
-   cond:[...(D.cuotas?['Las cuotas del tto. se abonan del 1 al 10 de cada mes, aunque el paciente no asista a la consulta. A partir de esa fecha se cobrará el interés correspondiente.']:[]),...(D.notas?[D.notas]:[]),`Presupuesto válido hasta el ${larga(v)}.`]}}
+   cond:[...(D.cuotas?['LAS CUOTAS DEL TTO SE ABONAN DEL 1 AL 10 DE CADA MES, AUNQUE EL PACIENTE NO ASISTA A LA CONSULTA.\nA PARTIR DE ESA FECHA SE COBRARÁ EL INTERÉS CORRESPONDIENTE.']:[]),...(D.notas?[D.notas]:[])]}}
 
  function pantPdf(){const x=datos(),b=pdf(x),f=S.perfiles[D.pid];arch={b,n:`presupuesto-${partes(D.pac).join('-')||'paciente'}.pdf`};
   modal('Así queda el PDF',`<div id="pvh" style="background:var(--soft);border-radius:12px;min-height:200px;padding:8px;display:grid;gap:8px"><span class="sm mute" style="place-self:center">Abriendo el PDF…</span></div>
@@ -302,10 +301,10 @@ function iniciar(app){
    const x={fecha:D.fecha,items:[...D.items.map(i=>({d:i.d+(i.pz?' pieza '+i.pz:'')+(i.q>1?` (${i.q} × ${money(i.p)})`:''),p:i.q*i.p})),...(desc()?[{d:'Descuento'+(D.descTipo==='%'?` ${String(D.desc).replace('.',',')}%`:''),p:-desc()}]:[])],total:tot(),anticipo:D.anticipo,cuotas:D.cuotas,valido:D.valido,notas:D.notas,estado:'enviado',creado:Date.now()},de=D;
    if(await guardar(()=>db().collection(`historia/${pid}/presup`).doc(de.id).set(x),'Guardado: ya lo ve el paciente')){de.guardado=1;usado();el.textContent='✓ Guardado en la ficha';audit('Creó','Presupuesto',pid,money(x.total))}else el.disabled=false}
  });
- const nuevo=()=>({pac:'',pid:'',con:{dni:'',tel:'',mail:'',cob:''},items:[],cuotas:0,anticipo:0,desc:0,descTipo:'%',num:String(ultimo()+1).padStart(4,'0'),valido:15,notas:'',id:uid8(),fecha:today()});
+ const nuevo=()=>({pac:'',pid:'',con:{dni:'',tel:'',mail:'',cob:''},items:[],cuotas:0,anticipo:0,desc:0,descTipo:'%',num:String(ultimo()+1).padStart(4,'0'),valido:30,notas:'',id:uid8(),fecha:today()});
  Object.assign(F,{
   pvleer:()=>{texto=$('#pvt').value.trim();if(!texto)return toast('Decí o escribí qué le vas a hacer.');
-   const r=leer(texto,{titulos:titulos(),precio});r.items=separarOrto(r.items,r.anticipo,r.cuotas)||r.items;D={...nuevo(),...r,valido:r.valido||15,dicto:1};vincular();pantRevisar()},
+   const r=leer(texto,{titulos:titulos(),precio});r.items=separarOrto(r.items,r.anticipo,r.cuotas)||r.items;D={...nuevo(),...r,valido:r.valido||30,dicto:1};vincular();pantRevisar()},
   pvver:()=>{tomar();if(!D.items.length)return toast('Agregá al menos un tratamiento.');if(!tot())return toast('El total está en cero. Revisá los precios.');
    if(D.anticipo>tot())return toast('El anticipo es más grande que el total.');if(D.guardado){D.guardado=0;D.id=uid8()}pantPdf()}
  })}
