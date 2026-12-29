@@ -1,4 +1,6 @@
-/* Presupuesto rápido: la odontóloga lo dice o lo escribe, la app arma los renglones con sus precios, ella corrige y sale un PDF.
+/* Presupuesto rápido en dos pasos, casi todo tocando: para quién y qué le va a hacer. Sale un PDF.
+   Es para que el paciente decida, así que no habla de pago: el anticipo y las cuotas se agregan aparte, si hacen falta.
+   Donde hay que escribir también se puede dictar con el micrófono del teclado.
    Es un agregado aparte: no cambia nada de lo guardado. Solo si toca "Guardar en la ficha" se guarda, igual que un presupuesto común.
    PRES.leer(texto, opciones) entiende la frase, PRES.pdf(datos) arma el archivo y PRES.iniciar(app) conecta las pantallas.
    Todo se hace en el celular. El PDF nunca lleva costos, ganancia ni laboratorio: solo recibe lo que está en pantalla. */
@@ -165,14 +167,14 @@ function pdf(x){
   txt(String(i.q),cQ,y+13,10.5,'r',INK,'c');txt(plata(i.p),cU,y+13,entra(plata(i.p),10.5,'r',68),'r',INK,'d');txt(plata(i.q*i.p),cS,y+13,entra(plata(i.q*i.p),10.5,'b',76),'b',INK,'d');y+=n*13+6;raya(M,y,D,LINEA,.5)}
  // totales a la derecha, condiciones a la izquierda
  const tx=330,cl=x.cond.flatMap((c,i)=>[...(i?['']:[]),...cortar(c,9,'r',246)]);
- const res=x.cuotas?[`${x.anticipo?'Anticipo de '+plata(x.anticipo):''}`,`${x.anticipo?'y ':''}${x.cuotas} cuotas de ${plata(x.cuota)}`].filter(Boolean):[x.anticipo?`Anticipo de ${plata(x.anticipo)}`:'Pago de contado',...(x.anticipo?[`y saldo de ${plata(x.total-x.anticipo)}`]:[])];
+ const res=x.cuotas?[`${x.anticipo?'Anticipo de '+plata(x.anticipo):''}`,`${x.anticipo?'y ':''}${x.cuotas} cuotas de ${plata(x.cuota)}`].filter(Boolean):x.anticipo?[`Anticipo de ${plata(x.anticipo)}`,`y saldo de ${plata(x.total-x.anticipo)}`]:[];
  const altoT=92+(x.anticipo||x.cuotas?40:0)+(x.cuotas?20:0)+res.length*17+16;
  y+=26;lugar(altoT+92);const y0=y;sec('TOTALES',tx,y);let t=y+22;
  const fila=(a,b,z=10.5,f='r')=>{txt(a,tx,t,z,f==='b'?'b':'r',f==='b'?INK:MUTE);txt(b,cS,t,entra(b,z,f,140),f,INK,'d')};
  fila('Subtotal',plata(x.sub));t+=19;fila('Descuento'+(x.descTxt?' '+x.descTxt:''),x.desc?'- '+plata(x.desc):'—');raya(tx,t+9,D,AZ,1);t+=28;fila('TOTAL',plata(x.total),15,'b');t+=23;
  if(x.anticipo||x.cuotas){fila('Anticipo / seña',x.anticipo?plata(x.anticipo):'—');t+=20;fila('Saldo a financiar',plata(x.total-x.anticipo));t+=20}
  if(x.cuotas){fila('Cuotas',String(x.cuotas));t+=20}
- t-=8;rect(SUAVE,tx,t,D-tx,res.length*17+14);res.forEach((l,k)=>{const z=entra(l,11,'b',D-tx-20);let a=tx+12;for(const[i,q]of l.split(/(\$ [\d.,]+)/).entries())if(q){txt(q,a,t+19+k*17,z,i%2?'b':'r',INK);a+=mide(q,z,i%2?'b':'r')}});t+=res.length*17+14;
+ t-=8;if(res.length)rect(SUAVE,tx,t,D-tx,res.length*17+14);res.forEach((l,k)=>{const z=entra(l,11,'b',D-tx-20);let a=tx+12;for(const[i,q]of l.split(/(\$ [\d.,]+)/).entries())if(q){txt(q,a,t+19+k*17,z,i%2?'b':'r',INK);a+=mide(q,z,i%2?'b':'r')}});t+=res.length*17+14;
  if(cl.length)sec('CONDICIONES',M,y0);let c=y0+(cl.length?26:22),pag=o;if(cl.length&&c+cl.length*14<H-60){o.push(`${LINEA} RG .7 w ${M} ${(H-y0-22-cl.length*14).toFixed(2)} 266 ${cl.length*14+12} re S`)}
  for(const l of cl){if(c>H-120){y=c;hoja();c=y+10;t=c}txt(l,M+10,c,9);c+=14}
  y=Math.max(t,o===pag?c:c);lugar(84);
@@ -189,12 +191,7 @@ function pdf(x){
 function iniciar(app){
  const {S,A,F,esc,money,num,today,ymd,at,fCorta,uid8,cfg,TRATS,puede,modal,close,toast,guardar,audit,bajar,db}=app;
  const $=s=>document.querySelector(s),TACTIL=matchMedia('(pointer:coarse)').matches;
- /* En iPhone y iPad el reconocimiento de voz de la página falla (escucha una vez y después no devuelve nada, WebKit 321436),
-    así que ahí se dicta con el micrófono del teclado. En el resto se usa el botón Hablar, y siempre se puede escribir. */
- const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/mac/i.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
- const SR=!IOS&&(window.SpeechRecognition||window.webkitSpeechRecognition);
- let D=null,texto='',rec=null,arch=null;
- const callar=()=>{const r=rec;rec=null;try{r?.abort()}catch(e){}};
+ let D=null,arch=null;
  const titulos=()=>[...new Set([...TRATS,...Object.keys(S.costos?.recetas||{})])];
  // solo el precio que ella cargó; el arancel mínimo del Colegio nunca se usa como precio
  const precio=t=>+S.costos?.recetas?.[t]?.precio||(t==='Consulta y diagnóstico'?+cfg().consulta||0:0);
@@ -206,26 +203,49 @@ function iniciar(app){
  const ultimo=()=>{try{return +localStorage.getItem('presnum')||0}catch(e){return 0}},usado=()=>{const n=+D.num;try{if(n>ultimo())localStorage.setItem('presnum',n)}catch(e){}};
  const cuota=()=>D.cuotas?Math.ceil(Math.max(0,tot()-D.anticipo)/D.cuotas):0;
 
- function pantDecir(){callar();
-  modal('Presupuesto rápido',`<form data-form="pvleer"><label for="pvt" style="margin-top:0">Decí o escribí qué le vas a hacer</label>
-  <textarea id="pvt" rows="3" enterkeyhint="go" style="min-height:104px" placeholder="Ej.: presupuesto para Juan Pérez, dos restauraciones y una limpieza, con 20 mil de anticipo y 3 cuotas">${esc(texto)}</textarea>
-  <button class="btn acc" type="submit" style="width:100%;min-height:54px;margin-top:10px;font-size:17px">OK, armar presupuesto</button>
-  ${SR?`<button type="button" class="btn alt" id="pvm" data-a="pvoz" style="width:100%;min-height:54px;margin-top:10px">🎤 Hablar</button>`:`<div class="note" style="margin-top:10px">🎤 Para hablar, tocá el <b>micrófono del teclado</b> y decilo. Se escribe solo.</div>`}
-  <p class="sm mute" id="pvs" role="status" style="margin:8px 0 0">También podés decir la pieza, el precio, el descuento, el anticipo y las cuotas.</p>
-  <div class="row" style="margin-top:14px"><button class="btn line" type="button" data-a="pvmano">Cargarlo a mano</button></div>
-  <p class="sm mute" style="margin:12px 0 0">${IOS?'El dictado es el del iPhone: según el modelo, lo resuelve el teléfono o lo procesa Apple.':'El audio lo procesa el servicio de voz del navegador (en Chrome, Google), no la app.'} Si preferís, dictá solo los tratamientos y escribí el nombre.${IOS?' Si no ves el micrófono: Ajustes del iPhone › General › Teclado › Activar Dictado.':''}</p></form>`);
-  // en el celular la ventana va arriba: si no, el teclado tapa el botón de armar
-  if(TACTIL){const o=$('#modal .ov');o.style.alignItems='flex-start';o.firstElementChild.style.borderRadius='0 0 22px 22px';o.firstElementChild.style.paddingTop='calc(14px + env(safe-area-inset-top))'}
-  $('#pvt').addEventListener('input',e=>{texto=e.target.value});
-  $('#pvt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}})}
+ /* ---- los pasos ---- */
+ const paso=(n,t,h)=>{modal(t,`<p class="sm mute" style="margin:-6px 0 12px">${n<3?`Paso ${n} de 2`:'Opcional'}${n>1?` · ${esc(D.pac)}`:''}</p>${h}`);document.activeElement?.blur?.();
+  // en el celular la ventana va arriba: si no, el teclado tapa los botones
+  if(TACTIL){const o=$('#modal .ov');o.style.alignItems='flex-start';o.firstElementChild.style.borderRadius='0 0 22px 22px';o.firstElementChild.style.paddingTop='calc(14px + env(safe-area-inset-top))'}};
+ const ANCHO100='width:100%;min-height:54px;font-size:17px',PIE='position:sticky;bottom:-28px;background:var(--bg);padding:12px 0 14px;margin-top:8px';
 
- function hablar(){if(rec){try{rec.stop()}catch(e){}return}
-  const ta=$('#pvt'),st=$('#pvs'),b=$('#pvm');if(!ta||!SR)return;const base=ta.value.trim();let oyo=false;const r=new SR();rec=r;r.lang='es-AR';r.interimResults=true;r.continuous=false;
-  const listo=m=>{if(rec===r)rec=null;if(b.isConnected){b.textContent='🎤 Hablar';st.textContent=m}};
-  r.onresult=e=>{if(!ta.isConnected||rec!==r)return;oyo=true;ta.value=texto=(base?base+' ':'')+[...e.results].map(x=>x[0].transcript).join('')};
-  r.onerror=e=>{listo(/not-allowed|service/.test(e.error)?'No hay permiso para usar el micrófono. Podés escribirlo o usar el micrófono del teclado.':e.error==='no-speech'?'No te escuché. Tocá Hablar y probá de nuevo.':'No se pudo escuchar. Podés escribirlo o usar el micrófono del teclado.');r.fallo=1};
-  r.onend=()=>{if(!r.fallo)listo(oyo?'Revisá el texto y tocá OK. Si faltó algo, tocá Hablar de nuevo.':'No te escuché. Probá de nuevo, escribilo o usá el micrófono del teclado.')};
-  try{r.start();b.textContent='⏹ Te escucho… tocá para terminar';st.textContent='Hablá normal, como se lo dirías a una secretaria.'}catch(e){listo('No se pudo escuchar. Podés escribirlo o usar el micrófono del teclado.')}}
+ // 1. paciente: los que tienen turno hoy van primero
+ function paso1(){paso(1,'¿Para quién es?',`<form data-form="pvquien"><input id="pvq" type="search" enterkeyhint="go" autocomplete="off" placeholder="Buscá o escribí un nombre" aria-label="Paciente" value="${esc(D.pid?'':D.pac)}"><div id="pvql" style="margin-top:10px"></div></form>`);
+  const ver=()=>{const q=$('#pvq').value.trim(),hoy=new Set(Object.values(S.turnos||{}).filter(t=>t.fecha===today()).map(t=>t.p));
+   const l=(q?fichas(q):Object.entries(S.perfiles).map(([id,f])=>({id,n:f.nombre||'',dni:f.dni}))).filter(x=>x.n).sort((a,b)=>hoy.has(b.id)-hoy.has(a.id)||a.n.localeCompare(b.n));
+   $('#pvql').innerHTML=(q?`<button class="btn ${l.length?'alt':'acc'}" type="submit" style="${ANCHO100};margin-bottom:10px">Usar “${esc(q)}”${l.length?' sin ficha':''}</button>`:'')+l.slice(0,25).map(x=>`<button type="button" class="btn line" data-a="pvelige" data-p="${esc(x.id)}" style="width:100%;min-height:54px;justify-content:space-between;text-align:start;margin-bottom:8px;font-size:17px"><span>${esc(x.n)}</span><small class="mute" style="font-weight:500">${hoy.has(x.id)?'Turno hoy':x.dni?'DNI '+esc(x.dni):''}</small></button>`).join('')+(l.length>25?'<p class="sm mute">Escribí parte del nombre para ver más.</p>':'')};
+  $('#pvq').addEventListener('input',ver);ver()}
+
+ // 2. tratamientos: se tocan, con − y + para la cantidad y el precio ya puesto
+ const visible=t=>t==='Arreglo (restauración)'?'Restauración':t;
+ const lista=()=>{const l=titulos().filter(t=>t!=='Otro').map(t=>({d:visible(t),p:precio(t)||null}));return [...l.filter(x=>x.p),...l.filter(x=>!x.p)]};
+ const sumar=(d,p,de,q=1,pz='')=>{const i=D.items.find(x=>x.d===d);if(i){i.q=Math.min(99,i.q+q);if(de==='dicho'){i.p=p;i.de=de}if(pz)i.pz=[i.pz,pz].filter(Boolean).join(', ')}else D.items.push({d,pz,q,p:p??null,de:p==null?'':de})};
+ function paso2(){paso(2,'¿Qué le vas a hacer?',`<form data-form="pvque"><div id="pvtl"></div>
+  <label for="pvx">¿Otro? Escribilo o decilo</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="pvx" enterkeyhint="done" autocomplete="off" placeholder="Ej.: corona a 200 mil"><button type="button" class="btn alt" data-a="pvotro">Agregar</button></div>
+  <div style="${PIE}"><p style="font-weight:800;font-size:18px;margin:0 0 10px" id="pvtot" aria-live="polite"></p><div class="row" style="flex-wrap:nowrap"><button class="btn line" type="button" data-a="pvpaso1">Volver</button><button class="btn acc" type="submit" style="${ANCHO100}">Ver el PDF</button></div></div></form>`);
+  $('#pvtl').addEventListener('input',e=>{const i=D.items.find(x=>x.d===e.target.dataset.d);if(!i)return;const v=e.target.value.replace('$','').trim();i.p=v?Math.max(0,num(v)):null;i.de='';e.target.style.borderColor=v?'':'var(--acc2)';suma()});
+  $('#pvtl').addEventListener('change',e=>{if(e.target.value.trim())e.target.value=pesos(num(e.target.value.replace('$','')))});
+  $('#pvx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();A.pvotro()}});
+  verTrat()}
+ function verTrat(){const l=lista(),mas=D.items.filter(i=>!l.some(x=>x.d===i.d)).map(i=>({d:i.d,p:null})),b='min-height:46px;min-width:46px;padding:0;font-size:22px';
+  $('#pvtl').innerHTML=[...mas,...l].map(x=>{const i=D.items.find(y=>y.d===x.d),d=esc(x.d);
+   return i?`<div class="card" style="padding:8px 10px;margin:0 0 8px;border:2px solid var(--br2)"><div class="row" style="flex-wrap:nowrap"><b class="grow" style="font-size:17px">${d}</b><button type="button" class="btn alt" style="${b}" data-a="pvmenos" data-d="${d}" aria-label="Uno menos de ${d}">−</button><b style="min-width:24px;text-align:center;font-size:18px">${i.q}</b><button type="button" class="btn alt" style="${b}" data-a="pvsuma" data-d="${d}" aria-label="Uno más de ${d}">+</button></div>
+    <div class="row" style="flex-wrap:nowrap;margin-top:8px"><span class="sm ${i.p==null?'':'mute'}" ${i.p==null?'style="color:var(--acc2);font-weight:700"':''}>${i.p==null?'Falta el precio':'Precio de cada uno'}</span><input data-d="${d}" inputmode="numeric" autocomplete="off" aria-label="Precio de ${d}" placeholder="$" value="${i.p==null?'':pesos(i.p)}" style="text-align:end;${i.p==null?'border-color:var(--acc2)':''}"></div></div>`
+   :`<button type="button" class="btn line" data-a="pvsuma" data-d="${d}" style="width:100%;min-height:52px;justify-content:space-between;margin-bottom:8px;font-size:17px;text-align:start"><span>${d}</span><small class="mute" style="font-weight:500">${x.p?money(x.p):'poner precio'} &nbsp;+</small></button>`}).join('');suma()}
+
+ // opcional: anticipo y cuotas
+ function paso3(){const op=(k,t)=>`<button type="button" role="radio" class="btn ${(D.cuotas>0)===(k==='cuo')?'':'line'}" aria-checked="${(D.cuotas>0)===(k==='cuo')}" data-a="pvpago" data-k="${k}" style="${ANCHO100}">${t}</button>`,t=tot(),ch='min-height:46px;flex:1 1 60px;padding:8px';
+  paso(3,'Anticipo y cuotas',`<form data-form="pvpagar"><div role="radiogroup" aria-label="Forma de pago" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${op('con','Sin cuotas')}${op('cuo','En cuotas')}</div>
+  ${D.cuotas?`<label for="pvan">Anticipo</label><div class="row" style="margin-bottom:8px">${[0,20,30,40,50].map(n=>{const v=Math.round(t*n/100/1000)*1000;return `<button type="button" class="btn s ${D.anticipo===v?'':'alt'}" data-a="pvant" data-v="${v}" style="${ch}">${n?n+'%':'Sin'}</button>`}).join('')}</div><input id="pvan" inputmode="numeric" autocomplete="off" placeholder="O escribí el importe" value="${D.anticipo?pesos(D.anticipo):''}">
+  <label>Cuotas</label><div class="row">${[3,6,10,12].map(n=>`<button type="button" class="btn s ${D.cuotas===n?'':'alt'}" data-a="pvcuo" data-v="${n}" style="${ch}">${n}</button>`).join('')}</div>
+  <div class="row" style="justify-content:center;margin-top:8px"><button type="button" class="btn alt" data-a="pvcuo" data-v="${Math.max(2,D.cuotas-1)}" style="min-width:52px;font-size:22px" aria-label="Una cuota menos">−</button><b style="min-width:110px;text-align:center;font-size:18px">${D.cuotas} cuotas</b><button type="button" class="btn alt" data-a="pvcuo" data-v="${Math.min(24,D.cuotas+1)}" style="min-width:52px;font-size:22px" aria-label="Una cuota más">+</button></div>`:''}
+  <p style="font-weight:800;font-size:18px;margin:16px 0 12px" id="pvtot" aria-live="polite"></p>
+  <button class="btn acc" type="submit" style="${ANCHO100}">Ver el PDF</button></form>`);
+  $('#pvan')?.addEventListener('input',e=>{D.anticipo=Math.max(0,num(e.target.value.replace('$','')));suma()});
+  $('#pvan')?.addEventListener('change',()=>paso3());suma()}
+ // lo que va al PDF: la ortodoncia sola, con anticipo y cuotas, se detalla como en el modelo
+ const separa=()=>D.desc?null:separarOrto(D.items,D.anticipo,D.cuotas);
+ const finales=()=>!D.junta&&separa()||D.items;
 
  /* Con nombre y apellido iguales a una sola ficha, se vincula. Si no, se ofrecen las parecidas y ella elige. */
  const partes=n=>sin(n).split(/[^a-z0-9ñ]+/).filter(w=>w&&!/^(de|del|la|las|los)$/.test(w));
@@ -246,11 +266,8 @@ function iniciar(app){
   D.desc=Math.max(0,num(f.desc.value.replace(/[$%]/g,'')));D.descTipo=f.descTipo.value;D.num=f.num.value.trim()||'0001';for(const k of['dni','tel','mail','cob'])D.con[k]=f.elements['c'+k].value.trim()}
  const suma=()=>{const t=$('#pvtot');if(t)t.textContent=`Total ${money(tot())}`+(desc()?` (con ${money(desc())} de descuento)`:'')+(D.cuotas?` · ${D.anticipo?'anticipo '+money(D.anticipo)+' y ':''}${D.cuotas} cuotas de ${money(cuota())}`:'')};
 
- function pantRevisar(){callar();const cs=[...new Set([0,1,2,3,4,5,6,8,10,12,18,24,D.cuotas])].sort((a,b)=>a-b);
-  modal('Revisá el presupuesto',`<form data-form="pvver">${D.resto?.length?`<div class="note" style="margin-bottom:12px">Esto no lo pude ubicar: <b>${D.resto.map(esc).join(' · ')}</b>. Si hace falta, agregalo abajo.</div>`:''}${D.dicto&&!D.items.some(i=>i.d)?'<div class="note" style="margin-bottom:12px">No encontré ningún tratamiento en lo que dijiste. Escribilo acá o volvé a dictarlo.</div>':''}
-  ${D.avisoCuota&&D.avisoCuota!==cuota()?`<div class="note" style="margin-bottom:12px">Dijiste cuotas de <b>${money(D.avisoCuota)}</b>, pero con estos precios dan <b>${money(cuota())}</b>. Revisá los precios.</div>`:''}
-  ${D.items.some(i=>i.de==='sep')?`<div class="note" style="margin-bottom:12px">Separé la ortodoncia en instalación y controles, como en tu presupuesto. <button type="button" class="btn s line" data-a="pvjuntar">Dejarla en un renglón</button></div>`:''}
-  <label for="pvp" style="margin-top:0">Paciente</label><input id="pvp" name="pac" required autocomplete="off" value="${esc(D.pac)}" placeholder="Nombre y apellido"><div id="pvf"></div>
+ function pantRevisar(){const cs=[...new Set([0,1,2,3,4,5,6,8,10,12,18,24,D.cuotas])].sort((a,b)=>a-b);
+  modal('Todos los detalles',`<form data-form="pvver"><label for="pvp" style="margin-top:0">Paciente</label><input id="pvp" name="pac" required autocomplete="off" value="${esc(D.pac)}" placeholder="Nombre y apellido"><div id="pvf"></div>
   <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">Documento, teléfono, correo y cobertura</summary><div class="f2">${[['dni','Documento','numeric'],['tel','Teléfono','tel'],['mail','Correo','email'],['cob','Cobertura o seguro','text']].map(([k,l,m])=>`<div><label for="pvc${k}">${l}</label><input id="pvc${k}" name="c${k}" inputmode="${m}" autocomplete="off" value="${esc(D.con[k])}"></div>`).join('')}</div><p class="sm mute" style="margin:6px 0 0">Lo que dejes vacío sale con la línea en blanco.</p></details>
   <datalist id="pvl">${titulos().filter(t=>t!=='Otro').map(t=>`<option value="${esc(t==='Arreglo (restauración)'?'Restauración':t)}">`).join('')}</datalist>
   <div id="pvis">${(D.items.length?D.items:[{}]).map(fila).join('')}</div><button type="button" class="btn s line" data-a="pvmas" style="margin-top:10px">+ Agregar otro tratamiento</button>
@@ -261,7 +278,7 @@ function iniciar(app){
   <div><label for="pvd">Válido por (días)</label><input id="pvd" name="valido" type="number" inputmode="numeric" min="1" max="365" value="${D.valido}"></div></div>
   <label for="pvo">Otras condiciones o notas</label><textarea id="pvo" name="notas" placeholder="Ej.: no incluye radiografías.">${esc(D.notas)}</textarea></details>
   <p style="font-weight:800;font-size:18px;margin:14px 0 0" id="pvtot" aria-live="polite"></p>
-  <div class="row" style="margin-top:12px"><button class="btn acc" type="submit">Ver el PDF</button><button class="btn line" type="button" data-a="pvolver">Volver a dictar</button></div></form>`);
+  <div class="row" style="margin-top:12px"><button class="btn acc" type="submit">Ver el PDF</button><button class="btn line" type="button" data-a="pvolver">Volver</button></div></form>`);
   document.activeElement?.blur?.();
   const f=$('#modal form');f.querySelectorAll('.pvi').forEach((r,i)=>{r.dataset.de=D.items[i]?.de||'';notaDe(r,r.dataset.de)});
   f.addEventListener('input',e=>{const r=e.target.closest('.pvi');if(r&&e.target.name==='p')r.dataset.de='';
@@ -274,13 +291,15 @@ function iniciar(app){
 
  function datos(){const c=cfg(),K=window.CONSULTORIO?.PRESUPUESTO||{};const larga=d=>d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'});
     return {titulo:K.titulo||c.nombre,prof:K.profesional||[c.dir,c.tel].filter(Boolean).join(' · '),valido:D.valido,pendiente:!!K.pendiente,num:D.num,fecha:larga(at(D.fecha)),pac:{nombre:D.pac,...D.con},
-   items:D.items.map(({d,pz,q,p})=>({d,pz,q,p})),sub:sub(),desc:desc(),descTxt:D.desc&&D.descTipo==='%'?String(D.desc).replace('.',',')+'%':'',total:tot(),anticipo:D.anticipo,cuotas:D.cuotas,cuota:cuota(),
+   items:finales().map(({d,pz,q,p})=>({d,pz,q,p})),sub:sub(),desc:desc(),descTxt:D.desc&&D.descTipo==='%'?String(D.desc).replace('.',',')+'%':'',total:tot(),anticipo:D.anticipo,cuotas:D.cuotas,cuota:cuota(),
    cond:[...(D.cuotas?['LAS CUOTAS DEL TTO SE ABONAN DEL 1 AL 10 DE CADA MES, AUNQUE EL PACIENTE NO ASISTA A LA CONSULTA.\nA PARTIR DE ESA FECHA SE COBRARÁ EL INTERÉS CORRESPONDIENTE.']:[]),...(D.notas?[D.notas]:[])]}}
 
  function pantPdf(){const x=datos(),b=pdf(x),f=S.perfiles[D.pid];arch={b,n:`presupuesto-${partes(D.pac).join('-')||'paciente'}.pdf`};
   modal('Así queda el PDF',`<div id="pvh" style="background:var(--soft);border-radius:12px;min-height:200px;padding:8px;display:grid;gap:8px"><span class="sm mute" style="place-self:center">Abriendo el PDF…</span></div>
   <div class="row" style="margin-top:14px"><button class="btn acc" data-a="pvmandar">${TACTIL?'Mandar el PDF':'Descargar el PDF'}</button><button class="btn line" data-a="pvcorregir">Corregir</button></div>
   <p class="sm mute" style="margin:8px 0 0">${TACTIL?'Elegís WhatsApp, mail o guardarlo en el teléfono.':'Después lo adjuntás en WhatsApp o en un mail.'}</p>
+  <div class="row" style="margin-top:12px"><button class="btn s line" data-a="pvpagos">${D.cuotas||D.anticipo?'Cambiar anticipo y cuotas':'+ Anticipo y cuotas'}</button><button class="btn s line" data-a="pvdetalle">Pieza, descuento o notas</button></div>
+  ${separa()?`<p style="margin:10px 0 0"><button class="btn s line" data-a="pvjuntar">${D.junta?'Separar en instalación y controles':'Poner la ortodoncia en un solo renglón'}</button></p>`:''}
   ${f?`<div class="card" style="margin:14px 0 0;padding:12px"><p class="sm" style="margin:0 0 8px">Si querés, guardalo también en la ficha de <b>${esc(f.nombre)}</b>. Lo va a ver en su app.</p><button class="btn s alt" data-a="pvguardar" ${D.guardado?'disabled':''}>${D.guardado?'✓ Guardado en la ficha':'Guardar en la ficha'}</button></div>`:''}`);
   dibujar(b).catch(e=>{console.error(e);const w=$('#pvh');if(w)w.innerHTML=`<div class="sm" style="padding:10px"><b>${esc(x.pac.nombre)}</b><br>${x.items.map(i=>`${i.q} × ${esc(i.d)}: ${money(i.q*i.p)}`).join('<br>')}<br><b>Total ${money(x.total)}</b></div>`})}
  // muestra el PDF real, con el mismo lector que ya usa la lista del proveedor
@@ -290,28 +309,40 @@ function iniciar(app){
    if(arch?.b===b)$('#pvh')?.replaceChildren(...cs)}finally{t.destroy()}}
 
  Object.assign(A,{
-  pvabrir:()=>{texto='';D=null;pantDecir()},pvjuntar:()=>{tomar();const p=sub();D.items=[{d:'Ortodoncia',pz:'',q:1,p}];pantRevisar()},pvoz:hablar,
-  pvolver:()=>{tomar();pantDecir()},
-  pvmano:()=>{D={...nuevo(),dicto:0};pantRevisar()},
+  pvabrir:()=>{D=nuevo();paso1()},
+  pvelige:el=>{atar(el.dataset.p);D.pac=S.perfiles[D.pid]?.nombre||'';paso2()},
+  pvpaso1:()=>paso1(),pvpaso2:()=>paso2(),pvdetalle:()=>pantRevisar(),pvolver:()=>{tomar();paso2()},pvpagos:()=>paso3(),
+  pvsuma:el=>{const x=lista().find(y=>y.d===el.dataset.d);sumar(el.dataset.d,x?.p,'app');verTrat()},
+  pvmenos:el=>{const i=D.items.find(y=>y.d===el.dataset.d);if(i&&--i.q<1)D.items=D.items.filter(y=>y!==i);verTrat()},
+  pvotro:()=>{const e=$('#pvx'),v=e.value.trim();if(!v)return;const r=leer(v,{titulos:titulos(),precio}).items;
+   if(r.length)r.forEach(i=>sumar(visible(i.d),i.p,i.de,i.q,i.pz));else sumar(v[0].toUpperCase()+v.slice(1),null,'');
+   e.value='';e.blur();verTrat();$('#pvtl').scrollIntoView({block:'start'})},
+  pvpago:el=>{if(el.dataset.k==='con'){D.cuotas=0;D.anticipo=0}else if(!D.cuotas)D.cuotas=3;paso3()},
+  pvant:el=>{D.anticipo=+el.dataset.v;paso3()},pvcuo:el=>{D.cuotas=+el.dataset.v;paso3()},
+  pvjuntar:()=>{D.junta=!D.junta;pantPdf()},
   pvmas:()=>{$('#pvis').insertAdjacentHTML('beforeend',fila({}));$('#pvis').lastElementChild.querySelector('input').focus()},
   pvquita:el=>{el.closest('.pvi').remove();tomar();suma()},
   pvficha:el=>{atar(el.dataset.p);D.pac=S.perfiles[D.pid]?.nombre||D.pac;$('#pvp').value=D.pac;verFichas()},
   pvsinf:()=>{atar('');D.nof=1;verFichas()},
-  pvcorregir:()=>pantRevisar(),
+  pvcorregir:()=>paso2(),
   pvmandar:async el=>{if(!arch)return;const f=new File([arch.b],arch.n,{type:'application/pdf'});
    if(TACTIL&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});usado();return}catch(e){if(e?.name==='AbortError')return;console.error(e)}}
    el.disabled=true;if(await bajar(arch.n,arch.b)){usado();toast('PDF descargado')}el.disabled=false},
   pvguardar:async el=>{const pid=D.pid;if(!S.perfiles[pid]||D.guardado)return;el.disabled=true;
-   const x={fecha:D.fecha,items:[...D.items.map(i=>({d:i.d+(i.pz?' pieza '+i.pz:'')+(i.q>1?` (${i.q} × ${money(i.p)})`:''),p:i.q*i.p})),...(desc()?[{d:'Descuento'+(D.descTipo==='%'?` ${String(D.desc).replace('.',',')}%`:''),p:-desc()}]:[])],total:tot(),anticipo:D.anticipo,cuotas:D.cuotas,valido:D.valido,notas:D.notas,estado:'enviado',creado:Date.now()},de=D;
+   const x={fecha:D.fecha,items:[...finales().map(i=>({d:i.d+(i.pz?' pieza '+i.pz:'')+(i.q>1?` (${i.q} × ${money(i.p)})`:''),p:i.q*i.p})),...(desc()?[{d:'Descuento'+(D.descTipo==='%'?` ${String(D.desc).replace('.',',')}%`:''),p:-desc()}]:[])],total:tot(),anticipo:D.anticipo,cuotas:D.cuotas,valido:D.valido,notas:D.notas,estado:'enviado',creado:Date.now()},de=D;
    if(await guardar(()=>db().collection(`historia/${pid}/presup`).doc(de.id).set(x),'Guardado: ya lo ve el paciente')){de.guardado=1;usado();el.textContent='✓ Guardado en la ficha';audit('Creó','Presupuesto',pid,money(x.total))}else el.disabled=false}
  });
  const nuevo=()=>({pac:'',pid:'',con:{dni:'',tel:'',mail:'',cob:''},items:[],cuotas:0,anticipo:0,desc:0,descTipo:'%',num:String(ultimo()+1).padStart(4,'0'),valido:30,notas:'',id:uid8(),fecha:today()});
+ const listo=()=>{if(!tot())return toast('El total está en cero. Revisá los precios.');if(D.anticipo>tot())return toast('El anticipo es más grande que el total.');
+  if(D.guardado){D.guardado=0;D.id=uid8()}pantPdf()};
  Object.assign(F,{
-  pvleer:()=>{texto=$('#pvt').value.trim();if(!texto)return toast('Decí o escribí qué le vas a hacer.');
-   const r=leer(texto,{titulos:titulos(),precio});r.items=separarOrto(r.items,r.anticipo,r.cuotas)||r.items;D={...nuevo(),...r,valido:r.valido||30,dicto:1};vincular();pantRevisar()},
-  pvver:()=>{tomar();if(!D.items.length)return toast('Agregá al menos un tratamiento.');if(!tot())return toast('El total está en cero. Revisá los precios.');
-   if(D.anticipo>tot())return toast('El anticipo es más grande que el total.');if(D.guardado){D.guardado=0;D.id=uid8()}pantPdf()}
+  pvquien:()=>{const v=$('#pvq').value.trim();if(!v)return toast('Elegí un paciente o escribí el nombre.');D.pac=v.replace(/(^|\s)\p{L}/gu,c=>c.toUpperCase());D.nof=1;atar('');paso2()},
+  pvque:()=>{if(!D.items.length)return toast('Tocá al menos un tratamiento.');const f=D.items.find(i=>i.p==null);
+   if(f){toast('Falta el precio de '+f.d+'.');[...$('#pvtl').querySelectorAll('input')].find(e=>e.dataset.d===f.d)?.focus();return}
+   if(!tot())return toast('El total está en cero. Revisá los precios.');listo()},
+  pvpagar:()=>listo(),
+  pvver:()=>{tomar();if(!D.items.length)return toast('Agregá al menos un tratamiento.');listo()}
  })}
-const boton=()=>`<div class="agw"><button class="agb pv" data-a="pvabrir"><span class="b3i" aria-hidden="true" style="font-size:24px">🎤</span><span class="b3t"><b>Presupuesto rápido</b><small>Lo decís y sale en PDF</small></span><span class="b3c" aria-hidden="true">+</span></button></div>`;
+const boton=()=>`<div class="agw"><button class="agb pv" data-a="pvabrir"><span class="b3i" aria-hidden="true" style="font-size:24px">📄</span><span class="b3t"><b>Presupuesto rápido</b><small>Tocás los tratamientos y sale el PDF</small></span><span class="b3c" aria-hidden="true">+</span></button></div>`;
 window.PRES={leer,separarOrto,pdf,iniciar,boton};
 })();
