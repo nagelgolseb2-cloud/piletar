@@ -735,6 +735,7 @@ function vCuentas(){
  const sec=S.cusec||'res';
  let h=`<h1>Cuentas</h1><div class="seg" role="tablist" aria-label="Sección de cuentas">${[['res','Resumen'],['mat','Materiales'],['gas','Gastos']].map(([k,l])=>`<button role="tab" data-a="cusec" data-s="${k}" aria-selected="${sec===k}">${l}</button>`).join('')}</div>`;
  if(!S.got.costos)return h+'<p class="empty">Cargando…</p>';
+ h+=bCarga();
  if(sec==='mat')return h+vMateriales();
  if(sec==='gas')return h+vGastos();
  if(!S.plan){cargarPlanilla();return h+'<p class="empty">Armando las cuentas…</p>'}
@@ -820,6 +821,45 @@ async function subirLista(file){
  S.lista=lista;
  if(ms.some(m=>m.lk)&&!await guardarCostos({...CST(),mats:ms}))return mal('La lista quedó guardada, pero no se actualizaron tus materiales. Subila de nuevo.');
  render();toast(`Lista cargada: ${it.length.toLocaleString('es-AR')} productos${cam?` · ${cam} de tus materiales cambiaron de precio`:''}${falta?` · ${falta} ya no figura${falta>1?'n':''} en la lista`:''}`);mLista()}
+/* --- carga inicial: un archivo privado con la lista, los materiales, el precio y el alquiler. Suma lo que falta y no cambia lo que ya está --- */
+const bCarga=()=>S.got.costos&&!CST().carga?`<div class="b3w acts" style="margin-bottom:12px"><button class="b3d b3-pct" data-a="carga"><span class="b3i">📥</span><span class="b3t"><b>Cargar datos iniciales</b><small>Elegí el archivo y la app carga todo junto</small></span><span class="b3c" aria-hidden="true">›</span></button></div><input id="fcar" type="file" accept=".json,application/json" hidden data-a="fcar">`:'';
+function cargaOk(d){const t=x=>typeof x==='string'&&!!x.trim(),n=x=>typeof x==='number'&&isFinite(x)&&x>0,a=Array.isArray;
+ return !!d&&d.tipo==='consultorio-carga'&&d.v===1&&t(d.lista?.nombre)&&a(d.lista.items)&&d.lista.items.length>0&&d.lista.items.every(x=>x&&t(x.g)&&t(x.n)&&n(x.p))
+  &&a(d.mats)&&d.mats.every(m=>m&&t(m.k)&&t(m.g)&&t(m.n)&&n(m.rinde)&&d.lista.items.some(x=>lisK(x)===lisK(m)))
+  &&a(d.trats)&&d.trats.every(r=>r&&t(r.t)&&n(r.precio)&&a(r.items)&&r.items.every(i=>i&&n(i.c)&&d.mats.some(m=>m.k===i.m)))
+  &&a(d.fijos)&&d.fijos.every(g=>g&&t(g.n)&&n(g.m))}
+async function planCarga(d){ // siempre parte de lo que hay guardado en ese momento
+ const [L,C,G]=(await Promise.all(['lista','costos','gastos'].map(k=>db.doc('interno/'+k).get()))).map(s=>s.exists?s.data():null);
+ const lista=L?.items?.length?null:{nombre:d.lista.nombre,f:today(),items:d.lista.items},pre=new Map([...d.lista.items,...(L?.items||[])].map(x=>[lisK(x),x.p]));
+ const c=C||{},mats=[...(c.mats||[])],ids={},det=d.mats.map(m=>{const lk=lisK(m),ya=mats.find(x=>x.lk===lk||sinAc(x.n).trim()===sinAc(m.n).trim());
+  if(ya){ids[m.k]=ya.id;return {m,x:ya,ya:1}}
+  const x={id:uid8(),n:m.n,pres:m.sup?'Marca a confirmar':'',precio:pre.get(lk),rinde:m.rinde,act:today(),hist:[],lk};mats.push(x);ids[m.k]=x.id;return {m,x}});
+ const recetas={...(c.recetas||{})},trats=d.trats.map(r=>{const v=recetas[r.t]||{},conP=+v.precio>0,conM=(v.items||[]).length>0;
+  if(!v.pp&&!(conP&&conM))recetas[r.t]={...v,items:conM?v.items:r.items.map(i=>({m:ids[i.m],c:i.c})),precio:conP?+v.precio:r.precio,pp:0,lab:'lab' in v?v.lab:r.lab?1:0};
+  return {r,precio:!v.pp&&!conP,mats:!v.pp&&!conM}});
+ const fj=[...(G?.fijos||[])],fijos=d.fijos.map(g=>{const ya=fj.find(x=>sinAc(x.n).includes(sinAc(g.n)));if(!ya)fj.push({id:uid8(),n:g.n,m:g.m});return {g,ya}});
+ return {lista,L,det,trats,fijos,gastos:fijos.some(x=>!x.ya)?{...(G||{}),fijos:fj}:null,costos:{...c,mats,recetas,carga:today()}}}
+async function leerCarga(file){
+ const mal=t=>modal('No se pudo cargar',`<p style="margin-top:0">${t}</p><button class="btn acc" data-a="carga">Elegir otro archivo</button>`);
+ let d=null;try{d=JSON.parse(await file.text())}catch(e){console.error(e)}
+ if(!cargaOk(d))return mal('Ese no es el archivo de datos iniciales, o está incompleto. No se guardó nada.');
+ let p;try{p=await planCarga(d)}catch(e){console.error(e);return mal('No pude ver lo que ya tenés cargado. Fijate que haya conexión y probá de nuevo. No se guardó nada.')}
+ S.carga=d;const ya='<small class="mute">ya lo tenés, no se cambia</small>',fila=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`,u=x=>String(+(+x).toFixed(2)).replace('.',',');
+ modal('Esto se va a cargar',`<p class="sm mute" style="margin-top:0">Revisalo antes de guardar. Lo que ya tengas cargado queda como está, y después podés cambiar todo.</p>
+ <h3>Lista del proveedor</h3><div class="glist">${p.lista?fila(`${esc(p.lista.nombre)}`,p.lista.items.length.toLocaleString('es-AR')+' productos'):fila(esc(p.L.nombre||'Tu lista')+'<br>'+ya,p.L.items.length.toLocaleString('es-AR')+' productos')}</div>
+ ${p.trats.map(({r,precio,mats})=>`<h3>${esc(r.t)}</h3><div class="glist">${fila('Precio que cobrás'+(precio?'':'<br>'+ya),precio?money(r.precio):'—')}${fila('Materiales por paciente'+(mats?'':'<br>'+ya),mats?money(r.items.reduce((a,i)=>a+cUso(p.det.find(x=>x.m.k===i.m).x)*i.c,0)):'—')}</div>`).join('')}
+ <h3>Materiales (${p.det.length})</h3><div class="glist">${p.det.map(({m,x,ya:y})=>{const i=d.trats.flatMap(r=>r.items).find(i=>i.m===m.k);return fila(esc(x.n)+(y?'<br>'+ya:`<br><small class="mute">${m.rinde>1?`alcanza para ${u(m.rinde)} pacientes`:i?`${u(i.c)} por paciente`:''}</small>${m.sup?' <span class="chip sena">marca a confirmar</span>':''}`),money(x.precio))}).join('')}</div>
+ <h3>Gastos fijos por mes</h3><div class="glist">${p.fijos.map(({g,ya:y})=>fila(esc(y?y.n:g.n)+(y?'<br>'+ya:''),money(y?y.m:g.m))).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="btn acc" data-a="cargaok">Cargar todo</button><button class="btn line" data-a="cerrarm">Cancelar</button></div>`);
+ document.activeElement?.blur();$('#modal .md').scrollTop=0;$('#modal .ov').scrollTop=0} // se abre desde arriba, para leer antes de llegar al botón
+async function guardarCarga(b){const d=S.carga;if(!d||b.disabled)return;b.disabled=true;b.textContent='Cargando…';
+ // los costos van al final: si algo falla antes, el botón sigue y al repetir no se duplica nada
+ const ok=await guardar(async()=>{const p=await planCarga(d);
+  if(p.lista){await db.doc('interno/lista').set(p.lista);S.lista=p.lista}
+  if(p.gastos){await db.doc('interno/gastos').set(p.gastos);S.gastos=p.gastos}
+  await db.doc('interno/costos').set(p.costos);S.costos=p.costos});
+ if(!ok){if(b.isConnected){b.disabled=false;b.textContent='Probar de nuevo'}return}
+ S.carga=null;close();S.cusec='mat';render();scrollTo(0,0);toast('Listo, quedó todo cargado')}
 /* --- leer facturas: de la foto al texto (window.leerFactura, solo en la app real) y del texto a los productos --- */
 const sinAc=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const PALABRAS_NO=/\b(total|subtotal|sub-total|iva|cuit|factura|fecha|cliente|domicilio|direcci|cae|percep|descuento|bonif|condici|importe|p\.? ?unit|precio unit|cant\.?\s|pagina|página|remito|vencim|saldo|neto|ingresos brutos|responsable|telefono|teléfono|son pesos|recargo|efectivo|tarjeta)\b/i;
@@ -1315,6 +1355,8 @@ const A={
  mmat:el=>mMat(el.dataset.id||''),
  maum:()=>mAum(),
  cerrarm:()=>close(),
+ carga:()=>{close();const f=$('#fcar');if(!f)return;f.value='';f.click()},
+ cargaok:el=>guardarCarga(el),
  lisbus:async()=>{if(S.lista===undefined)await traerLista();mLista()},
  lissub:()=>{if(typeof window.leerLista!=='function')return toast('Subir la lista funciona en la app del consultorio (no en esta vista de prueba).');const f=$('#flis');if(!f)return;f.value='';f.click()},
  lisadd:el=>{const x=S.lista?.items?.[+el.dataset.i];if(!x)return;const m=matsL().find(y=>y.lk===lisK(x));if(m)return mMat(m.id);mMat('',{n:x.n,pres:'',precio:x.p,rinde:trae(x.n),lk:lisK(x)})},
@@ -1431,6 +1473,7 @@ document.addEventListener('change',async e=>{
  if(e.target.id==='pmot'){S.pick.m=e.target.value;return}
  const el=e.target;
  if(el.dataset.a==='cfoto'){el.disabled=true;await A.cfoto(el);return}
+ if(el.dataset.a==='fcar'&&el.files.length){await leerCarga(el.files[0]);return}
  if(el.dataset.a==='flis'&&el.files.length){await subirLista(el.files[0]);return}
  if(el.dataset.a==='ffac'&&el.files.length){await leerFoto(el.files[0]);el.value='';return}
  if(el.dataset.a==='estup'&&el.files.length){const fs=[...el.files],id=el.dataset.id;el.disabled=true;
