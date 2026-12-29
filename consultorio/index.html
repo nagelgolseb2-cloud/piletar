@@ -429,7 +429,7 @@ function tratCard(t,pagos,od,pid){
  ${t.detalle?`<p>${esc(t.detalle)}</p>`:''}
  ${t.indic?`<div class="note sm"><b>Indicaciones:</b> ${esc(t.indic)}</div>`:''}
  ${galeria((t.fotos||[]).filter(f=>f.tipo!=='rx'),'Fotos')}${galeria((t.fotos||[]).filter(f=>f.tipo==='rx'),'Radiografías')}
- ${od&&puede('cuentas')&&S.got.costos&&(+t.total||matsL().length)?(c=>`<p class="sm costl">Materiales ${money(c.costo)} · Ganancia <b>${money((+t.total||0)-c.costo)}</b>${c.est?' <span class="mute">(estimado)</span>':''}</p>`)(costoDe(t)):''}
+ ${od&&puede('cuentas')&&S.got.costos&&(+t.total||matsL().length)?(c=>`<p class="sm costl">Materiales ${money(c.costo)}${+c.lab?` · Laboratorio ${money(c.lab)}`:''} · Ganancia <b>${money((+t.total||0)-cTot(c))}</b>${c.est?' <span class="mute">(estimado)</span>':''}${faltaLab(t,c)?' <span class="chip sena">falta el laboratorio</span>':''}</p>`)(costoDe(t)):''}
  ${od?`<div class="row" style="margin-top:8px"><button class="btn s line" data-a="mtrat" data-p="${esc(pid)}" data-t="${esc(t.id)}">Editar</button></div>`:''}
  </div>`;
 }
@@ -696,7 +696,7 @@ function vCuotas(){
  return h;
 }
 /* ---------- cuentas: costos de materiales, ganancia por tratamiento y gastos fijos (solo el consultorio) ---------- */
-const GASTOS_SUG=['Alquiler','Expensas','Luz','Gas','Agua','Internet y teléfono','Contador','Monotributo / impuestos','Matrícula / Colegio','Seguro de mala praxis','Sueldo asistente','Limpieza','Residuos patológicos','Esterilización / autoclave','Mantenimiento de equipos','Laboratorio dental','Publicidad','Software y app'];
+const GASTOS_SUG=['Alquiler','Expensas','Luz','Gas','Agua','Internet y teléfono','Contador','Monotributo / impuestos','Matrícula / Colegio','Seguro de mala praxis','Sueldo asistente','Limpieza','Residuos patológicos','Esterilización / autoclave','Mantenimiento de equipos','Publicidad','Software y app'];
 const BASE='Siempre (en cada atención)';
 const CST=()=>S.costos||{};
 const matsL=()=>CST().mats||[];
@@ -707,6 +707,10 @@ function costoTrat(t){const mm=Object.fromEntries(matsL().map(m=>[m.id,m])),item
  add(CST().base,1);const r=recetaDe(t.titulo);add(r.items,r.pp?Math.max(1,(t.piezas||[]).length):1);
  return {costo:items.reduce((a,i)=>a+i.s,0),items}}
 const costoDe=t=>S.tcost?.[t.id]||{...costoTrat(t),est:1};
+const cTot=c=>(+c.costo||0)+(+c.lab||0); // materiales + lo que cobró el laboratorio
+const llevaLab=tit=>{const r=(CST().recetas||{})[tit];return r&&'lab' in r?!!r.lab:/pr[oó]tesis/i.test(tit||'')};
+const faltaLab=(t,c)=>llevaLab(t.titulo)&&c.lab==null;
+const costoBase=()=>costoRec(BASE);
 const costoRec=t=>recetaDe(t).items.reduce((a,it)=>{const m=matsL().find(x=>x.id===it.m);return a+(m?cUso(m)*(+it.c||0):0)},0);
 const pct=(a,b)=>b>0?Math.round(a/b*100)+'%':'—';
 const mesTxt=m=>{const[y,mm]=m.split('-');return MESES[+mm-1]+' '+y};
@@ -722,23 +726,25 @@ function vCuentas(){
  if(!S.plan){cargarPlanilla();return h+'<p class="empty">Armando las cuentas…</p>'}
  const m=S.cmes||today().slice(0,7);
  const rows=S.plan.filter(r=>String(r.t.fecha).startsWith(m)).map(r=>({...r,c:costoDe(r.t)}));
- const fact=rows.reduce((a,r)=>a+(+r.t.total||0),0),mat=rows.reduce((a,r)=>a+r.c.costo,0);
+ const fact=rows.reduce((a,r)=>a+(+r.t.total||0),0),mat=rows.reduce((a,r)=>a+(+r.c.costo||0),0),lab=rows.reduce((a,r)=>a+(+r.c.lab||0),0),sinLab=rows.filter(r=>faltaLab(r.t,r.c)).length;
  const cob=S.planPagos.filter(p=>String(p.fecha).startsWith(m)).reduce((a,p)=>a+(+p.monto||0)+(+p.recargo||0),0);
- const fij=gFijos().reduce((a,g)=>a+(+g.m||0),0),ext=gExtra(m).reduce((a,g)=>a+(+g.m||0),0),queda=cob-mat-fij-ext;
+ const fij=gFijos().reduce((a,g)=>a+(+g.m||0),0),ext=gExtra(m).reduce((a,g)=>a+(+g.m||0),0),queda=cob-mat-lab-fij-ext;
  h+=`<div class="mesnav"><button class="btn s line" data-a="cmes" data-d="-1" aria-label="Mes anterior">‹</button><b>${esc(mesTxt(m))}</b><button class="btn s line" data-a="cmes" data-d="1" aria-label="Mes siguiente" ${m>=today().slice(0,7)?'disabled':''}>›</button></div>`;
  if(!matsL().length)h+=`<div class="note">Todavía no cargaste materiales. Andá a <button class="lnk" data-a="cusec" data-s="mat">Materiales</button> para que la app calcule el costo de cada tratamiento.</div>`;
  h+=`<div class="card cuenta"><div><span>Cobrado en el mes</span><b>${money(cob)}</b></div>
   <div><span>− Materiales usados</span><b>${money(mat)}</b></div>
+  ${lab?`<div><span>− Laboratorio</span><b>${money(lab)}</b></div>`:''}
   <div><span>− Gastos fijos</span><b>${money(fij)}</b></div>
   ${ext?`<div><span>− Otros gastos del mes</span><b>${money(ext)}</b></div>`:''}
   <div class="tot ${queda<0?'neg':''}"><span>${queda<0?'Este mes perdiste':'Te queda'}</span><b>${money(Math.abs(queda))}</b></div></div>`;
- h+=`<div class="kpi"><div><span>Tratamientos del mes</span><b>${rows.length}</b></div><div><span>Facturado</span><b>${money(fact)}</b></div><div><span>Ganancia sobre materiales</span><b style="color:var(--ok,#178a4c)">${money(fact-mat)}</b></div><div><span>Margen</span><b>${pct(fact-mat,fact)}</b></div></div>`;
+ if(sinLab)h+=`<div class="note">🦷 ${sinLab===1?'A un trabajo le falta':`A ${sinLab} trabajos les falta`} anotar lo que cobró el mecánico dental. Hasta entonces la ganancia figura más alta de lo real.</div>`;
+ h+=`<div class="kpi"><div><span>Tratamientos del mes</span><b>${rows.length}</b></div><div><span>Facturado</span><b>${money(fact)}</b></div><div><span>Ganancia sin gastos fijos</span><b style="color:var(--ok,#178a4c)">${money(fact-mat-lab)}</b></div><div><span>Margen</span><b>${pct(fact-mat-lab,fact)}</b></div></div>`;
  h+=`<p class="sm mute">“Cobrado” es la plata que entró este mes. “Facturado” es el precio de los tratamientos hechos este mes, aunque se paguen en cuotas.</p>`;
- h+=`<h2>Ganancia por tratamiento</h2>`+(rows.length?`<div class="folds">${rows.map(r=>{const tot=+r.t.total||0,g=tot-r.c.costo;
-  return fold('cu'+r.pid+r.t.id,esc(r.nom),esc(r.t.titulo)+' · '+esc(fCorta(r.t.fecha)),`<b>${money(g)}</b><small>ganancia</small>`,g<0?'bad':tot?'good':'',
-   [['Precio',money(tot)],['Costo de materiales',money(r.c.costo)+(r.c.est?' <span class="chip">estimado con precios de hoy</span>':'')],['Ganancia',`<b>${money(g)}</b> (${pct(g,tot)})`],['Piezas',esc((r.t.piezas||[]).join(', '))],
+ h+=`<h2>Ganancia por tratamiento</h2>`+(rows.length?`<div class="folds">${rows.map(r=>{const tot=+r.t.total||0,g=tot-cTot(r.c),fl=faltaLab(r.t,r.c);
+  return fold('cu'+r.pid+r.t.id,esc(r.nom),esc(r.t.titulo)+' · '+esc(fCorta(r.t.fecha)),`<b>${money(g)}</b><small>${fl?'falta laboratorio':'ganancia'}</small>`,g<0?'bad':fl?'warn':tot?'good':'',
+   [['Precio',money(tot)],['Costo de materiales',money(r.c.costo)+(r.c.est?' <span class="chip">estimado con precios de hoy</span>':'')],...(r.c.lab!=null||fl?[['Laboratorio',fl?'<span class="chip sena">falta anotarlo</span>':money(r.c.lab)]]:[]),['Ganancia',`<b>${money(g)}</b> (${pct(g,tot)})`],['Piezas',esc((r.t.piezas||[]).join(', '))],
     ['Detalle',r.c.items.length?r.c.items.map(i=>`${esc(i.n)} × ${+i.q.toFixed(2)}: ${money(i.s)}`).join('<br>'):'<span class="mute">Este tratamiento no tiene materiales cargados</span>']],
-   `<div class="row" style="margin-top:8px"><button class="btn s alt" data-a="verpac" data-p="${esc(r.pid)}">Ver paciente</button>${r.c.est?'':`<button class="btn s line" data-a="recost" data-p="${esc(r.pid)}" data-t="${esc(r.t.id)}">Recalcular con precios de hoy</button>`}</div>`)}).join('')}</div>`:'<p class="empty">No hay tratamientos cargados en este mes.</p>');
+   `<div class="row" style="margin-top:8px"><button class="btn s alt" data-a="verpac" data-p="${esc(r.pid)}">Ver paciente</button><button class="btn s ${fl?'acc':'line'}" data-a="mlab" data-p="${esc(r.pid)}" data-t="${esc(r.t.id)}">${r.c.lab!=null?'Cambiar laboratorio':'Anotar laboratorio'}</button>${r.c.est?'':`<button class="btn s line" data-a="recost" data-p="${esc(r.pid)}" data-t="${esc(r.t.id)}">Recalcular con precios de hoy</button>`}</div>`)}).join('')}</div>`:'<p class="empty">No hay tratamientos cargados en este mes.</p>');
  return h;
 }
 function vMateriales(){
@@ -761,11 +767,13 @@ function vMateriales(){
  h+=`<details class="imp" data-k="imp" ${FOLD.has('imp')?'open':''}><summary>Pegar una lista de texto</summary><form data-form="matimp"><p class="sm mute">Una línea por material: <b>Material ; presentación ; precio ; cuántas veces rinde</b><br>Ej.: <i>Resina compuesta A2 ; jeringa 4 g ; 28500 ; 20</i>. Si el material ya está, se actualiza el precio.</p>
   <textarea name="txt" rows="6" placeholder="Resina compuesta A2 ; jeringa 4 g ; 28500 ; 20&#10;Guantes de látex ; caja x 100 ; 9800 ; 50"></textarea><button class="btn" type="submit">Cargar lista</button></form></details>`;
  const tits=[BASE,...new Set([...TRATS,...(S.plan||[]).map(r=>r.t.titulo)].filter(Boolean))];
- h+=`<h2>Qué usa cada tratamiento</h2><p class="sm mute">Indicá los materiales y la cantidad que usás. La app calcula el costo cada vez que cargás un tratamiento. “${esc(BASE)}” se suma a todos (guantes, barbijo, babero, eyector…).</p>`;
- h+=`<div class="folds">${tits.map(t=>{const r=recetaDe(t);
-  return fold('rc'+t,esc(t),r.items.length?r.items.length+' material'+(r.items.length>1?'es':'')+(r.pp?' · por pieza':''):'Sin materiales',`<b>${money(costoRec(t))}</b><small>${r.pp?'por pieza':'costo'}</small>`,'',
-   r.items.map(it=>{const m=ms.find(x=>x.id===it.m);return m?[esc(m.n),`${+it.c} × ${money(cUso(m))} = ${money(cUso(m)*it.c)}`]:null}).filter(Boolean),
-   `<div class="row" style="margin-top:8px"><button class="btn s line" data-a="mrec" data-t="${esc(t)}">Editar materiales</button></div>`)}).join('')}</div>`;
+ h+=`<h2>Precio y costo de cada tratamiento</h2><p class="sm mute">Indicá cuánto cobrás y qué materiales usás. La app te muestra la ganancia estimada y calcula el costo cada vez que cargás un tratamiento. “${esc(BASE)}” se suma a todos (guantes, barbijo, babero, eyector…).</p>`;
+ h+=`<div class="folds">${tits.map(t=>{const r=recetaDe(t),pr=t===BASE?0:+r.precio||0,cb=t===BASE?0:costoBase(),g=pr-costoRec(t)-cb,lb=t!==BASE&&llevaLab(t);
+  return fold('rc'+t,esc(t),r.items.length?r.items.length+' material'+(r.items.length>1?'es':'')+(r.pp?' · por pieza':''):'Sin materiales',pr?`<b>${money(g)}</b><small>${lb?'antes del laboratorio':'ganancia est.'}</small>`:`<b>${money(costoRec(t))}</b><small>${r.pp?'por pieza':'costo'}</small>`,pr&&g<0?'bad':'',
+   [...(pr?[['Precio que cobrás',money(pr)+(r.pp?' por pieza':'')]]:[]),
+   ...r.items.map(it=>{const m=ms.find(x=>x.id===it.m);return m?[esc(m.n),`${+it.c} × ${money(cUso(m))} = ${money(cUso(m)*it.c)}`]:null}).filter(Boolean),
+   ...(pr&&cb?[['Materiales de siempre',money(cb)]]:[]),...(lb?[['Laboratorio','Se anota en cada trabajo, según lo que cobre el mecánico']]:[]),...(pr?[['Ganancia estimada',`<b>${money(g)}</b> (${pct(g,pr)})${lb?' antes del laboratorio':''}`]]:[])],
+   `<div class="row" style="margin-top:8px"><button class="btn s line" data-a="mrec" data-t="${esc(t)}">${t===BASE?'Editar materiales':'Editar precio y materiales'}</button></div>`)}).join('')}</div>`;
  return h;
 }
 /* --- lista de precios del proveedor: se lee del PDF en el celular (lista.js) y se guarda en interno/lista, que solo lee el consultorio --- */
@@ -860,13 +868,13 @@ function mMat(id,pre){const m=id?matsL().find(x=>x.id===id)||{}:pre||{};
  <p class="sm mute" id="mcalc"></p><button class="btn acc" type="submit">Guardar</button></form>`);
  const f=$('#modal form'),k=()=>{$('#mcalc').textContent='Costo por uso: '+money(num(f.precio.value)/Math.max(0.0001,+f.rinde.value||1))};f.addEventListener('input',k);k()}
 function mRec(t){const r=recetaDe(t),ms=[...matsL()].sort((a,b)=>a.n.localeCompare(b.n));
- if(!ms.length)return toast('Primero cargá los materiales.');
+ if(!ms.length&&t===BASE)return toast('Primero cargá los materiales.');
  const fila=it=>`<div class="recrow"><select name="m" aria-label="Material"><option value="">— Material —</option>${ms.map(m=>`<option value="${esc(m.id)}" ${it?.m===m.id?'selected':''}>${esc(m.n)}${m.pres?' ('+esc(m.pres)+')':''}</option>`).join('')}</select><input name="c" type="number" min="0" step="any" inputmode="decimal" placeholder="Cant." value="${esc(it?.c??'')}" aria-label="Cantidad de usos"></div>`;
- modal('Materiales de: '+t,`<form data-form="rec" data-t="${esc(t)}"><p class="sm mute" style="margin-top:0">Cantidad = cuántos “usos” de ese material lleva (1 = un uso; 0.5 = medio).</p><div id="recrows">${[...r.items,null,null,null].map(fila).join('')}</div>
+ modal(t===BASE?'Materiales de siempre':t,`<form data-form="rec" data-t="${esc(t)}">${t===BASE?'':`<label for="rp">Cuánto cobrás normalmente</label><input id="rp" name="precio" type="number" min="0" step="any" inputmode="numeric" value="${esc(r.precio||'')}" placeholder="Ej.: 40000"><label class="chk"><input type="checkbox" name="lab" ${llevaLab(t)?'checked':''}> Lleva laboratorio (mecánico dental)</label>`}<p class="lbl">Materiales</p>${ms.length?'':'<p class="sm mute">Todavía no cargaste materiales. Podés guardar el precio y sumarlos después.</p>'}<p class="sm mute" style="margin-top:0" ${ms.length?'':'hidden'}>Cantidad = cuántos “usos” de ese material lleva (1 = un uso; 0.5 = medio).</p><div id="recrows">${[...r.items,null,null,null].map(fila).join('')}</div>
  <button type="button" class="btn s line" id="recmas">+ Otra fila</button>
- ${t===BASE?'':`<label class="chk"><input type="checkbox" name="pp" ${r.pp?'checked':''}> Multiplicar por la cantidad de piezas tratadas</label>`}
+ ${t===BASE?'':`<label class="chk"><input type="checkbox" name="pp" ${r.pp?'checked':''}> El precio y los materiales son por pieza tratada</label>`}
  <p class="sm mute" id="rcalc"></p><button class="btn acc" type="submit">Guardar</button></form>`);
- const f=$('#modal form'),calc=()=>{let s=0;f.querySelectorAll('.recrow').forEach(x=>{const m=ms.find(y=>y.id===x.querySelector('select').value);if(m)s+=cUso(m)*(+x.querySelector('input').value||0)});$('#rcalc').textContent='Costo: '+money(s)+(f.pp?.checked?' por pieza':'')};
+ const f=$('#modal form'),calc=()=>{let s=0;f.querySelectorAll('.recrow').forEach(x=>{const m=ms.find(y=>y.id===x.querySelector('select').value);if(m)s+=cUso(m)*(+x.querySelector('input').value||0)});const pr=num(f.precio?.value),cb=t===BASE?0:costoBase();$('#rcalc').textContent='Costo: '+money(s+cb)+(cb?' (con los materiales de siempre)':'')+(pr?` · Ganancia estimada: ${money(pr-s-cb)}${f.lab?.checked?' antes del laboratorio':''}`:'')};
  $('#recmas').onclick=()=>{$('#recrows').insertAdjacentHTML('beforeend',fila(null));calc()};f.addEventListener('input',calc);f.addEventListener('change',calc);calc()}
 async function leerFoto(file){
  modal('Leyendo la factura…',`<p id="ocrp" style="margin-top:0">Preparando… la primera vez tarda un poco más.</p><div class="ocrbar"><i id="ocrb"></i></div><p class="sm mute">Tené la app abierta hasta que termine.</p>`);
@@ -876,8 +884,12 @@ async function leerFoto(file){
  mFactura(itemsFactura(txt),foto)}
 async function guardarCostos(c,ok){if(await guardar(()=>db.doc('interno/costos').set(c),ok)){S.costos=c;render();return true}return false}
 async function guardarGastos(g,ok){if(await guardar(()=>db.doc('interno/gastos').set(g),ok)){S.gastos=g;render();return true}return false}
-async function fijarCosto(pid,t){if(!isStaff()||!t?.id||!S.got.costos)return; // sin los precios cargados no se guarda un costo en cero
-const c=costoTrat(t);try{await db.doc('interno/tcost/'+t.id).set({pid,titulo:t.titulo,fecha:t.fecha,total:+t.total||0,costo:c.costo,items:c.items,cuando:Date.now()})}catch(e){console.error(e)}}
+async function fijarCosto(pid,t,lab){if(!isStaff()||!t?.id||!S.got.costos)return true; // sin los precios cargados no se guarda un costo en cero
+ const c=costoTrat(t),l=lab===undefined?S.tcost?.[t.id]?.lab:lab; // si no se indica, conserva el laboratorio ya anotado
+ try{await db.doc('interno/tcost/'+t.id).set({pid,titulo:t.titulo,fecha:t.fecha,total:+t.total||0,costo:c.costo,items:c.items,...(l!=null?{lab:l}:{}),cuando:Date.now()});return true}catch(e){console.error(e);return false}}
+const leerLab=v=>String(v??'').trim()===''?null:Math.max(0,num(v));
+function mLab(pid,tid){const r=(S.plan||[]).find(x=>x.pid===pid&&x.t.id===tid);if(!r)return;const c=costoDe(r.t);
+ modal('Laboratorio',`<form data-form="lab" data-p="${esc(pid)}" data-t="${esc(tid)}"><p class="mute" style="margin:0">${esc(r.nom)} · ${esc(r.t.titulo)}</p><label for="lbm">Cuánto cobró el mecánico dental</label><input id="lbm" name="lab" type="number" min="0" step="any" inputmode="numeric" value="${esc(c.lab??'')}" placeholder="Ej.: 90000"><p class="sm mute">Si no llevó laboratorio, poné 0. El paciente no ve este dato.</p><button class="btn acc" type="submit">Guardar</button></form>`)}
 const numTxt=s=>{s=String(s||'').replace(/[^\d.,]/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');return +s||0};
 function vPlanilla(){
  let h=`<h1>Cobros</h1><div class="seg" role="tablist" aria-label="Sección de cobros"><button role="tab" data-a="cobsec" data-s="cuotas" aria-selected="${(S.cobsec||'cuotas')==='cuotas'}">Cuotas</button><button role="tab" data-a="cobsec" data-s="planilla" aria-selected="${S.cobsec==='planilla'}">Planilla</button></div>`;
@@ -1140,8 +1152,10 @@ function mTrat(pid,tid,turnoId,pre){
  <div><label for="tcu">Resto en cuotas mensuales</label><select id="tcu" name="cuotas">${[0,1,2,3,4,5,6,8,10,12,18,24].map(n=>`<option value="${n}" ${+(t.cuotas||0)===n?'selected':''}>${n?n+' cuota'+(n>1?'s':''):'Sin cuotas'}</option>`).join('')}</select></div>
  <div><label for="tdi">Se paga del 1 al (día de vencimiento)</label><input id="tdi" name="dia" type="number" min="1" max="28" value="${esc(t.dia||10)}"></div></div>
  <p class="sm mute" id="tcalc"></p>
+ ${puede('cuentas')&&S.got.costos?`<div id="tlabw"><label for="tlab">Laboratorio: cuánto cobró el mecánico dental</label><input id="tlab" name="lab" type="number" min="0" step="any" inputmode="numeric" value="${esc(S.tcost?.[tid]?.lab??'')}" placeholder="Si todavía no sabés, dejalo vacío"><p class="sm mute" style="margin:4px 0 0">El paciente no ve este dato.</p></div>`:''}
  <div class="row" style="margin-top:14px"><button class="btn acc" type="submit">Guardar tratamiento</button><span class="sm mute" id="tst"></span></div></form>`);
  const f=$('#modal form');const calc=()=>{const tot=num(f.total.value),en=num(f.entrega?.value),n=+f.cuotas.value;$('#tcalc').textContent=tot&&n?`${n} cuota${n>1?'s':''} de ${money(Math.ceil(Math.max(0,tot-en)/n))} desde el mes que viene.`:(tot?`Saldo ${money(Math.max(0,tot-en))}.`:'')};f.addEventListener('input',calc);calc();
+ const lw=$('#tlabw'),verLab=()=>{if(lw)lw.hidden=!llevaLab(f.titulo.value.trim())&&!f.lab.value};f.addEventListener('input',verLab);f.addEventListener('change',verLab);verLab();
 }
 function mPago(pid,tid){
  const ts=S.ptrat.filter(t=>plan(t,S.ppagos).saldo>0||t.id===tid);
@@ -1265,8 +1279,9 @@ const A={
  matdel:async el=>{if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo para borrar';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='Borrar'}},3500);return}
   const c=CST(),id=el.dataset.id,quitar=a=>(a||[]).filter(i=>i.m!==id),rec={};for(const k in c.recetas||{})rec[k]={...c.recetas[k],items:quitar(c.recetas[k].items)};
   await guardarCostos({...c,mats:matsL().filter(m=>m.id!==id),base:quitar(c.base),recetas:rec},'Material borrado')},
+ mlab:el=>mLab(el.dataset.p,el.dataset.t),
  mrec:el=>mRec(el.dataset.t),
- recost:async el=>{const r=(S.plan||[]).find(x=>x.pid===el.dataset.p&&x.t.id===el.dataset.t);if(r){await fijarCosto(r.pid,r.t);toast('Costo actualizado con los precios de hoy')}},
+ recost:async el=>{const r=(S.plan||[]).find(x=>x.pid===el.dataset.p&&x.t.id===el.dataset.t);if(r)toast(await fijarCosto(r.pid,r.t)?'Costo actualizado con los precios de hoy':'No se pudo guardar. Probá de nuevo.')},
  cfoto:async el=>{const fs=[...el.files];if(!fs.length)return;const keep=S.pid;S.pid=null;const nuevas=[];
   try{for(let i=0;i<fs.length;i++){toast(`Subiendo ${i+1} de ${fs.length}…`);nuevas.push({id:await subir(fs[i]),f:today()})}}catch(e){toast(e.message)}finally{S.pid=keep}
   if(nuevas.length)await guardarCostos({...CST(),fotos:[...(CST().fotos||[]),...nuevas].slice(-12)},'Foto guardada')},
@@ -1424,9 +1439,13 @@ const F={
    if(i>=0){ms[i]={...conHist(ms[i],precio),...(pres?{pres}:{}),...(p[3]?{rinde}:{})};ac++}else{ms.push({id:uid8(),n,pres,precio,rinde,act:today()});nu++}}
   if(!nu&&!ac)return toast('No encontré precios. Revisá el formato: Material ; presentación ; precio ; rinde');
   if(await guardarCostos({...CST(),mats:ms},`${nu} nuevo${nu===1?'':'s'}, ${ac} actualizado${ac===1?'':'s'}`))fm.reset()},
+ lab:async fm=>{const r=(S.plan||[]).find(x=>x.pid===fm.dataset.p&&x.t.id===fm.dataset.t);if(!r)return;const l=leerLab(fm.lab.value),v=S.tcost?.[r.t.id];
+  // con un costo ya guardado se cambia solo el laboratorio: los materiales quedan con los precios de ese día
+  if(v){const n={...v};delete n.lab;if(l!=null)n.lab=l;if(!await guardar(()=>db.doc('interno/tcost/'+r.t.id).set(n)))return}else if(!await fijarCosto(r.pid,r.t,l))return toast('No se pudo guardar. Probá de nuevo.');
+  toast('Laboratorio guardado');close()},
  rec:async fm=>{const t=fm.dataset.t,items=[];fm.querySelectorAll('.recrow').forEach(x=>{const m=x.querySelector('select').value,c=+x.querySelector('input').value||0;if(m&&c>0)items.push({m,c})});
-  const c=CST();const n=t===BASE?{...c,base:items}:{...c,recetas:{...(c.recetas||{}),[t]:{items,pp:fm.pp?.checked?1:0}}};
-  if(await guardarCostos(n,'Materiales guardados'))close()},
+  const c=CST();const n=t===BASE?{...c,base:items}:{...c,recetas:{...(c.recetas||{}),[t]:{items,pp:fm.pp?.checked?1:0,precio:Math.max(0,num(fm.precio?.value)),lab:fm.lab?.checked?1:0}}};
+  if(await guardarCostos(n,'Guardado'))close()},
  gfijo:async fm=>{const fd=new FormData(fm),id=fm.dataset.id,g={id:id||uid8(),n:String(fd.get('n')).trim(),m:num(fd.get('m'))};const fj=gFijos();
   if(await guardarGastos({...(S.gastos||{}),fijos:id?fj.map(x=>x.id===id?g:x):[...fj,g]},'Gasto guardado')){if(id)close();else fm.reset()}},
  gextra:async fm=>{const fd=new FormData(fm),g={id:uid8(),n:String(fd.get('n')).trim(),m:num(fd.get('m')),f:fd.get('f')||today()};
@@ -1465,7 +1484,7 @@ const F={
    for(let i=0;i<files.length;i++){st.textContent=`Subiendo imagen ${i+1} de ${files.length}…`;fotos.push({id:await subir(files[i][0]),tipo:files[i][1]})}
    st.textContent='Guardando…';
    const id=tid||uid8(),d={fecha:fd.get('fecha')||today(),titulo:String(fd.get('titulo')||'').trim()||'Tratamiento',piezas:fd.getAll('piezas'),detalle:String(fd.get('detalle')||'').trim(),indic:String(fd.get('indic')||'').trim(),fotos,total:num(fd.get('total')),cuotas:+fd.get('cuotas')||0,dia:Math.min(28,Math.max(1,+fd.get('dia')||10)),turno:old.turno||turno||'',creado:old.creado||Date.now(),editado:Date.now()};
-   await db.collection(`historia/${pid}/trat`).doc(id).set(d);await fijarCosto(pid,{...d,id});
+   await db.collection(`historia/${pid}/trat`).doc(id).set(d);if(!await fijarCosto(pid,{...d,id},fm.lab?leerLab(fm.lab.value):undefined))toast('El tratamiento se guardó, pero no su costo. Editalo y guardá de nuevo.');
    const en=num(fd.get('entrega'));
    if(!tid&&en>0){await db.collection(`historia/${pid}/pagos`).doc(uid8()).set({fecha:d.fecha,monto:en,medio:fd.get('medio')||'',concepto:'Entrega · '+d.titulo,trat:id,entrega:true,creado:Date.now()});audit('Registró','Pago',pid,'Entrega '+money(en))}
 
