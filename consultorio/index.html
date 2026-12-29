@@ -169,6 +169,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--br)}
 .cuenta>div,.glist>div{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}.cuenta span,.glist span{flex:1}.cuenta b,.glist b{font-size:17px}
 .cuenta .tot,.glist .tot{border-bottom:0;padding-top:12px}.cuenta .tot b{font-size:26px;color:var(--ok)}.cuenta .tot.neg b{color:var(--acc2)}.cuenta .tot span,.glist .tot span{font-weight:800}
 .gform{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.gform input{flex:1 1 140px;min-width:0}.recrow{display:flex;gap:8px;margin-bottom:8px}.recrow select{flex:1;min-width:0}.recrow input{width:90px}
+.lisi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;padding:12px 4px;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}.lisi span{min-width:0}.lisi span b{display:block;font-size:14px;overflow-wrap:anywhere}.lisi small{color:var(--mute)}.lisi>b{white-space:nowrap}.lisi:focus-visible{outline:2px solid var(--br2)}
 .imp{margin-top:12px}.imp summary{cursor:pointer;font-weight:700;color:var(--br2)}.lnk{all:unset;cursor:pointer;color:var(--br2);font-weight:700;text-decoration:underline}.costl{margin:8px 0 0;color:var(--mute)}.costl b{color:var(--ok)}.chk{display:flex;gap:8px;align-items:center;margin:12px 0}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:12px}
 .kpi div{background:var(--soft);border-radius:14px;padding:12px 14px}
@@ -251,6 +252,7 @@ a{color:var(--br2)}
 <script src="videos/lista.js"></script>
 <script src="supa.js"></script>
 <script src="ocr.js" defer></script>
+<script src="lista.js" defer></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -740,12 +742,14 @@ function vCuentas(){
  return h;
 }
 function vMateriales(){
+ if(S.lista===undefined)traerLista();
  const ms=matsL(),c=CST(),viejos=ms.filter(m=>!m.act||(at(today())-at(m.act))/864e5>60).length;
  let h=`<div class="b3w acts">
   <button class="b3d b3-fac" data-a="factura"><span class="b3i">📷</span><span class="b3t"><b>Leer una factura</b><small>Sacale una foto y la app lee los precios</small></span><span class="b3c" aria-hidden="true">›</span></button>
   <button class="b3d b3-pct" data-a="maum" ${ms.length?'':'disabled'}><span class="b3i">📈</span><span class="b3t"><b>Subir precios por %</b><small>${ms.length?'A todos o solo a los que elijas':'Primero cargá materiales'}</small></span><span class="b3c" aria-hidden="true">›</span></button>
   <button class="b3d b3-add" data-a="mmat"><span class="b3i">➕</span><span class="b3t"><b>Agregar material</b><small>De a uno, a mano</small></span><span class="b3c" aria-hidden="true">›</span></button>
- </div><input id="ffac" type="file" accept="image/*" capture="environment" hidden data-a="ffac">`;
+  <button class="b3d b3-fac" data-a="lisbus"><span class="b3i">🔎</span><span class="b3t"><b>Lista del proveedor</b><small>${S.lista?.items?.length?`${S.lista.items.length.toLocaleString('es-AR')} productos · ${esc(S.lista.nombre||'')}`:S.lista===undefined?'Cargando…':'Subí el PDF y elegí lo que usás'}</small></span><span class="b3c" aria-hidden="true">›</span></button>
+ </div><input id="flis" type="file" accept="application/pdf,.pdf" hidden data-a="flis"><input id="ffac" type="file" accept="image/*" capture="environment" hidden data-a="ffac">`;
  if(viejos&&ms.length)h+=`<div class="note">⏰ ${viejos} material${viejos>1?'es tienen':' tiene'} el precio sin actualizar hace más de 2 meses. Podés subirlos todos juntos con <b>Subir precios por %</b>.</div>`;
  h+=`<div class="row" style="margin:14px 0 6px"><h2 class="grow" style="margin:0">Mis materiales (${ms.length})</h2></div>`;
  h+=ms.length?`<div class="folds">${[...ms].sort((a,b)=>a.n.localeCompare(b.n)).map(m=>{const ant=(m.hist||[]).slice(-1)[0],var_=ant&&ant.p?Math.round((m.precio/ant.p-1)*100):null,old=!m.act||(at(today())-at(m.act))/864e5>60;
@@ -764,6 +768,35 @@ function vMateriales(){
    `<div class="row" style="margin-top:8px"><button class="btn s line" data-a="mrec" data-t="${esc(t)}">Editar materiales</button></div>`)}).join('')}</div>`;
  return h;
 }
+/* --- lista de precios del proveedor: se lee del PDF en el celular (lista.js) y se guarda en interno/lista, que solo lee el consultorio --- */
+let trayendo=null;
+function traerLista(){return trayendo||(trayendo=db.doc('interno/lista').get().then(s=>{S.lista=s.exists?s.data():null;render()},e=>{console.error(e);S.lista=null}).finally(()=>{trayendo=null}))}
+const lisK=x=>x.g+'|'+x.n;
+// cuántas unidades trae, según el nombre ("X100", "X 10 UNIDADES"); no confunde medidas como "X100 mts" o "16X22"
+function trae(n){const r=[...String(n).matchAll(/(?:^|[\s(])x\s?(\d{1,4})(?![\d.,]*\s?(?:mm|cm|mts?|m\b|grs?|g\b|kg|ml|lt|casos|agujeros|\d|x))/gi)].map(m=>+m[1]);return r.length===1&&r[0]>1?r[0]:1}
+function mLista(){const L=S.lista?.items||[];
+ if(!L.length)return modal('Lista del proveedor',`<p style="margin-top:0">Elegí el PDF de precios que te manda el proveedor. La app lee todos los productos y después buscás y agregás solo los que usás.</p><p class="sm mute">El archivo se lee en este teléfono y los precios quedan guardados solo para el consultorio: los pacientes no los ven.</p><button class="btn acc" data-a="lissub">Elegir el PDF</button>`);
+ modal('Lista del proveedor',`<p class="sm mute" style="margin-top:0">${esc(S.lista.nombre||'')} · cargada el ${esc(fCorta(S.lista.f))}</p><label for="lisq">Buscar producto</label><input id="lisq" type="search" placeholder="Ej.: guantes, resina, anestesia" autocomplete="off"><p class="sm mute" id="lisn"></p><div id="lisr" class="folds"></div><button class="btn s line" data-a="lissub" style="margin-top:14px">Subir una lista más nueva</button>`);
+ const T=L.map(x=>sinAc(x.n+' '+x.g)),ver=()=>{const ps=sinAc($('#lisq').value).split(/\s+/).filter(Boolean),ya=new Set(matsL().map(m=>m.lk).filter(Boolean));
+  if(!ps.length){$('#lisn').textContent='Escribí qué buscás y tocá el producto para agregarlo a tus materiales.';$('#lisr').innerHTML='';return}
+  const r=[];T.forEach((t,i)=>{if(ps.every(p=>t.includes(p)))r.push(i)});
+  $('#lisn').textContent=r.length?`${r.length} producto${r.length>1?'s':''}${r.length>40?' · se muestran 40, escribí algo más para achicar':''}`:'No hay productos con ese nombre.';
+  $('#lisr').innerHTML=r.slice(0,40).map(i=>`<button type="button" class="lisi" data-a="lisadd" data-i="${i}"><span><b>${esc(L[i].n)}</b><small>${esc(L[i].g)}${ya.has(lisK(L[i]))?' · ✓ ya está en tus materiales':''}</small></span><b>${money(L[i].p)}</b></button>`).join('')};
+ $('#lisq').value=S.lisq||'';$('#lisq').addEventListener('input',()=>{S.lisq=$('#lisq').value;ver()});ver()}
+async function subirLista(file){
+ modal('Leyendo la lista…',`<p style="margin-top:0">Tené la app abierta hasta que termine.</p><div class="ocrbar"><i id="lisb"></i></div>`);
+ const mal=t=>modal('No se pudo leer la lista',`<p style="margin-top:0">${t}</p><button class="btn acc" data-a="lissub">Probar de nuevo</button>`);
+ let it=[];try{it=await window.leerLista(file,p=>{const b=$('#lisb');if(b)b.style.width=Math.round(p*100)+'%'})}catch(e){console.error(e);return mal('No pude abrir ese archivo. Fijate que sea el PDF de precios y que haya conexión.')}
+ if(it.length<5)return mal('No encontré precios en ese PDF. Si es una foto o un escaneo, usá <b>Leer una factura</b>.');
+ const nombre=String(file.name||'Lista').replace(/\.pdf$/i,'').slice(0,60);
+ // los materiales que salieron de la lista toman el precio nuevo; el resto no se toca
+ const porK=new Map(it.map(x=>[lisK(x),x])),porN=new Map();for(const x of it)porN.set(x.n,porN.has(x.n)?null:x);
+ let cam=0,falta=0;const ms=matsL().map(m=>{if(!m.lk)return m;const x=porK.get(m.lk)||porN.get(m.lk.split('|').slice(1).join('|'));if(!x){falta++;return m}if(x.p!==m.precio)cam++;return {...conHist(m,x.p),act:today(),lk:lisK(x)}});
+ const lista={nombre,f:today(),items:it};
+ if(!await guardar(()=>db.doc('interno/lista').set(lista)))return mal('Se leyó bien, pero no se pudo guardar. Probá de nuevo con mejor conexión.');
+ S.lista=lista;
+ if(ms.some(m=>m.lk)&&!await guardarCostos({...CST(),mats:ms}))return mal('La lista quedó guardada, pero no se actualizaron tus materiales. Subila de nuevo.');
+ render();toast(`Lista cargada: ${it.length.toLocaleString('es-AR')} productos${cam?` · ${cam} de tus materiales cambiaron de precio`:''}${falta?` · ${falta} ya no figura${falta>1?'n':''} en la lista`:''}`);mLista()}
 /* --- leer facturas: de la foto al texto (window.leerFactura, solo en la app real) y del texto a los productos --- */
 const sinAc=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const PALABRAS_NO=/\b(total|subtotal|sub-total|iva|cuit|factura|fecha|cliente|domicilio|direcci|cae|percep|descuento|bonif|condici|importe|p\.? ?unit|precio unit|cant\.?\s|pagina|página|remito|vencim|saldo|neto|ingresos brutos|responsable|telefono|teléfono|son pesos|recargo|efectivo|tarjeta)\b/i;
@@ -818,11 +851,12 @@ function vGastos(){
  <form data-form="gextra" class="gform"><input name="n" placeholder="Concepto" required aria-label="Concepto"><input name="m" type="number" min="0" step="100" inputmode="numeric" placeholder="Monto" required aria-label="Monto"><input name="f" type="date" value="${esc(m===today().slice(0,7)?today():m+'-01')}" aria-label="Fecha"><button class="btn s" type="submit">Agregar</button></form></div>`;
  return h;
 }
-function mMat(id){const m=id?matsL().find(x=>x.id===id)||{}:{};
- modal(id?'Editar material':'Agregar material',`<form data-form="mat" data-id="${esc(id||'')}"><label for="mn">Material</label><input id="mn" name="n" required value="${esc(m.n||'')}" placeholder="Ej.: Resina compuesta A2">
+function mMat(id,pre){const m=id?matsL().find(x=>x.id===id)||{}:pre||{};
+ modal(id?'Editar material':'Agregar material',`<form data-form="mat" data-id="${esc(id||'')}" data-lk="${esc(m.lk||'')}"><label for="mn">Material</label><input id="mn" name="n" required value="${esc(m.n||'')}" placeholder="Ej.: Resina compuesta A2">
  <div class="f2"><div><label for="mpr">Presentación</label><input id="mpr" name="pres" value="${esc(m.pres||'')}" placeholder="Ej.: jeringa 4 g"></div>
  <div><label for="mp">Precio</label><input id="mp" name="precio" type="number" min="0" step="1" inputmode="numeric" required value="${esc(m.precio??'')}"></div>
  <div><label for="mr">¿Para cuántas veces alcanza?</label><input id="mr" name="rinde" type="number" min="0.01" step="any" inputmode="decimal" value="${esc(m.rinde||1)}"></div></div>
+ ${pre?`<p class="note sm">${m.rinde>1?`Por el nombre, parece que trae <b>${m.rinde}</b>. Si en cada paciente usás más de uno, poné para cuántos pacientes alcanza.`:'Poné para cuántos pacientes alcanza: por ejemplo, si una jeringa te dura 20 arreglos, poné 20.'}</p>`:''}
  <p class="sm mute" id="mcalc"></p><button class="btn acc" type="submit">Guardar</button></form>`);
  const f=$('#modal form'),k=()=>{$('#mcalc').textContent='Costo por uso: '+money(num(f.precio.value)/Math.max(0.0001,+f.rinde.value||1))};f.addEventListener('input',k);k()}
 function mRec(t){const r=recetaDe(t),ms=[...matsL()].sort((a,b)=>a.n.localeCompare(b.n));
@@ -1224,6 +1258,9 @@ const A={
  mmat:el=>mMat(el.dataset.id||''),
  maum:()=>mAum(),
  cerrarm:()=>close(),
+ lisbus:async()=>{if(S.lista===undefined)await traerLista();mLista()},
+ lissub:()=>{if(typeof window.leerLista!=='function')return toast('Subir la lista funciona en la app del consultorio (no en esta vista de prueba).');const f=$('#flis');if(!f)return;f.value='';f.click()},
+ lisadd:el=>{const x=S.lista?.items?.[+el.dataset.i];if(!x)return;const m=matsL().find(y=>y.lk===lisK(x));if(m)return mMat(m.id);mMat('',{n:x.n,pres:'',precio:x.p,rinde:trae(x.n),lk:lisK(x)})},
  factura:()=>{if(typeof window.leerFactura!=='function')return toast('Leer facturas funciona en la app del consultorio (no en esta vista de prueba).');$('#ffac').value='';$('#ffac').click()},
  matdel:async el=>{if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo para borrar';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='Borrar'}},3500);return}
   const c=CST(),id=el.dataset.id,quitar=a=>(a||[]).filter(i=>i.m!==id),rec={};for(const k in c.recetas||{})rec[k]={...c.recetas[k],items:quitar(c.recetas[k].items)};
@@ -1335,6 +1372,7 @@ document.addEventListener('change',async e=>{
  if(e.target.id==='pmot'){S.pick.m=e.target.value;return}
  const el=e.target;
  if(el.dataset.a==='cfoto'){el.disabled=true;await A.cfoto(el);return}
+ if(el.dataset.a==='flis'&&el.files.length){await subirLista(el.files[0]);return}
  if(el.dataset.a==='ffac'&&el.files.length){await leerFoto(el.files[0]);el.value='';return}
  if(el.dataset.a==='estup'&&el.files.length){const fs=[...el.files],id=el.dataset.id;el.disabled=true;
   await guardar(async()=>{const arch=[];for(let i=0;i<fs.length;i++){toast(`Subiendo ${i+1} de ${fs.length}…`);const aid=await subir(fs[i]);arch.push({id:aid,ct:subir.ct||fs[i].type})}
@@ -1378,8 +1416,8 @@ const F={
   const n=todos?matsL().length:ids.size;if(!p||!n)return toast('Elegí el porcentaje y los materiales.');
   const ms=matsL().map(m=>todos||ids.has(m.id)?conHist(m,redPrecio(m.precio*(1+p/100))):m);
   if(await guardarCostos({...CST(),mats:ms},`Listo: ${n} precio${n>1?'s':''} ${p>0?'subido':'bajado'}${n>1?'s':''} ${Math.abs(p)}%`))close()},
- mat:async fm=>{const fd=new FormData(fm),id=fm.dataset.id||uid8(),ms=matsL();const prev=ms.find(x=>x.id===id),precio=num(fd.get('precio')),base={...(prev||{}),id,n:String(fd.get('n')).trim(),pres:String(fd.get('pres')||'').trim(),rinde:Math.max(0.01,+fd.get('rinde')||1)},m=prev?conHist({...base,precio:prev.precio},precio):{...base,precio,act:today()};
-  if(await guardarCostos({...CST(),mats:prev?ms.map(x=>x.id===id?m:x):[...ms,m]},'Material guardado'))close()},
+ mat:async fm=>{const fd=new FormData(fm),id=fm.dataset.id||uid8(),ms=matsL();const prev=ms.find(x=>x.id===id),precio=num(fd.get('precio')),base={...(prev||{}),id,n:String(fd.get('n')).trim(),pres:String(fd.get('pres')||'').trim(),rinde:Math.max(0.01,+fd.get('rinde')||1)},lk=fm.dataset.lk,m=prev?conHist({...base,precio:prev.precio},precio):{...base,precio,act:today(),...(lk?{lk}:{})};
+  if(await guardarCostos({...CST(),mats:prev?ms.map(x=>x.id===id?m:x):[...ms,m]},'Material guardado')){close();if(lk&&!fm.dataset.id)mLista()}},
  matimp:async fm=>{const ls=String(new FormData(fm).get('txt')||'').split(/\n/).map(l=>l.trim()).filter(Boolean);const ms=[...matsL()];let nu=0,ac=0;
   for(const l of ls){const p=l.split(/\s*[;|\t]\s*/);if(p.length<2)continue;const n=p[0].replace(/^[-•*\d.)\s]+(?=\D)/,'').trim();const precio=numTxt(p.length>=3?p[2]:p[1]);if(!n||!precio)continue;
    const pres=p.length>=3?p[1]:'',rinde=Math.max(0.01,numTxt(p[3])||1),i=ms.findIndex(x=>x.n.toLowerCase()===n.toLowerCase());
