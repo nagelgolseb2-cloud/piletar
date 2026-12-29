@@ -189,7 +189,7 @@ function pdf(x){
 
 /* ---------- pantallas ---------- */
 function iniciar(app){
- const {S,A,F,esc,money,num,today,ymd,at,fCorta,uid8,cfg,TRATS,puede,modal,close,toast,guardar,audit,bajar,db,recetaDe,arDe,arCod}=app;
+ const {S,A,F,esc,money,num,today,ymd,at,fCorta,uid8,cfg,TRATS,puede,modal,close,toast,guardar,audit,bajar,db,BASE,recetaDe,matsL,cUso,arDe,arCod,llevaLab,costos,guardarCostos}=app;
  const $=s=>document.querySelector(s),TACTIL=matchMedia('(pointer:coarse)').matches;
  let D=null,arch=null;
  const titulos=()=>[...new Set([...TRATS,...Object.keys(S.costos?.recetas||{})])];
@@ -223,33 +223,56 @@ function iniciar(app){
  function paso2(){paso(2,'¿Qué le vas a hacer?',`<form data-form="pvque"><div id="pvtl"></div>
   <label for="pvx">¿Otro? Escribilo o decilo</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="pvx" enterkeyhint="done" autocomplete="off" placeholder="Ej.: corona a 200 mil"><button type="button" class="btn alt" data-a="pvotro">Agregar</button></div>
   <div style="${PIE}"><p style="font-weight:800;font-size:18px;margin:0" id="pvtot" aria-live="polite"></p><p class="sm" id="pvcos" style="margin:0 0 10px"></p><div class="row" style="flex-wrap:nowrap"><button class="btn line" type="button" data-a="pvpaso1">Volver</button><button class="btn acc" type="submit" style="${ANCHO100}">Ver el PDF</button></div></div></form>`);
-  $('#pvtl').addEventListener('input',e=>{const i=D.items.find(x=>x.d===e.target.dataset.d);if(!i)return;const v=e.target.value.replace('$','').trim();i.p=v?Math.max(0,num(v)):null;i.de='';e.target.style.borderColor=v?'':'var(--acc2)';verPie(i.d);suma()});
-  $('#pvtl').addEventListener('change',e=>{const ar=e.target.dataset.ar;if(ar){D.ar[ar]=e.target.value;return verTrat()}if(e.target.value.trim())e.target.value=pesos(num(e.target.value.replace('$','')))});
+  $('#pvtl').addEventListener('input',e=>{const lb=e.target.dataset.lab;if(lb){const v=e.target.value.replace('$','').trim();if(v)D.lab[lb]=Math.max(0,num(v));else delete D.lab[lb];verPie(lb);return suma()}
+   const i=D.items.find(x=>x.d===e.target.dataset.d);if(!i)return;const v=e.target.value.replace('$','').trim();i.p=v?Math.max(0,num(v)):null;i.de='';e.target.style.borderColor=v?'':'var(--acc2)';verPie(i.d);suma()});
+  $('#pvtl').addEventListener('change',e=>{const ar=e.target.dataset.ar;if(ar){D.ar[ar]=e.target.value;return verTrat()}if('pct' in e.target.dataset)return;if(e.target.value.trim())e.target.value=pesos(num(e.target.value.replace('$','')))});
+  $('#pvtl').addEventListener('keydown',e=>{if(e.key==='Enter'&&'pct' in e.target.dataset){e.preventDefault();A.pvpctok({dataset:{d:e.target.dataset.pct}})}});
   $('#pvx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();A.pvotro()}});
   verTrat()}
- /* ---- arancel mínimo del Colegio, solo para la odontóloga ----
-    Ya incluye los materiales: es una referencia para comparar el valor final. Los materiales, el laboratorio y
-    la ganancia real se ven en Cuentas. Nada de esto pasa al PDF ni a la ficha, que el paciente puede leer. */
+ /* ---- arancel, oferta y costos: solo para la odontóloga ----
+    El arancel mínimo del Colegio ya incluye los materiales, así que nunca se suman al valor final. A favor o en contra se
+    mide contra los costos: valor final menos los materiales de la receta de Cuentas y el laboratorio, si lleva.
+    El porcentaje de la oferta lo pone cada consultorio y se guarda con sus costos, no en este archivo.
+    Nada de esto pasa a los renglones, al PDF ni a la ficha, que el paciente puede leer. Lo que falta se avisa. */
  const veCosto=()=>puede('cuentas')&&!!S.got.costos;
  const clave=d=>d==='Restauración'?'Arreglo (restauración)':d;
  function arancel(i){const t=clave(i.d),op=arDe(t),cod=D.ar[i.d]??recetaDe(t).ar??'',a=arCod(cod);return {a,op,cod,ar:a?a[3]*i.q:0}}
+ // k: cuántas veces se usa la receta
+ function usa(arr,k,falta){let n=0;for(const it of arr||[]){const c=+it.c||0,m=matsL().find(x=>x.id===it.m);if(!c)continue;if(!m)falta.push('un material que ya no está en la lista');else if(!+m.precio)falta.push('el precio de '+m.n);else n+=cUso(m)*c*k}return n}
+ function costo(i){const t=clave(i.d),r=recetaDe(t),falta=[],lleva=llevaLab(t),lab=D.lab[i.d];let mat=null;
+  if(!(r.items||[]).length)falta.push('los materiales, en Cuentas');else mat=usa(r.items,i.q,falta)+usa(recetaDe(BASE).items,1,falta);
+  const fm=falta.length>0;if(lleva&&lab==null)falta.push('el laboratorio');
+  return {mat,fm,lleva,lab,falta,suma:Math.round((mat||0)+(lleva&&lab||0))}}
+ const pct=()=>{const n=+costos()?.menos;return n>0&&n<100?n:0};
+ const oferta=c=>Math.round(c.a[3]*(100-pct())/100);
  const renglon=(a,b)=>`<div class="row" style="flex-wrap:nowrap;justify-content:space-between;gap:10px;padding:3px 0"><span>${a}</span><span style="text-align:end;flex:none;max-width:60%">${b}</span></div>`;
- const PASTEL='background:light-dark(#fff2d2,#2d2818);border:1px solid light-dark(#efdcae,#4a4128)',AZUL='light-dark(#1d3fbf,#a3bcff)',ROJO='light-dark(#b3201a,#ff9c92)';
+ const PASTEL='background:light-dark(#fff2d2,#2d2818);border:1px solid light-dark(#efdcae,#4a4128)',RAYA='1px solid light-dark(#efdcae,#4a4128)',AZUL='light-dark(#1d3fbf,#a3bcff)',ROJO='light-dark(#b3201a,#ff9c92)';
+ const FALTA=t=>`<b style="color:var(--acc2)">${t}</b>`;
  // la diferencia lleva siempre la palabra, además del color
- const difTxt=n=>!n?'<b>Igual al arancel mínimo</b>':`<b style="color:${n>0?AZUL:ROJO}">${n>0?'▲ A favor':'▼ En contra'} ${money(Math.abs(n))}</b>`;
- const noComp=c=>`<span>No se puede comparar: ${c.op.length?'elegí el arancel':'no figura en la lista'}</span>`;
- const difItem=i=>{const c=arancel(i);return !c.a?noComp(c):i.p==null?'<span>Poné el valor final para comparar</span>':difTxt(i.p*i.q-c.ar)};
- const difTotal=()=>{const x=arTotal();return x.sin?`<span>No se puede comparar el total: ${x.sin===1?'falta 1 arancel':`faltan ${x.sin} aranceles`}</span>`:D.items.some(i=>i.p==null)?'<span>Falta poner un valor final</span>':difTxt(tot()-x.ar)};
- const cajaAr=i=>{const c=arancel(i);return `<p style="margin:4px 0 2px;font-size:16px">${difItem(i)}</p>`+(c.a&&i.p!==c.a[3]?`<button type="button" class="btn s line" style="margin:6px 0 2px" data-a="pvusar" data-d="${esc(i.d)}">Usar el arancel como valor final</button>`:'')};
- const arTxt=c=>c.a?`<b>${money(c.ar)}</b>`:`<span class="mute">${c.op.length?'sin elegir':'no figura en la lista'}</span>`;
- function caja(i){if(!veCosto())return '';const c=arancel(i),d=esc(i.d);
+ const difTxt=n=>!n?'<b>No ganás ni perdés</b>':`<b style="color:${n>0?AZUL:ROJO}">${n>0?'▲ A favor':'▼ En contra: perdés'} <span style="white-space:nowrap">${money(Math.abs(n))}</span></b>`;
+ const difCon=(i,v)=>{const c=costo(i);return c.falta.length?`<span>Falta cargar ${esc(c.falta.join(' y '))}</span>`:difTxt(v-c.suma)};
+ const difItem=i=>i.p==null?'<span>Poné el valor final para ver si te conviene</span>':difCon(i,i.p*i.q);
+ const costoTotal=()=>{const l=D.items.map(costo);return {suma:l.reduce((a,c)=>a+c.suma,0),faltan:l.filter(c=>c.falta.length).length}};
+ const difTotal=()=>{const x=costoTotal();return D.items.some(i=>i.p==null)?'<span>Falta poner un valor final</span>':x.faltan?`<span>Falta cargar el costo de ${x.faltan===1?'1 tratamiento':x.faltan+' tratamientos'}</span>`:difTxt(tot()-x.suma)};
+ const campoPct=d=>[...document.querySelectorAll('#pvtl [data-pct]')].find(x=>x.dataset.pct===d);
+ const cajaPct=d=>`<p style="margin:4px 0;font-weight:700">¿Cuánto menos que el arancel querés cobrar?</p><div class="row" style="flex-wrap:nowrap"><input data-pct="${d}" aria-label="Porcentaje menos que el arancel" inputmode="decimal" autocomplete="off" placeholder="%" value="${pct()||''}" style="width:90px;text-align:end"><span>%</span><button type="button" class="btn s alt" data-a="pvpctok" data-d="${d}">Guardar</button></div><p class="sm" style="margin:4px 0 0">Queda guardado para los próximos. El paciente no lo ve.</p>`;
+ function cajaOf(i){const c=arancel(i),d=esc(i.d);if(!c.a)return '';if(!pct()||D.edPct===i.d)return cajaPct(d);
+  const o=oferta(c),cu=i.q>1?' cada uno':'';
+  return (i.p===o?`<p style="margin:4px 0">✓ Estás cobrando ${pct()}% menos que el arancel.</p>`
+   :`<p style="margin:4px 0">El arancel es ${money(c.a[3])}${cu}. ¿Querés cobrar ${pct()}% menos?</p><button type="button" class="btn s alt" data-a="pvusar" data-d="${d}">Cobrar ${money(o)}${cu}</button><p style="margin:6px 0 4px">Si cobrás eso: ${difCon(i,o*i.q)}</p>`)
+   +`<button type="button" class="btn s line" data-a="pvpct" data-d="${d}">Cambiar el ${pct()}%</button>`}
+ const cajaRes=i=>`<p style="margin:4px 0 2px;font-size:16px">${i.p==null?'':'Con tu valor final: '}${difItem(i)}</p>`;
+ const arTxt=c=>c.a?`<b>${money(c.ar)}</b>`:`<span>${c.op.length?'sin elegir':'no figura en la lista'}</span>`;
+ const matTxt=c=>c.mat==null?FALTA('sin cargar'):money(c.mat)+(c.fm?' '+FALTA('incompleto'):'');
+ function caja(i){if(!veCosto())return '';const c=arancel(i),k=costo(i),d=esc(i.d),x=i.q>1?` × ${i.q}`:'';
   return `<div class="sm" style="${PASTEL};border-radius:10px;padding:10px;margin-top:8px"><b>🔒 Solo lo ves vos</b>
-  ${renglon('Arancel mínimo'+(c.a&&i.q>1?` × ${i.q}`:'')+'<br><span>Ya incluye los materiales</span>',arTxt(c))}
+  ${renglon('Arancel mínimo'+(c.a?x:''),arTxt(c))}
   ${c.op.length?`<select data-ar="${d}" aria-label="Arancel de ${d}" style="font-size:16px;min-height:44px;margin:2px 0 6px"><option value="">Elegir el arancel…</option>${[...(c.a&&!c.op.includes(c.a)?[c.a]:[]),...c.op].map(o=>`<option value="${o[0]}" ${o[0]===c.cod?'selected':''}>${money(o[3])} · ${esc(o[2])}</option>`).join('')}</select>`:''}
-  <div data-comp="${d}">${cajaAr(i)}</div></div>`}
- const verPie=d=>{const i=D.items.find(x=>x.d===d),e=[...document.querySelectorAll('#pvtl [data-comp]')].find(x=>x.dataset.comp===d);if(i&&e)e.innerHTML=cajaAr(i)};
- const arTotal=()=>{const l=D.items.map(arancel);return {ar:l.reduce((a,c)=>a+c.ar,0),sin:l.filter(c=>!c.a).length}};
- const arTotTxt=x=>x.sin===D.items.length?'sin elegir':money(x.ar)+(x.sin?` (${x.sin===1?'falta 1 tratamiento':`faltan ${x.sin} tratamientos`})`:'');
+  <div data-of="${d}">${cajaOf(i)}</div>
+  <div style="border-top:${RAYA};margin-top:8px;padding-top:6px">${renglon('Costo de materiales'+(k.mat!=null?x:''),matTxt(k))}
+  ${k.lleva?`<div class="row" style="flex-wrap:nowrap;margin:4px 0"><span class="grow">Laboratorio${i.q>1?' (en total)':''}</span><input data-lab="${d}" inputmode="numeric" autocomplete="off" aria-label="Laboratorio de ${d}" placeholder="$" value="${k.lab==null?'':pesos(k.lab)}" style="width:50%;text-align:end"></div>`:''}
+  <div data-comp="${d}">${cajaRes(i)}</div></div></div>`}
+ const verPie=d=>{const i=D.items.find(x=>x.d===d),en=k=>[...document.querySelectorAll(`#pvtl [data-${k}]`)].find(x=>x.dataset[k]===d);if(!i)return;const a=en('of'),b=en('comp');if(a)a.innerHTML=cajaOf(i);if(b)b.innerHTML=cajaRes(i)};
  function verTrat(){const l=lista(),mas=D.items.filter(i=>!l.some(x=>x.d===i.d)).map(i=>({d:i.d,p:null})),b='min-height:46px;min-width:46px;padding:0;font-size:22px';
   $('#pvtl').innerHTML=[...mas,...l].map(x=>{const i=D.items.find(y=>y.d===x.d),d=esc(x.d);
    return i?`<div class="card" style="padding:8px 10px;margin:0 0 8px;border:2px solid var(--br2)"><div class="row" style="flex-wrap:nowrap"><b class="grow" style="font-size:17px">${d}</b><button type="button" class="btn alt" style="${b}" data-a="pvmenos" data-d="${d}" aria-label="Uno menos de ${d}">−</button><b style="min-width:24px;text-align:center;font-size:18px">${i.q}</b><button type="button" class="btn alt" style="${b}" data-a="pvsuma" data-d="${d}" aria-label="Uno más de ${d}">+</button></div>
@@ -288,7 +311,7 @@ function iniciar(app){
   D.anticipo=Math.max(0,num(f.anticipo.value.replace('$','')));D.cuotas=+f.cuotas.value;D.valido=Math.max(1,Math.round(num(f.valido.value))||30);D.notas=f.notas.value.trim();
   D.desc=Math.max(0,num(f.desc.value.replace(/[$%]/g,'')));D.descTipo=f.descTipo.value;D.num=f.num.value.trim()||'0001';for(const k of['dni','tel','mail','cob'])D.con[k]=f.elements['c'+k].value.trim()}
  const suma=()=>{const t=$('#pvtot');if(t)t.textContent=`Valor final ${money(tot())}`+(desc()?` (con ${money(desc())} de descuento)`:'')+(D.cuotas?` · ${D.anticipo?'anticipo '+money(D.anticipo)+' y ':''}${D.cuotas} cuotas de ${money(cuota())}`:'');
-  const c=$('#pvcos');if(c){c.innerHTML=D.items.length&&veCosto()?`🔒 ${difTotal()}`:''}};
+  const c=$('#pvcos');if(c){c.innerHTML=D.items.length&&veCosto()?`🔒 ${difTotal()}<br>No incluye los gastos fijos, como el alquiler.`:''}};
 
  function pantRevisar(){const cs=[...new Set([0,1,2,3,4,5,6,8,10,12,18,24,D.cuotas])].sort((a,b)=>a-b);
   modal('Todos los detalles',`<form data-form="pvver"><label for="pvp" style="margin-top:0">Paciente</label><input id="pvp" name="pac" required autocomplete="off" value="${esc(D.pac)}" placeholder="Nombre y apellido"><div id="pvf"></div>
@@ -324,7 +347,7 @@ function iniciar(app){
   <p class="sm mute" style="margin:8px 0 0">${TACTIL?'Elegís WhatsApp, mail o guardarlo en el teléfono.':'Después lo adjuntás en WhatsApp o en un mail.'}</p>
   <div class="row" style="margin-top:12px"><button class="btn s line" data-a="pvpagos">${D.cuotas||D.anticipo?'Cambiar anticipo y cuotas':'+ Anticipo y cuotas'}</button><button class="btn s line" data-a="pvdetalle">Pieza, descuento o notas</button></div>
   ${separa()?`<p style="margin:10px 0 0"><button class="btn s line" data-a="pvjuntar">${D.junta?'Separar en instalación y controles':'Poner la ortodoncia en un solo renglón'}</button></p>`:''}
-  ${veCosto()?`<details class="card" style="${PASTEL};margin:14px 0 0;padding:12px"><summary style="cursor:pointer;font-weight:700">🔒 Ver los costos (no sale en el PDF)</summary><div class="sm" style="margin-top:8px">${D.items.map(i=>`<div style="padding:6px 0;border-bottom:1px solid light-dark(#efdcae,#4a4128)"><b>${i.q>1?i.q+' × ':''}${esc(i.d)}</b>${renglon('Valor final',i.p==null?'—':money(i.p*i.q))}${renglon('Arancel mínimo',arTxt(arancel(i)))}<div>${difItem(i)}</div></div>`).join('')}<div style="margin-top:8px">${renglon('<b>Valor final total</b>',`<b>${money(tot())}</b>`)}${renglon('Arancel mínimo total',arTotTxt(arTotal()))}<p style="margin:4px 0 0;font-size:16px" id="pvdif">${difTotal()}</p></div><p style="margin:6px 0 0">El arancel ya incluye los materiales. Lo que ganás en cada trabajo se ve en Cuentas.</p></div></details>`:''}
+  ${veCosto()?`<details class="card" style="${PASTEL};margin:14px 0 0;padding:12px"><summary style="cursor:pointer;font-weight:700">🔒 Ver los costos (no sale en el PDF)</summary><div class="sm" style="margin-top:8px">${D.items.map(i=>{const c=costo(i);return `<div style="padding:6px 0;border-bottom:${RAYA}"><b>${i.q>1?i.q+' × ':''}${esc(i.d)}</b>${renglon('Valor final',i.p==null?'—':money(i.p*i.q))}${renglon('Costo de materiales',matTxt(c))}${c.lleva?renglon('Laboratorio',c.lab==null?FALTA('sin cargar'):money(c.lab)):''}${renglon('Arancel mínimo (referencia)',arTxt(arancel(i)))}<div>${difItem(i)}</div></div>`}).join('')}<div style="margin-top:8px">${renglon('<b>Valor final total</b>',`<b>${money(tot())}</b>`)}<p style="margin:4px 0 0;font-size:16px" id="pvdif">${difTotal()}</p></div><p style="margin:6px 0 0">No incluye los gastos fijos, como el alquiler.</p></div></details>`:''}
   ${f?`<div class="card" style="margin:14px 0 0;padding:12px"><p class="sm" style="margin:0 0 8px">Si querés, guardalo también en la ficha de <b>${esc(f.nombre)}</b>. Lo va a ver en su app.</p><button class="btn s alt" data-a="pvguardar" ${D.guardado?'disabled':''}>${D.guardado?'✓ Guardado en la ficha':'Guardar en la ficha'}</button></div>`:''}`);
   dibujar(b).catch(e=>{console.error(e);const w=$('#pvh');if(w)w.innerHTML=`<div class="sm" style="padding:10px"><b>${esc(x.pac.nombre)}</b><br>${x.items.map(i=>`${i.q} × ${esc(i.d)}: ${money(i.q*i.p)}`).join('<br>')}<br><b>Total ${money(x.total)}</b></div>`})}
  // muestra el PDF real, con el mismo lector que ya usa la lista del proveedor
@@ -339,7 +362,9 @@ function iniciar(app){
   pvpaso1:()=>paso1(),pvpaso2:()=>paso2(),pvdetalle:()=>pantRevisar(),pvolver:()=>{tomar();paso2()},pvpagos:()=>paso3(),
   pvsuma:el=>{const x=lista().find(y=>y.d===el.dataset.d);sumar(el.dataset.d,x?.p,'app');verTrat()},
   pvmenos:el=>{const i=D.items.find(y=>y.d===el.dataset.d);if(i&&--i.q<1)D.items=D.items.filter(y=>y!==i);verTrat()},
-  pvusar:el=>{const i=D.items.find(y=>y.d===el.dataset.d);if(!i)return;const c=arancel(i);if(!c.a)return;i.p=c.a[3];i.de='';verTrat()},
+  pvusar:el=>{const i=D.items.find(y=>y.d===el.dataset.d);if(!i)return;const c=arancel(i);if(!c.a)return;i.p=oferta(c);i.de='';verTrat()},
+  pvpct:el=>{D.edPct=el.dataset.d;verPie(D.edPct);campoPct(D.edPct)?.focus()},
+  pvpctok:async el=>{const n=+String(campoPct(el.dataset.d)?.value||'').replace('%','').trim().replace(',','.');if(!(n>0&&n<100))return toast('Poné un número entre 1 y 99');if(await guardarCostos({...costos(),menos:n},'Porcentaje guardado')){D.edPct='';verTrat()}},
   pvotro:()=>{const e=$('#pvx'),v=e.value.trim();if(!v)return;const r=leer(v,{titulos:titulos(),precio}).items;
    if(r.length)r.forEach(i=>sumar(visible(i.d),i.p,i.de,i.q,i.pz));else sumar(v[0].toUpperCase()+v.slice(1),null,'');
    e.value='';e.blur();verTrat();$('#pvtl').scrollIntoView({block:'start'})},
@@ -358,7 +383,7 @@ function iniciar(app){
    const x={fecha:D.fecha,items:[...finales().map(i=>({d:i.d+(i.pz?' pieza '+i.pz:'')+(i.q>1?` (${i.q} × ${money(i.p)})`:''),p:i.q*i.p})),...(desc()?[{d:'Descuento'+(D.descTipo==='%'?` ${String(D.desc).replace('.',',')}%`:''),p:-desc()}]:[])],total:tot(),anticipo:D.anticipo,cuotas:D.cuotas,valido:D.valido,notas:D.notas,estado:'enviado',creado:Date.now()},de=D;
    if(await guardar(()=>db().collection(`historia/${pid}/presup`).doc(de.id).set(x),'Guardado: ya lo ve el paciente')){de.guardado=1;usado();el.textContent='✓ Guardado en la ficha';audit('Creó','Presupuesto',pid,money(x.total))}else el.disabled=false}
  });
- const nuevo=()=>({pac:'',pid:'',con:{dni:'',tel:'',mail:'',cob:''},items:[],cuotas:0,anticipo:0,desc:0,descTipo:'%',num:String(ultimo()+1).padStart(4,'0'),valido:30,notas:'',ar:{},id:uid8(),fecha:today()});
+ const nuevo=()=>({pac:'',pid:'',con:{dni:'',tel:'',mail:'',cob:''},items:[],cuotas:0,anticipo:0,desc:0,descTipo:'%',num:String(ultimo()+1).padStart(4,'0'),valido:30,notas:'',ar:{},lab:{},edPct:'',id:uid8(),fecha:today()});
  const listo=()=>{if(!tot())return toast('El total está en cero. Revisá los precios.');if(D.anticipo>tot())return toast('El anticipo es más grande que el total.');
   if(D.guardado){D.guardado=0;D.id=uid8()}pantPdf()};
  Object.assign(F,{
