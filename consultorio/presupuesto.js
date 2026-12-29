@@ -234,12 +234,17 @@ function iniciar(app){
  const clave=d=>d==='Restauración'?'Arreglo (restauración)':d;
  function arancel(i){const t=clave(i.d),op=arDe(t),cod=D.ar[i.d]??recetaDe(t).ar??'',a=arCod(cod);return {a,op,cod,ar:a?a[3]*i.q:0}}
  const renglon=(a,b)=>`<div class="row" style="flex-wrap:nowrap;justify-content:space-between;gap:10px;padding:3px 0"><span>${a}</span><span style="text-align:end;flex:none;max-width:60%">${b}</span></div>`;
- const compara=(ar,v)=>v===ar?'Tu valor final es igual al mínimo.':`Tu valor final está ${money(Math.abs(v-ar))} ${v<ar?'por debajo':'por encima'} del mínimo.`;
- const cajaAr=i=>{const c=arancel(i);return !c.a?'':(i.p==null?'':`<p class="sm mute" style="margin:2px 0 0">${compara(c.ar,i.p*i.q)}</p>`)+(i.p!==c.a[3]?`<button type="button" class="btn s line" style="margin:6px 0 2px" data-a="pvusar" data-d="${esc(i.d)}">Usar el arancel como valor final</button>`:'')};
+ const PASTEL='background:light-dark(#fff2d2,#2d2818);border:1px solid light-dark(#efdcae,#4a4128)',AZUL='light-dark(#1d3fbf,#a3bcff)',ROJO='light-dark(#b3201a,#ff9c92)';
+ // la diferencia lleva siempre la palabra, además del color
+ const difTxt=n=>!n?'<b>Igual al arancel mínimo</b>':`<b style="color:${n>0?AZUL:ROJO}">${n>0?'▲ A favor':'▼ En contra'} ${money(Math.abs(n))}</b>`;
+ const noComp=c=>`<span>No se puede comparar: ${c.op.length?'elegí el arancel':'no figura en la lista'}</span>`;
+ const difItem=i=>{const c=arancel(i);return !c.a?noComp(c):i.p==null?'<span>Poné el valor final para comparar</span>':difTxt(i.p*i.q-c.ar)};
+ const difTotal=()=>{const x=arTotal();return x.sin?`<span>No se puede comparar el total: ${x.sin===1?'falta 1 arancel':`faltan ${x.sin} aranceles`}</span>`:D.items.some(i=>i.p==null)?'<span>Falta poner un valor final</span>':difTxt(tot()-x.ar)};
+ const cajaAr=i=>{const c=arancel(i);return `<p style="margin:4px 0 2px;font-size:16px">${difItem(i)}</p>`+(c.a&&i.p!==c.a[3]?`<button type="button" class="btn s line" style="margin:6px 0 2px" data-a="pvusar" data-d="${esc(i.d)}">Usar el arancel como valor final</button>`:'')};
  const arTxt=c=>c.a?`<b>${money(c.ar)}</b>`:`<span class="mute">${c.op.length?'sin elegir':'no figura en la lista'}</span>`;
  function caja(i){if(!veCosto())return '';const c=arancel(i),d=esc(i.d);
-  return `<div class="sm" style="background:var(--soft);border-radius:10px;padding:10px;margin-top:8px"><b>🔒 Solo lo ves vos</b>
-  ${renglon('Arancel mínimo'+(c.a&&i.q>1?` × ${i.q}`:'')+'<br><span class="mute">Ya incluye los materiales</span>',arTxt(c))}
+  return `<div class="sm" style="${PASTEL};border-radius:10px;padding:10px;margin-top:8px"><b>🔒 Solo lo ves vos</b>
+  ${renglon('Arancel mínimo'+(c.a&&i.q>1?` × ${i.q}`:'')+'<br><span>Ya incluye los materiales</span>',arTxt(c))}
   ${c.op.length?`<select data-ar="${d}" aria-label="Arancel de ${d}" style="font-size:16px;min-height:44px;margin:2px 0 6px"><option value="">Elegir el arancel…</option>${[...(c.a&&!c.op.includes(c.a)?[c.a]:[]),...c.op].map(o=>`<option value="${o[0]}" ${o[0]===c.cod?'selected':''}>${money(o[3])} · ${esc(o[2])}</option>`).join('')}</select>`:''}
   <div data-comp="${d}">${cajaAr(i)}</div></div>`}
  const verPie=d=>{const i=D.items.find(x=>x.d===d),e=[...document.querySelectorAll('#pvtl [data-comp]')].find(x=>x.dataset.comp===d);if(i&&e)e.innerHTML=cajaAr(i)};
@@ -283,7 +288,7 @@ function iniciar(app){
   D.anticipo=Math.max(0,num(f.anticipo.value.replace('$','')));D.cuotas=+f.cuotas.value;D.valido=Math.max(1,Math.round(num(f.valido.value))||30);D.notas=f.notas.value.trim();
   D.desc=Math.max(0,num(f.desc.value.replace(/[$%]/g,'')));D.descTipo=f.descTipo.value;D.num=f.num.value.trim()||'0001';for(const k of['dni','tel','mail','cob'])D.con[k]=f.elements['c'+k].value.trim()}
  const suma=()=>{const t=$('#pvtot');if(t)t.textContent=`Valor final ${money(tot())}`+(desc()?` (con ${money(desc())} de descuento)`:'')+(D.cuotas?` · ${D.anticipo?'anticipo '+money(D.anticipo)+' y ':''}${D.cuotas} cuotas de ${money(cuota())}`:'');
-  const c=$('#pvcos');if(c){c.textContent=D.items.length&&veCosto()?`🔒 Arancel mínimo: ${arTotTxt(arTotal())}`:''}};
+  const c=$('#pvcos');if(c){c.innerHTML=D.items.length&&veCosto()?`🔒 ${difTotal()}`:''}};
 
  function pantRevisar(){const cs=[...new Set([0,1,2,3,4,5,6,8,10,12,18,24,D.cuotas])].sort((a,b)=>a-b);
   modal('Todos los detalles',`<form data-form="pvver"><label for="pvp" style="margin-top:0">Paciente</label><input id="pvp" name="pac" required autocomplete="off" value="${esc(D.pac)}" placeholder="Nombre y apellido"><div id="pvf"></div>
@@ -319,7 +324,7 @@ function iniciar(app){
   <p class="sm mute" style="margin:8px 0 0">${TACTIL?'Elegís WhatsApp, mail o guardarlo en el teléfono.':'Después lo adjuntás en WhatsApp o en un mail.'}</p>
   <div class="row" style="margin-top:12px"><button class="btn s line" data-a="pvpagos">${D.cuotas||D.anticipo?'Cambiar anticipo y cuotas':'+ Anticipo y cuotas'}</button><button class="btn s line" data-a="pvdetalle">Pieza, descuento o notas</button></div>
   ${separa()?`<p style="margin:10px 0 0"><button class="btn s line" data-a="pvjuntar">${D.junta?'Separar en instalación y controles':'Poner la ortodoncia en un solo renglón'}</button></p>`:''}
-  ${veCosto()?`<details class="card" style="margin:14px 0 0;padding:12px"><summary style="cursor:pointer;font-weight:700">🔒 Comparar con el arancel mínimo (no sale en el PDF)</summary><div class="sm" style="margin-top:8px">${D.items.map(i=>renglon((i.q>1?i.q+' × ':'')+esc(i.d),arTxt(arancel(i)))).join('')}<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:6px">${renglon('Arancel mínimo',arTotTxt(arTotal()))}${renglon('<b>Valor final</b>',`<b>${money(tot())}</b>`)}</div><p class="mute" style="margin:6px 0 0">El arancel ya incluye los materiales. Lo que ganás en cada trabajo se ve en Cuentas.</p></div></details>`:''}
+  ${veCosto()?`<details class="card" style="${PASTEL};margin:14px 0 0;padding:12px"><summary style="cursor:pointer;font-weight:700">🔒 Ver los costos (no sale en el PDF)</summary><div class="sm" style="margin-top:8px">${D.items.map(i=>`<div style="padding:6px 0;border-bottom:1px solid light-dark(#efdcae,#4a4128)"><b>${i.q>1?i.q+' × ':''}${esc(i.d)}</b>${renglon('Valor final',i.p==null?'—':money(i.p*i.q))}${renglon('Arancel mínimo',arTxt(arancel(i)))}<div>${difItem(i)}</div></div>`).join('')}<div style="margin-top:8px">${renglon('<b>Valor final total</b>',`<b>${money(tot())}</b>`)}${renglon('Arancel mínimo total',arTotTxt(arTotal()))}<p style="margin:4px 0 0;font-size:16px" id="pvdif">${difTotal()}</p></div><p style="margin:6px 0 0">El arancel ya incluye los materiales. Lo que ganás en cada trabajo se ve en Cuentas.</p></div></details>`:''}
   ${f?`<div class="card" style="margin:14px 0 0;padding:12px"><p class="sm" style="margin:0 0 8px">Si querés, guardalo también en la ficha de <b>${esc(f.nombre)}</b>. Lo va a ver en su app.</p><button class="btn s alt" data-a="pvguardar" ${D.guardado?'disabled':''}>${D.guardado?'✓ Guardado en la ficha':'Guardar en la ficha'}</button></div>`:''}`);
   dibujar(b).catch(e=>{console.error(e);const w=$('#pvh');if(w)w.innerHTML=`<div class="sm" style="padding:10px"><b>${esc(x.pac.nombre)}</b><br>${x.items.map(i=>`${i.q} × ${esc(i.d)}: ${money(i.q*i.p)}`).join('<br>')}<br><b>Total ${money(x.total)}</b></div>`})}
  // muestra el PDF real, con el mismo lector que ya usa la lista del proveedor
