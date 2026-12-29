@@ -1591,7 +1591,7 @@ const F={
    await db.doc('pacientes/'+S.uid).update({avisos:[...(S.me?.avisos||[]),a]})},'Pago informado. Te avisamos cuando lo confirme.');
   if(ok)close();else btn.disabled=false}
 };
-window.PRES?.iniciar({S,A,F,esc,money,num,today,ymd,at,fCorta,uid8,cfg,TRATS,puede,modal,close,toast,guardar,audit,bajar,db:()=>db,BASE,recetaDe,matsL,cUso,arDe,arCod,llevaLab});
+window.PRES?.iniciar({S,A,F,esc,money,num,today,ymd,at,fCorta,uid8,cfg,TRATS,puede,modal,close,toast,guardar,audit,bajar,db:()=>db,recetaDe,arDe,arCod});
 document.addEventListener('submit',e=>{const fm=e.target;const f=F[fm.dataset.form];if(!f)return;e.preventDefault();f(fm)});
 
 /* ---------- datos ---------- */
