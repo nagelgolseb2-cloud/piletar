@@ -254,6 +254,7 @@ a{color:var(--br2)}
 <script src="supa.js"></script>
 <script src="ocr.js" defer></script>
 <script src="lista.js" defer></script>
+<script src="aranceles.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -712,6 +713,17 @@ const cTot=c=>(+c.costo||0)+(+c.lab||0); // materiales + lo que cobró el labora
 const llevaLab=tit=>{const r=(CST().recetas||{})[tit];return r&&'lab' in r?!!r.lab:/pr[oó]tesis/i.test(tit||'')};
 const faltaLab=(t,c)=>llevaLab(t.titulo)&&c.lab==null;
 const costoBase=()=>costoRec(BASE);
+/* aranceles mínimos del Colegio (aranceles.js): son una referencia, nunca cambian un precio ya cargado */
+const ARS=()=>window.ARANCELES?.items||[];
+const AR_DE=[[/consulta|diagn/i,/^01\./],[/limpieza|tartrec/i,/^05\.0[12]$/],[/arreglo|restaur|composite/i,/^02\./],[/conducto|endodon/i,/^03\./],[/extracci/i,/^10\.(01|09|11|18|19)$/],[/ortodon/i,/^06\.0[1-4]$/],[/pr[oó]tesis|corona|puente|perno|incrust/i,/^04\./],[/control/i,/^06\.0[56]$/]];
+const arDe=t=>{const r=AR_DE.find(x=>x[0].test(t||''));return r?ARS().filter(a=>r[1].test(a[0])):[]};
+const arCod=c=>ARS().find(a=>a[0]===c);
+function arOpc(t,sel){const op=a=>`<option value="${a[0]}" ${a[0]===sel?'selected':''}>${money(a[3])} · ${esc(a[2])}</option>`,de=arDe(t),ya=new Set(de.map(a=>a[0])),g={};for(const a of ARS())if(!ya.has(a[0]))(g[a[1]]=g[a[1]]||[]).push(a);
+ return `<option value="">— Elegir —</option>${de.length?`<optgroup label="Para este tratamiento">${de.map(op).join('')}</optgroup>`:''}${Object.entries(g).map(([k,l])=>`<optgroup label="${esc(k)}">${l.map(op).join('')}</optgroup>`).join('')}`}
+const arNota=(a,p)=>!a?'':p&&p<a[3]?`El mínimo es ${money(a[3])}: este precio está ${money(a[3]-p)} por debajo.`:`Mínimo del Colegio al ${window.ARANCELES.fecha}: ${money(a[3])}.`;
+// con el arancel elegido muestra ese; si no, entre cuánto y cuánto están los que corresponden al tratamiento
+function arFila(t,r){const a=arCod(r.ar);if(a)return [['Arancel mínimo',`${money(a[3])} <span class="mute">(${esc(a[2])})</span>${+r.precio&&+r.precio<a[3]?` <span class="chip sena">cobrás ${money(a[3]-r.precio)} menos</span>`:''}`]];
+ const l=arDe(t).map(x=>x[3]);if(!l.length)return [];const mi=Math.min(...l),ma=Math.max(...l);return [['Arancel mínimo',mi===ma?money(mi):`de ${money(mi)} a ${money(ma)}, según el caso`]]}
 const costoRec=t=>recetaDe(t).items.reduce((a,it)=>{const m=matsL().find(x=>x.id===it.m);return a+(m?cUso(m)*(+it.c||0):0)},0);
 const pct=(a,b)=>b>0?Math.round(a/b*100)+'%':'—';
 const mesTxt=m=>{const[y,mm]=m.split('-');return MESES[+mm-1]+' '+y};
@@ -773,6 +785,7 @@ function vMateriales(){
   return fold('rc'+t,esc(t),r.items.length?r.items.length+' material'+(r.items.length>1?'es':'')+(r.pp?' · por pieza':''):'Sin materiales',pr?`<b>${money(g)}</b><small>${lb?'antes del laboratorio':'ganancia est.'}</small>`:`<b>${money(costoRec(t))}</b><small>${r.pp?'por pieza':'costo'}</small>`,pr&&g<0?'bad':'',
    [...(pr?[['Precio que cobrás',money(pr)+(r.pp?' por pieza':'')]]:[]),
    ...r.items.map(it=>{const m=ms.find(x=>x.id===it.m);return m?[esc(m.n),`${+it.c} × ${money(cUso(m))} = ${money(cUso(m)*it.c)}`]:null}).filter(Boolean),
+   ...(t===BASE?[]:arFila(t,r)),
    ...(pr&&cb?[['Materiales de siempre',money(cb)]]:[]),...(lb?[['Laboratorio','Se anota en cada trabajo, según lo que cobre el mecánico']]:[]),...(pr?[['Ganancia estimada',`<b>${money(g)}</b> (${pct(g,pr)})${lb?' antes del laboratorio':''}`]]:[])],
    `<div class="row" style="margin-top:8px"><button class="btn s line" data-a="mrec" data-t="${esc(t)}">${t===BASE?'Editar materiales':'Editar precio y materiales'}</button></div>`)}).join('')}</div>`;
  return h;
@@ -871,11 +884,12 @@ function mMat(id,pre){const m=id?matsL().find(x=>x.id===id)||{}:pre||{};
 function mRec(t){const r=recetaDe(t),ms=[...matsL()].sort((a,b)=>a.n.localeCompare(b.n));
  if(!ms.length&&t===BASE)return toast('Primero cargá los materiales.');
  const fila=it=>`<div class="recrow"><select name="m" aria-label="Material"><option value="">— Material —</option>${ms.map(m=>`<option value="${esc(m.id)}" ${it?.m===m.id?'selected':''}>${esc(m.n)}${m.pres?' ('+esc(m.pres)+')':''}</option>`).join('')}</select><input name="c" type="number" min="0" step="any" inputmode="decimal" placeholder="Cant." value="${esc(it?.c??'')}" aria-label="Cantidad de usos"></div>`;
- modal(t===BASE?'Materiales de siempre':t,`<form data-form="rec" data-t="${esc(t)}">${t===BASE?'':`<label for="rp">Cuánto cobrás normalmente</label><input id="rp" name="precio" type="number" min="0" step="any" inputmode="numeric" value="${esc(r.precio||'')}" placeholder="Ej.: 40000"><label class="chk"><input type="checkbox" name="lab" ${llevaLab(t)?'checked':''}> Lleva laboratorio (mecánico dental)</label>`}<p class="lbl">Materiales</p>${ms.length?'':'<p class="sm mute">Todavía no cargaste materiales. Podés guardar el precio y sumarlos después.</p>'}<p class="sm mute" style="margin-top:0" ${ms.length?'':'hidden'}>Cantidad = cuántos “usos” de ese material lleva (1 = un uso; 0.5 = medio).</p><div id="recrows">${[...r.items,null,null,null].map(fila).join('')}</div>
+ modal(t===BASE?'Materiales de siempre':t,`<form data-form="rec" data-t="${esc(t)}">${t===BASE?'':`<label for="rp">Cuánto cobrás normalmente</label><input id="rp" name="precio" type="number" min="0" step="any" inputmode="numeric" value="${esc(r.precio||'')}" placeholder="Ej.: 40000">${ARS().length?`<label for="rar">Arancel mínimo del Colegio (de referencia)</label><select id="rar" name="ar">${arOpc(t,r.ar)}</select><p class="sm mute" id="rarn" style="margin:4px 0 0"></p>`:''}<label class="chk"><input type="checkbox" name="lab" ${llevaLab(t)?'checked':''}> Lleva laboratorio (mecánico dental)</label>`}<p class="lbl">Materiales</p>${ms.length?'':'<p class="sm mute">Todavía no cargaste materiales. Podés guardar el precio y sumarlos después.</p>'}<p class="sm mute" style="margin-top:0" ${ms.length?'':'hidden'}>Cantidad = cuántos “usos” de ese material lleva (1 = un uso; 0.5 = medio).</p><div id="recrows">${[...r.items,null,null,null].map(fila).join('')}</div>
  <button type="button" class="btn s line" id="recmas">+ Otra fila</button>
  ${t===BASE?'':`<label class="chk"><input type="checkbox" name="pp" ${r.pp?'checked':''}> El precio y los materiales son por pieza tratada</label>`}
  <p class="sm mute" id="rcalc"></p><button class="btn acc" type="submit">Guardar</button></form>`);
  const f=$('#modal form'),calc=()=>{let s=0;f.querySelectorAll('.recrow').forEach(x=>{const m=ms.find(y=>y.id===x.querySelector('select').value);if(m)s+=cUso(m)*(+x.querySelector('input').value||0)});const pr=num(f.precio?.value),cb=t===BASE?0:costoBase();$('#rcalc').textContent='Costo: '+money(s+cb)+(cb?' (con los materiales de siempre)':'')+(pr?` · Ganancia estimada: ${money(pr-s-cb)}${f.lab?.checked?' antes del laboratorio':''}`:'')};
+ const ar=()=>{if(f.ar)$('#rarn').textContent=arNota(arCod(f.ar.value),num(f.precio.value))};if(f.ar){f.ar.addEventListener('change',()=>{const a=arCod(f.ar.value);if(a&&!num(f.precio.value))f.precio.value=a[3];ar();calc()});f.precio.addEventListener('input',ar);ar()}
  $('#recmas').onclick=()=>{$('#recrows').insertAdjacentHTML('beforeend',fila(null));calc()};f.addEventListener('input',calc);f.addEventListener('change',calc);calc()}
 async function leerFoto(file){
  modal('Leyendo la factura…',`<p id="ocrp" style="margin-top:0">Preparando… la primera vez tarda un poco más.</p><div class="ocrbar"><i id="ocrb"></i></div><p class="sm mute">Tené la app abierta hasta que termine.</p>`);
@@ -1175,10 +1189,13 @@ function mTrat(pid,tid,turnoId,pre){
  ${tid?'':`<div><label for="ten">Pagó hoy</label><input id="ten" name="entrega" type="number" min="0" step="100" inputmode="numeric" placeholder="0" value="${esc(t.entrega||'')}"></div><div><label for="tme">Medio</label><select id="tme" name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></div>`}
  <div><label for="tcu">Resto en cuotas mensuales</label><select id="tcu" name="cuotas">${[0,1,2,3,4,5,6,8,10,12,18,24].map(n=>`<option value="${n}" ${+(t.cuotas||0)===n?'selected':''}>${n?n+' cuota'+(n>1?'s':''):'Sin cuotas'}</option>`).join('')}</select></div>
  <div><label for="tdi">Se paga del 1 al (día de vencimiento)</label><input id="tdi" name="dia" type="number" min="1" max="28" value="${esc(t.dia||10)}"></div></div>
+ ${ARS().length?`<label for="tar">Ver arancel mínimo del Colegio</label><select id="tar"></select><p class="sm mute" id="tarn" style="margin:4px 0 0"></p>`:''}
  <p class="sm mute" id="tcalc"></p>
  ${puede('cuentas')&&S.got.costos?`<div id="tlabw"><label for="tlab">Laboratorio: cuánto cobró el mecánico dental</label><input id="tlab" name="lab" type="number" min="0" step="any" inputmode="numeric" value="${esc(S.tcost?.[tid]?.lab??'')}" placeholder="Si todavía no sabés, dejalo vacío"><p class="sm mute" style="margin:4px 0 0">El paciente no ve este dato.</p></div>`:''}
  <div class="row" style="margin-top:14px"><button class="btn acc" type="submit">Guardar tratamiento</button><span class="sm mute" id="tst"></span></div></form>`);
  const f=$('#modal form');const calc=()=>{const tot=num(f.total.value),en=num(f.entrega?.value),n=+f.cuotas.value;$('#tcalc').textContent=tot&&n?`${n} cuota${n>1?'s':''} de ${money(Math.ceil(Math.max(0,tot-en)/n))} desde el mes que viene.`:(tot?`Saldo ${money(Math.max(0,tot-en))}.`:'')};f.addEventListener('input',calc);calc();
+ const ta=$('#tar');if(ta){let de='';const pon=()=>{const t=f.titulo.value.trim();if(t!==de||!ta.options.length){de=t;const v=ta.value||(CST().recetas||{})[t]?.ar;ta.innerHTML=arOpc(t,v)}$('#tarn').textContent=arNota(arCod(ta.value),num(f.total.value))};pon();f.addEventListener('input',e=>{if(e.target!==ta)pon()});
+  ta.addEventListener('change',()=>{const a=arCod(ta.value);if(a&&!num(f.total.value)){f.total.value=a[3];calc()}pon()})}
  const lw=$('#tlabw'),verLab=()=>{if(lw)lw.hidden=!llevaLab(f.titulo.value.trim())&&!f.lab.value};f.addEventListener('input',verLab);f.addEventListener('change',verLab);verLab();
 }
 function mPago(pid,tid){
@@ -1473,7 +1490,7 @@ const F={
   const base=v?{...v}:{pid,titulo:t.titulo,fecha:t.fecha,total:+t.total||0};
   if(!await ponerCosto(base,t.id,fijos,ex))return toast('No se pudo guardar. Probá de nuevo.');toast('Materiales guardados');close();render()},
  rec:async fm=>{const t=fm.dataset.t,items=[];fm.querySelectorAll('.recrow').forEach(x=>{const m=x.querySelector('select').value,c=+x.querySelector('input').value||0;if(m&&c>0)items.push({m,c})});
-  const c=CST();const n=t===BASE?{...c,base:items}:{...c,recetas:{...(c.recetas||{}),[t]:{items,pp:fm.pp?.checked?1:0,precio:Math.max(0,num(fm.precio?.value)),lab:fm.lab?.checked?1:0}}};
+  const c=CST();const n=t===BASE?{...c,base:items}:{...c,recetas:{...(c.recetas||{}),[t]:{items,pp:fm.pp?.checked?1:0,precio:Math.max(0,num(fm.precio?.value)),lab:fm.lab?.checked?1:0,...(fm.ar?.value?{ar:fm.ar.value}:{})}}};
   if(await guardarCostos(n,'Guardado'))close()},
  gfijo:async fm=>{const fd=new FormData(fm),id=fm.dataset.id,g={id:id||uid8(),n:String(fd.get('n')).trim(),m:num(fd.get('m'))};const fj=gFijos();
   if(await guardarGastos({...(S.gastos||{}),fijos:id?fj.map(x=>x.id===id?g:x):[...fj,g]},'Gasto guardado')){if(id)close();else fm.reset()}},
