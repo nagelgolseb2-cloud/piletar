@@ -208,19 +208,23 @@ function iniciar(app){
 
  function pantDecir(){callar();
   modal('Presupuesto rápido',`<form data-form="pvleer"><label for="pvt" style="margin-top:0">Decí o escribí qué le vas a hacer</label>
-  <textarea id="pvt" rows="4" placeholder="Ej.: presupuesto para Juan Pérez, dos restauraciones y una limpieza, con 20 mil de anticipo y 3 cuotas">${esc(texto)}</textarea>
+  <textarea id="pvt" rows="3" enterkeyhint="go" style="min-height:104px" placeholder="Ej.: presupuesto para Juan Pérez, dos restauraciones y una limpieza, con 20 mil de anticipo y 3 cuotas">${esc(texto)}</textarea>
+  <button class="btn acc" type="submit" style="width:100%;min-height:54px;margin-top:10px;font-size:17px">OK, armar presupuesto</button>
   ${SR?`<button type="button" class="btn alt" id="pvm" data-a="pvoz" style="width:100%;min-height:54px;margin-top:10px">🎤 Hablar</button>`:`<div class="note" style="margin-top:10px">🎤 Para hablar, tocá el <b>micrófono del teclado</b> y decilo. Se escribe solo.</div>`}
   <p class="sm mute" id="pvs" role="status" style="margin:8px 0 0">También podés decir la pieza, el precio, el descuento, el anticipo y las cuotas.</p>
-  <div class="row" style="margin-top:14px"><button class="btn acc" type="submit">Armar presupuesto</button><button class="btn line" type="button" data-a="pvmano">Cargarlo a mano</button></div>
+  <div class="row" style="margin-top:14px"><button class="btn line" type="button" data-a="pvmano">Cargarlo a mano</button></div>
   <p class="sm mute" style="margin:12px 0 0">${IOS?'El dictado es el del iPhone: según el modelo, lo resuelve el teléfono o lo procesa Apple.':'El audio lo procesa el servicio de voz del navegador (en Chrome, Google), no la app.'} Si preferís, dictá solo los tratamientos y escribí el nombre.${IOS?' Si no ves el micrófono: Ajustes del iPhone › General › Teclado › Activar Dictado.':''}</p></form>`);
-  $('#pvt').addEventListener('input',e=>{texto=e.target.value})}
+  // en el celular la ventana va arriba: si no, el teclado tapa el botón de armar
+  if(TACTIL){const o=$('#modal .ov');o.style.alignItems='flex-start';o.firstElementChild.style.borderRadius='0 0 22px 22px';o.firstElementChild.style.paddingTop='calc(14px + env(safe-area-inset-top))'}
+  $('#pvt').addEventListener('input',e=>{texto=e.target.value});
+  $('#pvt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}})}
 
  function hablar(){if(rec){try{rec.stop()}catch(e){}return}
   const ta=$('#pvt'),st=$('#pvs'),b=$('#pvm');if(!ta||!SR)return;const base=ta.value.trim();let oyo=false;const r=new SR();rec=r;r.lang='es-AR';r.interimResults=true;r.continuous=false;
   const listo=m=>{if(rec===r)rec=null;if(b.isConnected){b.textContent='🎤 Hablar';st.textContent=m}};
   r.onresult=e=>{if(!ta.isConnected||rec!==r)return;oyo=true;ta.value=texto=(base?base+' ':'')+[...e.results].map(x=>x[0].transcript).join('')};
   r.onerror=e=>{listo(/not-allowed|service/.test(e.error)?'No hay permiso para usar el micrófono. Podés escribirlo o usar el micrófono del teclado.':e.error==='no-speech'?'No te escuché. Tocá Hablar y probá de nuevo.':'No se pudo escuchar. Podés escribirlo o usar el micrófono del teclado.');r.fallo=1};
-  r.onend=()=>{if(!r.fallo)listo(oyo?'Revisá el texto y tocá Armar presupuesto. Si faltó algo, tocá Hablar de nuevo.':'No te escuché. Probá de nuevo, escribilo o usá el micrófono del teclado.')};
+  r.onend=()=>{if(!r.fallo)listo(oyo?'Revisá el texto y tocá OK. Si faltó algo, tocá Hablar de nuevo.':'No te escuché. Probá de nuevo, escribilo o usá el micrófono del teclado.')};
   try{r.start();b.textContent='⏹ Te escucho… tocá para terminar';st.textContent='Hablá normal, como se lo dirías a una secretaria.'}catch(e){listo('No se pudo escuchar. Podés escribirlo o usar el micrófono del teclado.')}}
 
  /* Con nombre y apellido iguales a una sola ficha, se vincula. Si no, se ofrecen las parecidas y ella elige. */
