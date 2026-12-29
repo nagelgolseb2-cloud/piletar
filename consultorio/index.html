@@ -170,6 +170,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--br)}
 .cuenta .tot,.glist .tot{border-bottom:0;padding-top:12px}.cuenta .tot b{font-size:26px;color:var(--ok)}.cuenta .tot.neg b{color:var(--acc2)}.cuenta .tot span,.glist .tot span{font-weight:800}
 .gform{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.gform input{flex:1 1 140px;min-width:0}.recrow{display:flex;gap:8px;margin-bottom:8px}.recrow select{flex:1;min-width:0}.recrow input{width:90px}
 .lisi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;padding:12px 4px;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}.lisi span{min-width:0}.lisi span b{display:block;font-size:14px;overflow-wrap:anywhere}.lisi small{color:var(--mute)}.lisi>b{white-space:nowrap}.lisi:focus-visible{outline:2px solid var(--br2)}
+.exi{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}.exi span{flex:1;min-width:0}.exi span b{display:block;font-size:14px;overflow-wrap:anywhere}.exi small{color:var(--mute)}.exi input{width:84px;flex:none}
 .imp{margin-top:12px}.imp summary{cursor:pointer;font-weight:700;color:var(--br2)}.lnk{all:unset;cursor:pointer;color:var(--br2);font-weight:700;text-decoration:underline}.costl{margin:8px 0 0;color:var(--mute)}.costl b{color:var(--ok)}.chk{display:flex;gap:8px;align-items:center;margin:12px 0}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:12px}
 .kpi div{background:var(--soft);border-radius:14px;padding:12px 14px}
@@ -430,7 +431,7 @@ function tratCard(t,pagos,od,pid){
  ${t.indic?`<div class="note sm"><b>Indicaciones:</b> ${esc(t.indic)}</div>`:''}
  ${galeria((t.fotos||[]).filter(f=>f.tipo!=='rx'),'Fotos')}${galeria((t.fotos||[]).filter(f=>f.tipo==='rx'),'Radiografías')}
  ${od&&puede('cuentas')&&S.got.costos&&(+t.total||matsL().length)?(c=>`<p class="sm costl">Materiales ${money(c.costo)}${+c.lab?` · Laboratorio ${money(c.lab)}`:''} · Ganancia <b>${money((+t.total||0)-cTot(c))}</b>${c.est?' <span class="mute">(estimado)</span>':''}${faltaLab(t,c)?' <span class="chip sena">falta el laboratorio</span>':''}</p>`)(costoDe(t)):''}
- ${od?`<div class="row" style="margin-top:8px"><button class="btn s line" data-a="mtrat" data-p="${esc(pid)}" data-t="${esc(t.id)}">Editar</button></div>`:''}
+ ${od?`<div class="row" style="margin-top:8px"><button class="btn s line" data-a="mtrat" data-p="${esc(pid)}" data-t="${esc(t.id)}">Editar</button>${puede('cuentas')&&S.got.costos?`<button class="btn s alt" data-a="mextra" data-p="${esc(pid)}" data-t="${esc(t.id)}">Materiales de este paciente</button>`:''}</div>`:''}
  </div>`;
 }
 
@@ -744,7 +745,7 @@ function vCuentas(){
   return fold('cu'+r.pid+r.t.id,esc(r.nom),esc(r.t.titulo)+' · '+esc(fCorta(r.t.fecha)),`<b>${money(g)}</b><small>${fl?'falta laboratorio':'ganancia'}</small>`,g<0?'bad':fl?'warn':tot?'good':'',
    [['Precio',money(tot)],['Costo de materiales',money(r.c.costo)+(r.c.est?' <span class="chip">estimado con precios de hoy</span>':'')],...(r.c.lab!=null||fl?[['Laboratorio',fl?'<span class="chip sena">falta anotarlo</span>':money(r.c.lab)]]:[]),['Ganancia',`<b>${money(g)}</b> (${pct(g,tot)})`],['Piezas',esc((r.t.piezas||[]).join(', '))],
     ['Detalle',r.c.items.length?r.c.items.map(i=>`${esc(i.n)} × ${+i.q.toFixed(2)}: ${money(i.s)}`).join('<br>'):'<span class="mute">Este tratamiento no tiene materiales cargados</span>']],
-   `<div class="row" style="margin-top:8px"><button class="btn s alt" data-a="verpac" data-p="${esc(r.pid)}">Ver paciente</button><button class="btn s ${fl?'acc':'line'}" data-a="mlab" data-p="${esc(r.pid)}" data-t="${esc(r.t.id)}">${r.c.lab!=null?'Cambiar laboratorio':'Anotar laboratorio'}</button>${r.c.est?'':`<button class="btn s line" data-a="recost" data-p="${esc(r.pid)}" data-t="${esc(r.t.id)}">Recalcular con precios de hoy</button>`}</div>`)}).join('')}</div>`:'<p class="empty">No hay tratamientos cargados en este mes.</p>');
+   `<div class="row" style="margin-top:8px"><button class="btn s alt" data-a="verpac" data-p="${esc(r.pid)}">Ver paciente</button><button class="btn s line" data-a="mextra" data-p="${esc(r.pid)}" data-t="${esc(r.t.id)}">Materiales de este paciente</button><button class="btn s ${fl?'acc':'line'}" data-a="mlab" data-p="${esc(r.pid)}" data-t="${esc(r.t.id)}">${r.c.lab!=null?'Cambiar laboratorio':'Anotar laboratorio'}</button>${r.c.est?'':`<button class="btn s line" data-a="recost" data-p="${esc(r.pid)}" data-t="${esc(r.t.id)}">Recalcular con precios de hoy</button>`}</div>`)}).join('')}</div>`:'<p class="empty">No hay tratamientos cargados en este mes.</p>');
  return h;
 }
 function vMateriales(){
@@ -884,12 +885,35 @@ async function leerFoto(file){
  mFactura(itemsFactura(txt),foto)}
 async function guardarCostos(c,ok){if(await guardar(()=>db.doc('interno/costos').set(c),ok)){S.costos=c;render();return true}return false}
 async function guardarGastos(g,ok){if(await guardar(()=>db.doc('interno/gastos').set(g),ok)){S.gastos=g;render();return true}return false}
-async function fijarCosto(pid,t,lab){if(!isStaff()||!t?.id||!S.got.costos)return true; // sin los precios cargados no se guarda un costo en cero
- const c=costoTrat(t),l=lab===undefined?S.tcost?.[t.id]?.lab:lab; // si no se indica, conserva el laboratorio ya anotado
- try{await db.doc('interno/tcost/'+t.id).set({pid,titulo:t.titulo,fecha:t.fecha,total:+t.total||0,costo:c.costo,items:c.items,...(l!=null?{lab:l}:{}),cuando:Date.now()});return true}catch(e){console.error(e);return false}}
+async function fijarCosto(pid,t,lab,extra){if(!isStaff()||!t?.id||!S.got.costos)return true; // sin los precios cargados no se guarda un costo en cero
+ const c=costoTrat(t),v=S.tcost?.[t.id],l=lab===undefined?v?.lab:lab; // si no se indican, conserva el laboratorio y los materiales elegidos para el paciente
+ return ponerCosto({pid,titulo:t.titulo,fecha:t.fecha,total:+t.total||0,...(l!=null?{lab:l}:{})},t.id,c.items,extra||(v?.extra||[]).map(x=>({...x,u:precioHoy(x.k)??x.u})))}
+// los materiales elegidos para un paciente (extra) se suman a los de siempre: los totales y el detalle ya los incluyen
+async function ponerCosto(base,id,items,extra){const its=[...items.filter(i=>!i.x),...extra.map(x=>({n:x.n,q:x.c,s:Math.round(x.u*x.c),x:1}))],d={...base,costo:its.reduce((a,i)=>a+i.s,0),items:its,extra,cuando:Date.now()};
+ try{await db.doc('interno/tcost/'+id).set(d);(S.tcost=S.tcost||{})[id]=d;return true}catch(e){console.error(e);return false}}
+const buscarT=(pid,tid)=>(S.pid===pid&&S.ptrat.find(x=>x.id===tid))||(S.plan||[]).find(x=>x.pid===pid&&x.t.id===tid)?.t;
+// precio de hoy de una unidad: 'm:' es un material propio y 'l:' un producto de la lista del proveedor
+function precioHoy(k){if(k.startsWith('m:')){const m=matsL().find(x=>'m:'+x.id===k);return m?cUso(m):null}const x=(S.lista?.items||[]).find(x=>'l:'+lisK(x)===k);return x?x.p/trae(x.n):null}
+const plata=u=>u<100?'$ '+u.toLocaleString('es-AR',{maximumFractionDigits:2}):money(u);
+async function mExtra(pid,tid){const t=buscarT(pid,tid);if(!t)return;if(S.lista===undefined)await traerLista();
+ const v=S.tcost?.[tid],fijos=(v?v.items||[]:costoTrat(t).items).filter(i=>!i.x);let ex=(v?.extra||[]).map(x=>({...x}));
+ modal('Materiales de este paciente',`<form data-form="extra" data-p="${esc(pid)}" data-t="${esc(tid)}"><p class="mute" style="margin:0">${esc(nombre(pid))} · ${esc(t.titulo)}</p>
+ ${fijos.length?`<details class="imp"><summary>Ya incluidos: ${money(fijos.reduce((a,i)=>a+i.s,0))}</summary><p class="sm mute">${fijos.map(i=>`${esc(i.n)} × ${+(+i.q).toFixed(2)}: ${money(i.s)}`).join('<br>')}</p></details>`:''}
+ <div id="exl"></div><label for="exq">Agregar un material</label><input id="exq" type="search" placeholder="Ej.: resorte, ligadura, tubo" autocomplete="off"><div id="exr"></div>
+ <p class="note sm" id="ext"></p><p class="sm mute">El paciente no ve este dato.</p><button class="btn acc" type="submit">Guardar</button></form>`);
+ const f=$('#modal form'),L=[...matsL().map(m=>({k:'m:'+m.id,n:m.n,g:'Mis materiales',u:cUso(m),lk:m.lk})),...(S.lista?.items||[]).map(x=>{const c=trae(x.n);return {k:'l:'+lisK(x),n:x.n,g:x.g+(c>1?` · trae ${c.toLocaleString('es-AR')}`:''),u:x.p/c}})],mios=new Set(L.map(x=>x.lk&&'l:'+x.lk).filter(Boolean)),B=L.filter(x=>!mios.has(x.k)).map(x=>({...x,q:sinAc(x.n+' '+x.g)}));
+ const total=()=>{const e=ex.reduce((a,x)=>a+Math.round(x.u*x.c),0),b=fijos.reduce((a,i)=>a+i.s,0);$('#ext').innerHTML=`Elegidos: <b>${money(e)}</b> · Total de materiales: <b style="white-space:nowrap">${money(e+b)}</b>`};
+ const lista=()=>{$('#exl').innerHTML=ex.map((x,i)=>`<div class="exi"><span><b>${esc(x.n)}</b><small>${plata(x.u)} cada uno</small></span><input type="number" min="0" step="any" inputmode="decimal" value="${esc(x.c)}" data-i="${i}" aria-label="Cantidad de ${esc(x.n)}"><button type="button" class="btn s del" data-i="${i}" aria-label="Sacar ${esc(x.n)}">✕</button></div>`).join('')||'<p class="sm mute">Todavía no elegiste materiales para este paciente.</p>';total()};
+ const buscar=()=>{const ps=sinAc($('#exq').value).split(/\s+/).filter(Boolean),r=ps.length?B.filter(x=>ps.every(p=>x.q.includes(p)||(p.length>4&&p.endsWith('s')&&x.q.includes(p.slice(0,-1))))):[];
+  $('#exr').innerHTML=!ps.length?'':r.length?r.slice(0,25).map(x=>`<button type="button" class="lisi" data-k="${esc(x.k)}"><span><b>${esc(x.n)}</b><small>${esc(x.g)}</small></span><b>${plata(x.u)}</b></button>`).join('')+(r.length>25?`<p class="sm mute">Hay ${r.length}. Escribí algo más para achicar.</p>`:''):`<p class="sm mute">No hay materiales con ese nombre.${S.lista?.items?.length?'':' Falta subir la lista del proveedor en Cuentas, Materiales.'}</p>`};
+ $('#exq').addEventListener('input',buscar);$('#exq').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+ $('#exl').addEventListener('input',e=>{const x=ex[+e.target.dataset.i];if(x){x.c=Math.max(0,+e.target.value||0);total()}});
+ $('#exl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){ex.splice(+b.dataset.i,1);lista()}});
+ $('#exr').addEventListener('click',e=>{const b=e.target.closest('[data-k]'),x=b&&B.find(y=>y.k===b.dataset.k);if(!x)return;let i=ex.findIndex(y=>y.k===x.k);if(i<0){ex.push({k:x.k,n:x.n,u:x.u,c:1});i=ex.length-1}$('#exq').value='';buscar();lista();const n=$(`#exl input[data-i="${i}"]`);n.focus();n.select()});
+ f.leer=()=>({fijos,ex:ex.filter(x=>x.c>0)});lista()}
 const leerLab=v=>String(v??'').trim()===''?null:Math.max(0,num(v));
-function mLab(pid,tid){const r=(S.plan||[]).find(x=>x.pid===pid&&x.t.id===tid);if(!r)return;const c=costoDe(r.t);
- modal('Laboratorio',`<form data-form="lab" data-p="${esc(pid)}" data-t="${esc(tid)}"><p class="mute" style="margin:0">${esc(r.nom)} · ${esc(r.t.titulo)}</p><label for="lbm">Cuánto cobró el mecánico dental</label><input id="lbm" name="lab" type="number" min="0" step="any" inputmode="numeric" value="${esc(c.lab??'')}" placeholder="Ej.: 90000"><p class="sm mute">Si no llevó laboratorio, poné 0. El paciente no ve este dato.</p><button class="btn acc" type="submit">Guardar</button></form>`)}
+function mLab(pid,tid){const t=buscarT(pid,tid);if(!t)return;const c=costoDe(t);
+ modal('Laboratorio',`<form data-form="lab" data-p="${esc(pid)}" data-t="${esc(tid)}"><p class="mute" style="margin:0">${esc(nombre(pid))} · ${esc(t.titulo)}</p><label for="lbm">Cuánto cobró el mecánico dental</label><input id="lbm" name="lab" type="number" min="0" step="any" inputmode="numeric" value="${esc(c.lab??'')}" placeholder="Ej.: 90000"><p class="sm mute">Si no llevó laboratorio, poné 0. El paciente no ve este dato.</p><button class="btn acc" type="submit">Guardar</button></form>`)}
 const numTxt=s=>{s=String(s||'').replace(/[^\d.,]/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');return +s||0};
 function vPlanilla(){
  let h=`<h1>Cobros</h1><div class="seg" role="tablist" aria-label="Sección de cobros"><button role="tab" data-a="cobsec" data-s="cuotas" aria-selected="${(S.cobsec||'cuotas')==='cuotas'}">Cuotas</button><button role="tab" data-a="cobsec" data-s="planilla" aria-selected="${S.cobsec==='planilla'}">Planilla</button></div>`;
@@ -1279,6 +1303,7 @@ const A={
  matdel:async el=>{if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo para borrar';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='Borrar'}},3500);return}
   const c=CST(),id=el.dataset.id,quitar=a=>(a||[]).filter(i=>i.m!==id),rec={};for(const k in c.recetas||{})rec[k]={...c.recetas[k],items:quitar(c.recetas[k].items)};
   await guardarCostos({...c,mats:matsL().filter(m=>m.id!==id),base:quitar(c.base),recetas:rec},'Material borrado')},
+ mextra:el=>mExtra(el.dataset.p,el.dataset.t),
  mlab:el=>mLab(el.dataset.p,el.dataset.t),
  mrec:el=>mRec(el.dataset.t),
  recost:async el=>{const r=(S.plan||[]).find(x=>x.pid===el.dataset.p&&x.t.id===el.dataset.t);if(r)toast(await fijarCosto(r.pid,r.t)?'Costo actualizado con los precios de hoy':'No se pudo guardar. Probá de nuevo.')},
@@ -1439,10 +1464,14 @@ const F={
    if(i>=0){ms[i]={...conHist(ms[i],precio),...(pres?{pres}:{}),...(p[3]?{rinde}:{})};ac++}else{ms.push({id:uid8(),n,pres,precio,rinde,act:today()});nu++}}
   if(!nu&&!ac)return toast('No encontré precios. Revisá el formato: Material ; presentación ; precio ; rinde');
   if(await guardarCostos({...CST(),mats:ms},`${nu} nuevo${nu===1?'':'s'}, ${ac} actualizado${ac===1?'':'s'}`))fm.reset()},
- lab:async fm=>{const r=(S.plan||[]).find(x=>x.pid===fm.dataset.p&&x.t.id===fm.dataset.t);if(!r)return;const l=leerLab(fm.lab.value),v=S.tcost?.[r.t.id];
+ lab:async fm=>{const r={pid:fm.dataset.p,t:buscarT(fm.dataset.p,fm.dataset.t)};if(!r.t)return;const l=leerLab(fm.lab.value),v=S.tcost?.[r.t.id];
   // con un costo ya guardado se cambia solo el laboratorio: los materiales quedan con los precios de ese día
   if(v){const n={...v};delete n.lab;if(l!=null)n.lab=l;if(!await guardar(()=>db.doc('interno/tcost/'+r.t.id).set(n)))return}else if(!await fijarCosto(r.pid,r.t,l))return toast('No se pudo guardar. Probá de nuevo.');
   toast('Laboratorio guardado');close()},
+ extra:async fm=>{const pid=fm.dataset.p,t=buscarT(pid,fm.dataset.t);if(!t)return;const{fijos,ex}=fm.leer(),v=S.tcost?.[t.id];
+  // los materiales de siempre quedan con el precio que ya tenían
+  const base=v?{...v}:{pid,titulo:t.titulo,fecha:t.fecha,total:+t.total||0};
+  if(!await ponerCosto(base,t.id,fijos,ex))return toast('No se pudo guardar. Probá de nuevo.');toast('Materiales guardados');close();render()},
  rec:async fm=>{const t=fm.dataset.t,items=[];fm.querySelectorAll('.recrow').forEach(x=>{const m=x.querySelector('select').value,c=+x.querySelector('input').value||0;if(m&&c>0)items.push({m,c})});
   const c=CST();const n=t===BASE?{...c,base:items}:{...c,recetas:{...(c.recetas||{}),[t]:{items,pp:fm.pp?.checked?1:0,precio:Math.max(0,num(fm.precio?.value)),lab:fm.lab?.checked?1:0}}};
   if(await guardarCostos(n,'Guardado'))close()},
