@@ -3,7 +3,7 @@
 window.CONSULTORIO = {
   "SUPABASE_URL": "https://argmuzrgfddfxwojpzhc.supabase.co",
   "SUPABASE_ANON_KEY": "sb_publishable_uOG2BZynIXFUoiVJ66tFIQ_peWHTJkm",
-  "NOMBRE": "Od. Natalia Sanesi",
+  "NOMBRE": "Od. Natalia Azzanesi",
   "DOMINIO_PACIENTES": "pacientes.consultorio.app",
   "PRESUPUESTO": { "titulo": "A.N.A ODONTOLOGIA", "profesional": "Od. Natalia Azzanesi MP 91666" }
 };

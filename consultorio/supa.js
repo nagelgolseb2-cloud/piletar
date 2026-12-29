@@ -12,7 +12,7 @@ const dniMail=d=>'p'+String(d).replace(/\D/g,'')+'@'+DOM;
 
 /* ---------- ingreso ---------- */
 let sesion=null,resolver;const sesionLista=new Promise(r=>resolver=r);
-function pantalla(html){let o=$('#login');if(!o){o=document.createElement('div');o.id='login';document.body.append(o)}o.innerHTML=`<div class="lg"><div class="lgh"><svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M32 12c-6-5-17-5-21 3-4 8 0 15 2 22 2 6 2 15 7 15 4 0 5-7 7-12 1-3 3-4 5-4s4 1 5 4c2 5 3 12 7 12 5 0 5-9 7-15 2-7 6-14 2-22-4-8-15-8-21-3z"/></svg><div><b>${esc(C.NOMBRE||'Od. Natalia Sanesi')}</b><small>Turnos, tratamientos y pagos</small></div></div>${html}</div>`;o.hidden=false}
+function pantalla(html){let o=$('#login');if(!o){o=document.createElement('div');o.id='login';document.body.append(o)}o.innerHTML=`<div class="lg"><div class="lgh"><svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M32 12c-6-5-17-5-21 3-4 8 0 15 2 22 2 6 2 15 7 15 4 0 5-7 7-12 1-3 3-4 5-4s4 1 5 4c2 5 3 12 7 12 5 0 5-9 7-15 2-7 6-14 2-22-4-8-15-8-21-3z"/></svg><div><b>${esc(C.NOMBRE||'Od. Natalia Azzanesi')}</b><small>Turnos, tratamientos y pagos</small></div></div>${html}</div>`;o.hidden=false}
 let modo='pac';
 function login(msg){
  const pac=modo==='pac';

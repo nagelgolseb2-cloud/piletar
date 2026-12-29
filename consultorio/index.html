@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Consultorio">
-<title>Od. Natalia Sanesi · Turnos y tratamientos</title>
+<title>Od. Natalia Azzanesi · Turnos y tratamientos</title>
 <meta name="claude:search" content="App de consultorio odontológico con dos vistas: el paciente saca turno, manda la seña con el comprobante, ve su historial de tratamientos con fotos, sus cuotas y su próximo turno, y recibe avisos sonoros; la odontóloga confirma señas y asistencia, carga tratamientos con fotos y piezas dentales, registra pagos en cuotas y ve todo en una planilla. Agenda de turnos, historia clínica y plan de pagos en un solo lugar.">
 <meta name="theme-color" content="#3b3fd8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -238,7 +238,7 @@ a{color:var(--br2)}
 <body>
 <header><div class="top">
 <div class="logo"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M32 12c-6-5-17-5-21 3-4 8 0 15 2 22 2 6 2 15 7 15 4 0 5-7 7-12 1-3 3-4 5-4s4 1 5 4c2 5 3 12 7 12 5 0 5-9 7-15 2-7 6-14 2-22-4-8-15-8-21-3z"/><path fill="none" stroke="#ff6a4d" stroke-width="3" stroke-linecap="round" d="M22 22c3-2 7-2 10 0"/></svg>
-<div><span id="cname">Od. Natalia Sanesi</span><small>Odontóloga · Turnos, tratamientos y pagos</small></div></div>
+<div><span id="cname">Od. Natalia Azzanesi</span><small>Odontóloga · Turnos, tratamientos y pagos</small></div></div>
 <div class="osb" id="osb" data-a="mcond" role="button" tabindex="0" title="Ver condiciones de atención" style="cursor:pointer"><span class="osi" aria-hidden="true">💡</span><span id="ostx">No atiendo por obras sociales</span><b id="osc"></b></div>
 <button class="gear" id="gear" data-a="tab" data-t="ajustes" hidden aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 <div class="sw" id="sw" hidden><button data-a="role" data-r="od" aria-pressed="true">Odontóloga</button><button data-a="role" data-r="pac" aria-pressed="false">Paciente</button></div>
@@ -286,7 +286,7 @@ const MEDIOS=['Transferencia','Efectivo','Mercado Pago','Tarjeta de débito','Ta
 const ENF=['Diabetes','Hipertensión','Problemas cardíacos','Toma anticoagulantes','Asma','Embarazo','Fuma','Sangrado al cepillarse'];
 const DEFD={on:1,a:'09:00',b:'13:00',c:'15:00',d:'19:00'};
 const LINK='https://claude.ai/artifact/GCbFX2RSdWwtstmn3nNobg';
-const DEF={interes:1,antic:10,semanal:0,desde:'08:00',hasta:'21:00',nombre:'Od. Natalia Sanesi',dir:'',tel:'',dur:30,sena:5000,alias:'',titular:"Natalia Sanesi",nota:'',staff:[],dias:{0:{...DEFD,on:0},1:DEFD,2:DEFD,3:DEFD,4:DEFD,5:DEFD,6:{on:0,a:'09:00',b:'13:00',c:'',d:''}}};
+const DEF={interes:1,antic:10,semanal:0,desde:'08:00',hasta:'21:00',nombre:'Od. Natalia Azzanesi',dir:'',tel:'',dur:30,sena:5000,alias:'',titular:"Natalia Azzanesi",nota:'',staff:[],dias:{0:{...DEFD,on:0},1:DEFD,2:DEFD,3:DEFD,4:DEFD,5:DEFD,6:{on:0,a:'09:00',b:'13:00',c:'',d:''}}};
 const ICON={
  inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
  turno:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
