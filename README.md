@@ -20,6 +20,8 @@ En `anisa/` está el folleto interactivo de Anisa: galería de fotos por product
 
 `anisa/tienda.html` es la página de venta: catálogo con porcelanatos (`porcelanatos.js`), cálculo de metros y pedido por WhatsApp. `anisa/constructores.html` es la página solo para constructores: cómputo de la obra y pedido de precio de profesional. El número del píxel de Meta y los precios se cargan en `anisa/tienda-datos.js`. Para saber qué anuncio trajo cada pedido, agregá `?utm_campaign=nombre` al enlace.
 
+Las líneas principales son símil Bali, travertino y Tundra: van primero en la tienda, en constructores y en el folleto. Enlaces para anuncios: `tienda.html?linea=simil|travertino|tundra&utm_campaign=<anuncio>` abre directo en esa línea. La tienda se instala como app (`app.webmanifest`, `app.js`).
+
 ## Grupo A
 
 En `grupoa/` está el folleto interactivo de productos de Grupo A, independiente del de Anisa. Los productos, el WhatsApp y la dirección pública se cambian en `grupoa/productos.js`. `grupoa/p/<id>.html` es el enlace para mandar un producto suelto, con su foto en la vista previa.

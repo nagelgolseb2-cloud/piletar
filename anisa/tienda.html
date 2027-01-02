@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tienda de Anisa</title>
 <meta name="claude:search" content="Tienda de Anisa Revestimientos: piletas, piedra, venecitas, mármol, porcelanatos y accesorios. La persona toca una piedra y ve la pileta con ese color, busca productos, los gira en 3D, calcula los metros, arma su pedido y lo manda por WhatsApp. Mármol negro, piedra verde y fondo blanco.">
-<meta name="description" content="Revestimientos para piletas, piedra, venecitas y porcelanatos. Elegí, calculá tus metros y comprá por WhatsApp.">
+<meta name="description" content="Símil Bali, travertino y mármol Tundra para tu pileta y tu casa. Elegí, calculá tus metros y comprá por WhatsApp.">
 <meta name="theme-color" content="#0f100f">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_AR">
 <meta property="og:title" content="Anisa Revestimientos · Tienda">
-<meta property="og:description" content="Piletas, piedra, venecitas y porcelanatos. Armá tu pedido y compralo por WhatsApp.">
+<meta property="og:description" content="Símil Bali, travertino y mármol Tundra. Armá tu pedido y compralo por WhatsApp.">
 <meta property="og:url" content="https://nagelgolseb2-cloud.github.io/piletar/anisa/tienda.html">
 <meta property="og:image" content="https://nagelgolseb2-cloud.github.io/piletar/anisa/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tienda.css">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="img/app-192.png"><link rel="apple-touch-icon" href="img/app-180.png"><meta name="apple-mobile-web-app-title" content="Anisa">
 </head>
 <body>
 <header><div class="c"><a class="marca" href="#inicio">Anisa</a><nav aria-label="Principal"><a href="#productos">Productos</a><a href="index.html" data-folleto>Folleto 3D</a><a href="constructores.html">Constructores</a></nav><a class="bt" href="#pedido" id="cta">Mi pedido</a></div></header>
@@ -23,23 +24,25 @@
 <section class="por negro"><div class="tx"><h1>Tocá una piedra y mirá tu pileta</h1><p>Son 24 colores de símil Bali. Elegí el tuyo, calculá los metros y comprá por WhatsApp.</p>
 <div class="mue" id="mue" role="group" aria-label="Colores de símil Bali"></div><div class="ele"><b id="mn" aria-live="polite"></b><a class="bt" id="mc">Comprar este</a></div></div>
 <div class="fo"><img id="mf" alt=""><span>Imagen ilustrativa</span></div></section>
-<section class="c ban"><h2>Todo para tu pileta y tu casa</h2><div class="cat" id="cat"></div></section>
+<section class="blanco"><div class="c ban"><h2>¿Qué vas a revestir?</h2><p style="margin-top:10px">Tocá una opción y te mostramos lo que va bien ahí.</p><div class="uso" id="uso"></div></div></section>
+<section class="c ban"><h2>Nuestras tres líneas</h2><div class="lin" id="lin"></div></section>
+<section class="c ban" style="padding-top:0"><h2>También tenemos</h2><div class="cat" id="cat"></div></section>
 <section class="piedra"><div class="c ban"><h2>Así comprás</h2><ol class="pas"><li><b>Elegís los productos</b>Ponés los metros o las medidas, y la cuenta se hace sola.</li><li><b>Mandás tu pedido</b>Se abre WhatsApp con la lista ya escrita. Solo tocás enviar.</li><li><b>Te atendemos en el chat</b>Te confirmamos precio, stock y entrega antes de que pagues.</li></ol></div></section>
 <section class="c ban dos"><a href="index.html" data-folleto aria-label="Abrir el folleto 3D"><div class="caja"><div class="placa"><div class="f"><img src="img/p12.jpg" alt=""></div><i class="d"></i><i class="z"></i><i class="a"></i><i class="b"></i></div></div></a><div><h2>El folleto en 3D</h2><p>Girá cada placa con el dedo, mirala en seco y con agua, y leé los consejos para elegir.</p><a class="bt li" href="index.html" data-folleto>Abrir el folleto 3D</a></div></section>
 <section class="blanco"><div class="c ban dos"><div><h2>¿Sos constructor, arquitecto o piletero?</h2><p>Tenés una página aparte para armar el cómputo de la obra y pedir precio de profesional.</p><a class="bt li" href="constructores.html">Entrar como constructor</a></div><div class="fot"><img src="img/tp1.jpg" alt="Piso de travertino colocado en patrón francés" loading="lazy"></div></div></section>
 </main>
 
 <main id="v-lista" class="c" hidden><h1 id="lt" style="padding-top:34px"></h1><p id="ld" class="gr" style="margin:8px 0 16px"></p>
-<div class="fil" id="fcat" role="group" aria-label="Categorías"></div><label for="busca" class="gr" style="display:block;margin:10px 0 4px">Buscar por nombre, color o medida</label><input id="busca" type="search" placeholder="Ej.: negro, 60 x 120, cascada" autocomplete="off"><div id="fils"></div>
-<p class="gr" id="cuantos" role="status" style="margin-top:12px"></p><div class="gri" id="gri"></div></main>
+<div class="fil" id="fcat" role="group" aria-label="Categorías"></div><label for="busca" class="gr" id="bl" style="display:block;margin:10px 0 4px">Buscar por nombre, color o medida</label><input id="busca" type="search" placeholder="Ej.: negro, 60 x 120, cascada" autocomplete="off"><div id="fils"></div>
+<p class="gr" id="cuantos" role="status" style="margin-top:12px"></p><div class="gri" id="gri"></div><p id="mas" style="margin:-20px 0 60px"><a class="bt li" href="#productos">Ver todos los productos</a></p></main>
 
 <main id="v-pro" class="c" hidden><a class="vol" id="pv"></a><div class="pro"><div><div class="vis" id="vis"></div><div class="seg" id="seg"></div></div>
 <div class="fic"><h1 id="pn"></h1><p class="pre" id="pp"></p><p id="pd"></p>
 <form class="com" id="com"><div class="seg" id="mod" role="group" aria-label="Cómo cargar los metros"><button type="button" data-mod="m">Ya sé los m²</button><button type="button" data-mod="d">Calcular</button></div>
 <label id="lq"><span id="lqt"></span><input class="gra" id="cq" inputmode="decimal" maxlength="7" autocomplete="off"></label>
 <div id="cal"><div class="med"><label>Largo (m)<input id="c1" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>Ancho (m)<input id="c2" inputmode="decimal" maxlength="6" autocomplete="off"></label><label id="l3">Prof. (m)<input id="c3" inputmode="decimal" maxlength="6" autocomplete="off"></label></div><p id="cr" role="status" style="margin-top:12px"></p></div>
-<button class="bt" id="add">Agregar a mi pedido</button><p class="err" id="ce" role="alert"></p></form>
-<a class="bt li" id="pw" target="_blank" rel="noopener">Consultar por este producto</a></div></div>
+<a class="bt" id="fin" href="#pedido" hidden>Terminar mi pedido</a><button class="bt" id="add">Agregar a mi pedido</button><p class="err" id="ce" role="alert"></p></form>
+<a class="bt wa" id="pw" target="_blank" rel="noopener">Consultar por WhatsApp</a></div></div>
 <section id="pare"><h2>Parecidos</h2><div class="gri" id="pg"></div></section></main>
 
 <main id="v-pedido" class="c" hidden><h1 style="padding-top:34px">Mi pedido</h1><div id="vacio" style="padding:14px 0 90px"><p class="gr">Todavía no agregaste productos.</p><a class="bt" href="#productos" style="margin-top:18px">Ver productos</a></div>
@@ -47,15 +50,21 @@
 <div class="dat"><h2>Tus datos</h2><label>Nombre<input id="d-n" maxlength="60" autocomplete="name"></label><label>Localidad<input id="d-l" maxlength="60" autocomplete="address-level2"></label><label>¿Cómo lo querés recibir?<select id="d-e"><option>Lo retiro yo</option><option>Necesito envío</option><option>Todavía no sé</option></select></label><label>Algo más (opcional)<textarea id="d-c" rows="2" maxlength="300"></textarea></label>
 <p class="err" id="pe" role="alert"></p><a class="bt wa" id="env" target="_blank" rel="noopener">Comprar por WhatsApp</a><p class="gr" style="font-size:16px">Se abre WhatsApp con tu pedido ya escrito: tocá enviar. Todavía no pagás nada.</p></div></div></main>
 
+<a class="bt wa" id="fwa" target="_blank" rel="noopener">Consultar por WhatsApp</a>
 <div id="listo" role="status" hidden><span id="lm"></span><a class="bt" href="#pedido">Ver mi pedido</a></div>
-<footer class="negro"><div class="c"><div><span class="marca">Anisa Revestimientos</span><p style="margin-top:14px">WhatsApp: <a id="tel" target="_blank" rel="noopener"></a></p><p id="aviso" style="margin-top:10px;font-size:15px" hidden>Esta página usa el píxel de Meta para medir la publicidad.</p></div><div id="salas"></div></div></footer>
+<footer class="negro"><div class="c"><div><span class="marca">Anisa Revestimientos</span><p style="margin-top:14px">WhatsApp: <a id="tel" target="_blank" rel="noopener"></a></p><p id="aviso" style="margin-top:10px;font-size:15px" hidden>Esta página usa el píxel de Meta para medir la publicidad.</p><button class="bt cl" id="app" style="margin-top:20px">Instalar la app de Anisa</button></div><div id="salas"></div></div></footer>
+
+<dialog id="ins"><h2>Instalar la app de Anisa</h2><p><b>En iPhone:</b> abrí esta página en Safari, tocá Compartir y después <b>Agregar a inicio</b>.</p><p><b>En Android:</b> abrí esta página en Chrome, tocá los tres puntitos y después <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</p><p class="gr">Si llegaste desde Instagram o Facebook, primero elegí abrir en el navegador desde el menú de arriba.</p><form method="dialog"><button class="bt">Entendido</button></form></dialog>
 
 <script src="productos.js"></script><script src="porcelanatos.js"></script><script src="tienda-datos.js"></script><script src="comun.js"></script>
 <script>
 {
 const K='anisa-tienda-v1',st=leer(K,{ped:[],mod:'m',m:['','',''],d:{n:'',l:'',e:'Lo retiro yo',c:''}});
 st.ped=st.ped.filter(x=>P(x.id));const save=()=>guardar(K,st);
-const S=[SECCIONES.find(s=>s.id==='simil'),{id:'porcelanato',n:'Porcelanatos',d:'Símil madera, mármol, cemento y piedra, para adentro y afuera.',foto:'ga065'},...SECCIONES.filter(s=>!['simil','piletas'].includes(s.id))];
+// Las tres líneas principales van primero en toda la tienda
+const FOCO=['simil','travertino','tundra'],S=[...SECCIONES.filter(s=>FOCO.includes(s.id)),{id:'porcelanato',n:'Porcelanatos',d:'Símil madera, mármol, cemento y piedra, para adentro y afuera.',foto:'ga065'},...SECCIONES.filter(s=>s.id!=='piletas'&&!FOCO.includes(s.id))];
+// Guía de compra: qué va bien en cada lugar, según la descripción de cada producto
+const USOS=[{id:'interior',n:'El interior de la pileta',d:'Cerámicos símil Bali: 24 colores. Tocá uno y miralo con agua.',L:p=>p.cat==='simil'},{id:'borde',n:'El borde de la pileta',d:'Bordes de travertino y mármol Tundra.',L:['t1','t2','t3','t5','mt1']},{id:'afuera',n:'Un piso de afuera',d:'Terminaciones rústicas y arenadas, para galerías, patios y solados.',L:['tp1','t6','t7','mt1']},{id:'adentro',n:'Un piso o baño de adentro',d:'Travertino y mármol Tundra. Si buscás porcelanatos, también tenemos.',L:['tp1','t4','mt1'],mas:'porcelanato'}];
 const LUG={Casa:'Living',Cocina:'Cocina','Baño':'Baño',Patio:'Patio'},TON={verde:'Verdes',azul:'Azules',neutro:'Claros y tierra'};
 const precio=p=>PRECIOS[p.id]>0?plata(PRECIOS[p.id])+(p.u==='m²'?' por m²':p.u==='m'?' por metro':''):'Precio por WhatsApp';
 const card=p=>`<a href="#p-${p.id}"><div><img src="${foto(p.id)}" alt="" loading="lazy"></div><b>${esc(p.n)}</b><span>${precio(p)}</span></a>`;
@@ -66,14 +75,22 @@ const SB=CATALOGO.filter(p=>p.cat==='simil');
 $('mue').innerHTML=SB.map(p=>`<button data-mu="${p.id}" aria-label="${esc(p.n)}"><img src="${foto(p.id)}" alt=""></button>`).join('');
 function muestra(id){const p=P(id);$('mf').src=foto(p.agua);$('mf').alt='Pileta revestida con '+p.full;$('mn').textContent=p.n;$('mc').href='#p-'+id;document.querySelectorAll('[data-mu]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mu===id))}
 muestra('a12');
-$('cat').innerHTML=S.map(s=>`<a href="#${s.id}"><div><img src="${foto(s.foto)}" alt="" loading="lazy"></div><h3>${s.n}</h3><p>${s.d}</p></a>`).join('');
+const LIN={simil:['p12','24 colores para tu pileta, con el look de la piedra Bali.','Ver los 24 colores'],travertino:['tp1','Piedra natural para bordes de pileta, pisos y galerías.','Ver travertinos'],tundra:['mt1','Mármol gris de vetas suaves, arenado para que no resbale tanto.','Ver Tundra']};
+$('lin').innerHTML=FOCO.map(id=>{const s=S.find(x=>x.id===id),T=CATALOGO.filter(p=>p.cat===id),[f,d,b]=LIN[id];return `<a href="#${T.length===1?'p-'+T[0].id:id}"><div><img src="${foto(f)}" alt=""></div><h3>${s.n}</h3><p>${d}</p><u>${b}</u></a>`}).join('');
+$('cat').innerHTML=S.filter(s=>!FOCO.includes(s.id)).map(s=>`<a href="#${s.id}"><div><img src="${foto(s.foto)}" alt="" loading="lazy"></div><h3>${s.n}</h3><p>${s.d}</p></a>`).join('');
+
+$('uso').innerHTML=USOS.map(u=>`<a href="#para-${u.id}">${u.n}</a>`).join('');
 
 // Listado
-let sec=null,gru='',lug='',act=null,modo='',vista='';const pos={};
+// Enlace de un anuncio: ?linea=travertino abre directo en esa línea. Símil Bali abre en la portada, que es donde se eligen los colores.
+const LINEA=(()=>{const l=new URLSearchParams(location.search).get('linea');return S.some(s=>s.id===l)?l:''})();
+if(LINEA&&LINEA!=='simil'&&!location.hash){const T=CATALOGO.filter(p=>p.cat===LINEA);history.replaceState(null,'',location.pathname+location.search+'#'+(T.length===1?'p-'+T[0].id:LINEA))}
+let sec=null,uso=null,gru='',lug='',act=null,modo='',vista='';const pos={};
 const chips=(k,L,v,t)=>L.length>1?`<div class="fil" role="group" aria-label="${t}"><button data-${k}="" aria-pressed="${!v}">${t}</button>${L.map(([x,n])=>`<button data-${k}="${esc(x)}" aria-pressed="${v===x}">${esc(n)}</button>`).join('')}</div>`:'';
-function lista(){const T=CATALOGO.filter(p=>!sec||p.cat===sec.id),q=plano($('busca').value.trim()).split(/\s+/);
- $('lt').textContent=sec?sec.n:'Productos';$('ld').textContent=sec?sec.d:'Revestimientos para pileta, pisos, piedra y equipos.';
- $('fcat').innerHTML=`<button data-cat="productos" aria-pressed="${!sec}">Todo</button>`+S.map(s=>`<button data-cat="${s.id}" aria-pressed="${sec===s}">${s.n}</button>`).join('');
+function lista(){const T=uso?typeof uso.L==='function'?CATALOGO.filter(uso.L):uso.L.map(P).filter(Boolean):CATALOGO.filter(p=>!sec||p.cat===sec.id),corta=!!uso||FOCO.includes(sec?.id),q=plano($('busca').value.trim()).replace(/thundra/g,'tundra').split(/\s+/);
+ $('bl').hidden=$('busca').hidden=corta;$('mas').hidden=!corta;$('mas').firstChild.href=uso?.mas?'#'+uso.mas:'#productos';$('mas').firstChild.textContent=uso?.mas?'Ver porcelanatos':'Ver todos los productos';
+ $('lt').textContent=uso?uso.n:sec?sec.n:'Productos';$('ld').textContent=uso?uso.d:sec?sec.d:'Símil Bali, travertino, Tundra y todo lo demás para tu pileta y tu casa.';
+ $('fcat').innerHTML=`<button data-cat="productos" aria-pressed="${!sec&&!uso}">Todo</button>`+S.map(s=>`<button data-cat="${s.id}" aria-pressed="${sec===s}">${s.n}</button>`).join('');
  $('fils').innerHTML=!sec?'':sec.id==='simil'?chips('gru',Object.entries(TON),gru,'Todos los colores'):chips('gru',uni(T.map(p=>p.grupo)).map(g=>[g,g]),gru,'Todos los tipos')+(sec.id==='porcelanato'?chips('lug',Object.entries(LUG),lug,'Todos los lugares'):'');
  const L=T.filter(p=>(!gru||p.grupo===gru||p.tono===gru)&&(!lug||p.en?.includes(lug))&&q.every(w=>plano(p.full+' '+p.d+' '+(p.grupo||'')).includes(w)));
  $('cuantos').textContent=L.length?L.length+(L.length===1?' producto':' productos'):'No encontramos nada con esa búsqueda. Probá con otra palabra o sacá un filtro.';
@@ -93,10 +110,10 @@ function cuenta(){const p=act,m2=p.u==='m²',d=m2&&st.mod==='d',n=calculo();$('m
  $('lqt').textContent=m2?'Metros cuadrados':p.u==='m'?'Metros lineales':'Cantidad';document.querySelectorAll('[data-mod]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mod===st.mod));
  $('cr').textContent=n?`Son ${n} m²${pileta(p)?' de piso y paredes':''}${p.cat==='hidrocoat'?'.':', con los cortes incluidos.'}`:'Poné las medidas y hacemos la cuenta.'}
 function producto(){const p=act,s=S.find(x=>x.id===p.cat),T=CATALOGO.filter(x=>x.cat===p.cat&&x!==p);modo='';$('pv').href='#'+s.id;$('pv').textContent='Volver a '+s.n;$('pn').textContent=p.full;$('pd').textContent=p.d;$('pp').textContent=precio(p);
- const y=st.ped.find(x=>x.id===p.id);$('cq').value=y?y.q:p.u==='u.'?'1':'';$('ce').textContent='';$('add').textContent=y?'Actualizar mi pedido':'Agregar a mi pedido';
+ const y=st.ped.find(x=>x.id===p.id);$('cq').value=y?y.q:p.u==='u.'?'1':'';$('ce').textContent='';$('add').textContent=y?'Actualizar mi pedido':'Agregar a mi pedido';$('fin').hidden=!y;$('add').classList.toggle('li',!!y);
  $('pw').href=wa('¡Hola Anisa! Quiero consultarte por: '+p.full+firma());
- const R=T.filter(x=>p.tono?x.tono===p.tono:x.grupo===p.grupo);$('pare').hidden=!R.length;const k=CATALOGO.indexOf(p),o=R.findIndex(x=>CATALOGO.indexOf(x)>k),i=o<0?0:o;$('pg').innerHTML=[...R.slice(i),...R.slice(0,i)].slice(0,4).map(card).join('');
- pinta();cuenta();medir('ViewContent',{...datosPixel([p.id]),content_name:p.full})}
+ const R=p.cat==='tundra'&&!T.length?CATALOGO.filter(x=>x.cat==='travertino'):T.filter(x=>p.tono?x.tono===p.tono:x.grupo===p.grupo);$('pare').hidden=!R.length;const k=CATALOGO.indexOf(p),o=R.findIndex(x=>CATALOGO.indexOf(x)>k),i=o<0?0:o;$('pg').innerHTML=[...R.slice(i),...R.slice(0,i)].slice(0,4).map(card).join('');
+ pinta();cuenta();medir('ViewContent',{...datosPixel([p.id],p.cat),content_name:p.full})}
 
 // Pedido
 const linea=x=>{const p=P(x.id),n=num(x.q);return '• '+p.full+': '+String(x.q).replace('.',',')+' '+unidad(p.u,n)};
@@ -109,25 +126,34 @@ function pedido(){const n=st.ped.length;$('vacio').hidden=!!n;$('ped').hidden=!n
 const conteo=()=>{$('cta').textContent=st.ped.length?`Mi pedido (${st.ped.length})`:'Mi pedido'};
 let tim;const avisa=t=>{$('lm').textContent=t;$('listo').hidden=false;clearTimeout(tim);tim=setTimeout(()=>$('listo').hidden=true,6000)};
 
-function ruta(){const h=location.hash.slice(1);pos[vista]=scrollY;const ant=vista,s=S.find(x=>x.id===h),p=h.startsWith('p-')&&P(h.slice(2));
- const v=p?'pro':s||h==='productos'?'lista':h==='pedido'?'pedido':'inicio',cl=v==='lista'?h:v;for(const x of ['inicio','lista','pro','pedido'])$('v-'+x).hidden=x!==v;vista=cl;$('listo').hidden=true;
- if(v==='lista'){const n=s||null;if(n!==sec){gru='';lug='';if(n)$('busca').value=''}sec=n;lista()}
+function ruta(){const h=location.hash.slice(1).replace(/^marmol$/,'travertino');pos[vista]=scrollY;const ant=vista,s=S.find(x=>x.id===h),p=h.startsWith('p-')&&P(h.slice(2)),us=USOS.find(x=>'para-'+x.id===h)||null;
+ const v=p?'pro':s||us||h==='productos'?'lista':h==='pedido'?'pedido':'inicio',cl=v==='lista'?h:v;for(const x of ['inicio','lista','pro','pedido'])$('v-'+x).hidden=x!==v;vista=cl;$('listo').hidden=true;
+ if(v==='lista'){const n=s||null;if(n!==sec||us!==uso){gru='';lug='';if(n||us)$('busca').value=''}sec=n;uso=us;lista()}
+ const tema=us?'revestir: '+us.n.toLowerCase():s?s.n:v==='inicio'&&LINEA?S.find(x=>x.id===LINEA).n:'';
+ $('fwa').hidden=v!=='inicio'&&v!=='lista';$('fwa').dataset.t=s?s.id:v==='inicio'?LINEA:'';$('fwa').href=wa(us?'¡Hola Anisa! Quiero '+tema+'. ¿Me ayudan a elegir?'+firma():tema?'¡Hola Anisa! Me interesa '+tema+'. ¿Me ayudan a elegir?'+firma():'¡Hola Anisa! Estoy mirando la tienda y quiero que me ayuden a elegir.'+firma());
  if(p){act=p;producto()}
  if(v==='pedido'){pedido();if(st.ped.length)medir('InitiateCheckout',{...datosPixel(st.ped.map(x=>x.id)),num_items:st.ped.length})}
- document.title=p?p.full+' · Anisa':s?s.n+' · Anisa':'Tienda de Anisa';
+ document.title=p?p.full+' · Anisa':us?us.n+' · Anisa':s?s.n+' · Anisa':'Tienda de Anisa';
  scrollTo(0,ant==='pro'&&v!=='pro'&&v!=='pedido'?pos[cl]||0:0)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.mu)muestra(d.mu);else if(d.cat)location.hash=d.cat;else if('gru' in d){gru=d.gru;lista()}else if('lug' in d){lug=d.lug;lista()}else if(d.vis){modo=d.vis;pinta()}else if(d.mod){st.mod=d.mod;save();cuenta()}
  else if(d.x){st.ped=st.ped.filter(x=>x.id!==d.x);save();conteo();pedido()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='busca')lista();else if(/^c[123]$/.test(t.id)){st.m[t.id[1]-1]=t.value;save();cuenta()}else if(t.dataset.q){st.ped.find(x=>x.id===t.dataset.q).q=t.value.trim();save();enlace()}else if(/^d-/.test(t.id)){st.d[t.id.slice(2)]=t.value;save();enlace()}});
 $('com').addEventListener('submit',e=>{e.preventDefault();const p=act,q=p.u==='m²'&&st.mod==='d'?calculo():num($('cq').value);if(!(q>0)){$('ce').textContent=p.u==='u.'?'Poné la cantidad.':'Poné los metros que necesitás.';return}
- $('ce').textContent='';const v=String(q).replace('.',','),y=st.ped.find(x=>x.id===p.id);if(y)y.q=v;else st.ped.push({id:p.id,q:v});save();conteo();$('add').textContent='Actualizar mi pedido';avisa(y?'Cantidad actualizada.':'Agregado a tu pedido.');if(!y)medir('AddToCart',{...datosPixel([p.id]),content_name:p.full})});
+ $('ce').textContent='';const v=String(q).replace('.',','),y=st.ped.find(x=>x.id===p.id);if(y)y.q=v;else st.ped.push({id:p.id,q:v});save();conteo();$('add').textContent='Actualizar mi pedido';$('add').classList.add('li');avisa(y?'Cantidad actualizada.':'Agregado a tu pedido.');$('fin').hidden=false;if(!y)medir('AddToCart',{...datosPixel([p.id],p.cat),content_name:p.full})});
 $('env').addEventListener('click',e=>{const m=faltan()?'Revisá las cantidades: hay un producto sin cantidad.':!st.d.n.trim()?'Poné tu nombre.':!st.d.l.trim()?'Poné tu localidad.':'';$('pe').textContent=m;if(m){e.preventDefault();return}medir('Lead',datosPixel(st.ped.map(x=>x.id),'tienda'))});
-$('pw').addEventListener('click',()=>medir('Contact',datosPixel([act.id])));
+$('pw').addEventListener('click',()=>medir('Contact',datosPixel([act.id],act.cat)));
+$('fwa').addEventListener('click',()=>medir('Contact',$('fwa').dataset.t?{content_category:$('fwa').dataset.t}:{}));
 let dr=null;const V=$('vis');V.addEventListener('pointerdown',e=>{if(!e.target.closest('#gira'))return;dr={x:e.clientX,y:e.clientY,ry,rx};V.setPointerCapture(e.pointerId)});
 V.addEventListener('pointermove',e=>{if(dr)giro(dr.ry+(e.clientX-dr.x)*.45,dr.rx-(e.clientY-dr.y)*.3)});for(const n of ['pointerup','pointercancel'])V.addEventListener(n,()=>dr=null);
 [1,2,3].forEach(i=>$('c'+i).value=st.m[i-1]);for(const k in st.d)if($('d-'+k))$('d-'+k).value=st.d[k];
 history.scrollRestoration='manual';addEventListener('hashchange',ruta);conteo();pie();ruta();
+
+// App: se instala desde el navegador. Si el navegador no ofrece instalarla, se muestran los pasos.
+let inst=null;const puesta=matchMedia('(display-mode:standalone)').matches||navigator.standalone;$('app').hidden=!!puesta;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});addEventListener('appinstalled',()=>$('app').hidden=true);
+$('app').addEventListener('click',()=>{if(inst){inst.prompt();inst=null}else $('ins').showModal()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('app.js').catch(()=>{});
 }
 </script>
 </body>
