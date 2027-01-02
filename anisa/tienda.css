@@ -1,0 +1,72 @@
+:root{color-scheme:light;--n:#0f100f;--v:#1c443a;--vc:#dfe9e4;--r:#b01e34;--wa:#14703a;--t:#151615;--g:#555a57;--l:#d9dcda}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--t);font:17px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+p{margin:0;max-width:60ch}img{display:block;max-width:100%}a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #2f7fd6;outline-offset:2px}
+.c{max-width:1240px;margin:0 auto;padding-inline:max(18px,4vw)}.ban{padding-block:clamp(40px,6vw,76px)}.gr{color:var(--g)}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 22px;border-radius:6px;background:var(--r);color:#fff;font-weight:600;line-height:1.2;text-align:center;text-decoration:none}
+.bt:hover{filter:brightness(1.12)}.bt.li{background:#fff;color:var(--t);box-shadow:inset 0 0 0 2px var(--t)}.bt.wa{background:var(--wa)}.bt.cl{background:#fff;color:var(--t)}
+.negro{background:#0f100f url(img/marmol-negro.jpg) center/cover;color:#fff}.piedra{background:linear-gradient(#0c1f19d9,#0c1f19d9),#1c443a url(img/bali-verde.jpg) center/620px;color:#fff}
+.blanco{background:#ecebe9 url(img/marmol-blanco.jpg) center/cover}
+header{position:sticky;top:0;z-index:9;background:#0f100f;color:#fff}
+header .c{display:flex;align-items:center;gap:clamp(14px,2.6vw,34px);min-height:64px}
+.marca{font:30px/1 Marcellus,Georgia,serif;text-decoration:none;padding:10px 0;margin-right:auto}
+header nav{display:flex;gap:clamp(14px,2.4vw,30px)}header nav a{text-decoration:none;padding:12px 0;font-weight:500}header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+header .bt{min-height:44px;padding:8px 16px;white-space:nowrap}
+@media(max-width:760px){header nav{order:3;flex:1 0 100%;justify-content:space-between;border-top:1px solid #ffffff2b}header .c{flex-wrap:wrap;gap:0 14px;padding-block:8px 0}header nav a{padding:11px 0;font-size:16px}html{scroll-padding-top:120px}}
+footer .c{display:grid;gap:26px;padding-block:44px}footer p{color:#d3d6d4}footer a{text-underline-offset:4px}
+#salas{display:grid;gap:14px}#salas a{background:#ffffff14;border-radius:6px;padding:18px 20px;text-decoration:none}#salas b{display:block;font:400 24px/1.2 Marcellus,Georgia,serif}#salas span,#salas u{display:block;margin-top:4px;text-underline-offset:4px}
+@media(min-width:760px){footer .c{grid-template-columns:1fr 1.5fr;align-items:start;gap:40px}#salas{grid-template-columns:1fr 1fr}}
+/* portada: elegís la piedra y cambia la pileta */
+.por{display:grid}.por .tx{padding:34px max(18px,4vw) 30px;display:grid;gap:14px;align-content:center}.por .tx p{font-size:18px;color:#dfe3e0}
+.por .fo{position:relative;aspect-ratio:16/10;background:#123}.por .fo img{width:100%;height:100%;object-fit:cover}
+.por .fo span{position:absolute;right:0;bottom:0;background:#0f100fcc;font-size:13px;padding:4px 10px}
+.mue{display:grid;grid-auto-flow:column;grid-auto-columns:64px;gap:8px;overflow-x:auto;padding:6px 4px 12px;margin-inline:-4px;scroll-snap-type:x proximity}
+.mue button{width:64px;height:64px;border-radius:4px;overflow:hidden;scroll-snap-align:start;opacity:.86}.mue img{width:100%;height:100%;object-fit:cover}
+.mue [aria-pressed=true]{outline:3px solid #fff;outline-offset:2px;opacity:1}
+.ele{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}.ele b{font:400 25px/1.1 Marcellus,Georgia,serif}
+@media(max-width:899px){.por .fo{order:-1}}
+@media(min-width:900px){.por{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.por .fo{aspect-ratio:auto;min-height:min(600px,76vh)}.por .tx{padding:40px 3.5vw 40px max(4vw,calc((100vw - 1240px)/2 + 4vw))}.mue{grid-auto-flow:row;grid-template-columns:repeat(8,1fr);grid-auto-columns:auto;overflow:visible}.mue button{width:100%;height:auto;aspect-ratio:1}}
+/* categorías */
+.cat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px;margin-top:26px}.cat a{text-decoration:none}.cat div{aspect-ratio:4/3;overflow:hidden;border-radius:4px;background:#eee}.cat img{width:100%;height:100%;object-fit:cover}.cat h3{margin:12px 0 4px}.cat p{font-size:16px;line-height:1.35;color:var(--g)}
+.cat a:first-child{grid-column:1/-1}.cat a:first-child div{aspect-ratio:16/9}
+@media(min-width:800px){.cat{grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 20px}.cat a:first-child{grid-column:span 2}.cat a:first-child div{aspect-ratio:auto;height:calc((100vw*.92 - 60px)/4*.75);max-height:210px}}
+.pas{display:grid;gap:26px;margin:24px 0 0;padding:0;list-style:none}.pas b{display:block;font:400 24px/1.2 Marcellus,Georgia,serif;margin-bottom:4px}@media(min-width:800px){.pas{grid-template-columns:repeat(3,1fr);gap:44px}}
+.dos{display:grid;gap:34px;align-items:center}@media(min-width:860px){.dos{grid-template-columns:1fr 1fr;gap:70px}}.dos .bt{margin-top:22px}.dos p{margin-top:12px}
+/* placa en 3D, como en el folleto */
+.caja{perspective:1100px;padding:26px 30px 40px}.placa{--t:26px;position:relative;transform-style:preserve-3d;transform:rotateX(var(--rx,7deg)) rotateY(var(--ry,-20deg));aspect-ratio:var(--ar,3/2)}
+.placa .f{position:absolute;inset:0;transform:translateZ(calc(var(--t)/2));overflow:hidden;background:#fff}.placa .f img{width:100%;height:100%;object-fit:cover}.ent .f img{object-fit:contain}
+.placa i{position:absolute;background:#d9d7d2 url(img/marmol-blanco.jpg) center/500px}.placa .d,.placa .z{top:0;bottom:0;width:var(--t)}.placa .d{left:100%;margin-left:calc(var(--t)/-2);transform:rotateY(90deg);filter:brightness(.72)}.placa .z{left:calc(var(--t)/-2);transform:rotateY(-90deg);filter:brightness(.9)}.placa .a,.placa .b{left:0;right:0;height:var(--t)}.placa .a{top:100%;margin-top:calc(var(--t)/-2);transform:rotateX(-90deg);filter:brightness(.5)}.placa .b{top:calc(var(--t)/-2);transform:rotateX(90deg)}
+/* listado */
+.vol{display:inline-block;padding:16px 0;font-weight:600;text-underline-offset:4px}
+.fil{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(18px,4vw));padding:6px max(18px,4vw)}.fil button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:#eceeed;font-weight:500}.fil [aria-pressed=true]{background:var(--v);color:#fff}
+input,select,textarea{width:100%;min-height:50px;border:1.500px solid #868c88;border-radius:6px;padding:8px 14px;background:#fff;color:var(--t)}input::placeholder,textarea::placeholder{color:#6a706c}
+.gri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px;margin:18px 0 60px}@media(min-width:700px){.gri{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){.gri{grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 20px}}
+.gri a{text-decoration:none;display:block}.gri a div{aspect-ratio:1;overflow:hidden;border-radius:4px;background:#f2f3f2}.gri img{width:100%;height:100%;object-fit:cover}.gri b{display:block;margin-top:10px;font-weight:600;line-height:1.25}.gri span{display:block;font-size:15px;color:var(--g);margin-top:2px}
+/* producto */
+.pro{display:grid;gap:24px;padding-bottom:50px}@media(min-width:900px){.pro{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:start}}
+.vis{background:#101110 url(img/marmol-negro.jpg) center/cover;border-radius:6px;overflow:hidden;position:relative;min-height:340px;display:grid;align-items:center}
+@media(max-width:899px){.vis{margin-inline:calc(-1*max(18px,4vw));border-radius:0}}
+#gira{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#gira:active{cursor:grabbing}#gira img{pointer-events:none}#gira.cuad .caja{width:min(100%,440px);margin:auto}#gira.cuad .placa{--ar:1}
+.nota{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:14px;max-width:none}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.seg button{min-height:46px;padding:0 16px;border-radius:6px;background:#eceeed;font-weight:500}.seg [aria-pressed=true]{background:var(--t);color:#fff}
+.fic{display:grid;gap:14px}.pre{font:28px/1.1 Marcellus,Georgia,serif}.com{background:var(--vc);border-radius:8px;padding:20px;display:grid;gap:14px}.com label,.dat label{display:grid;gap:5px;font-weight:600;font-size:16px}.com .seg{margin:0}.com .seg button{background:#fff;flex:1 1 130px}.com .seg [aria-pressed=true]{background:var(--v)}
+.med{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.com .gra{font:30px/1 Marcellus,Georgia,serif;min-height:62px}
+.fot{position:relative;aspect-ratio:3/2}.fot img{width:100%;height:100%;object-fit:cover}
+.sala{position:relative;aspect-ratio:1;perspective:560px;perspective-origin:50% 34%;background:#e9e4dc;overflow:hidden}.sala .pa{position:absolute;inset:0 0 40%;background:linear-gradient(100deg,#f3efe8,#d9d2c6);box-shadow:inset 0 -9px 0 #fff,inset 0 -10px 0 #0002}.sala .pi{position:absolute;left:-120%;right:-120%;top:60%;height:210%;transform-origin:50% 0;transform:rotateX(72deg);background:#b99b78}.sala .tx{background-image:linear-gradient(#0003 0 0),linear-gradient(#0003 0 0),var(--im);background-size:var(--z) 1.500px,1.500px var(--z),var(--z) var(--z);background-position:50% 0}.sala svg{position:absolute;left:9%;bottom:17%;width:82%;filter:drop-shadow(0 12px 9px #0005)}
+/* pedido */
+.ped{display:grid;gap:34px;padding-bottom:70px;margin-top:22px}@media(min-width:900px){.ped{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:60px;align-items:start}}
+ul.li{list-style:none;margin:0;padding:0}ul.li li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--l)}ul.li img{width:84px;height:84px;object-fit:cover;border-radius:4px;grid-row:1/3}ul.li div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}ul.li input{width:92px}ul.li button{margin-left:auto;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.dat{display:grid;gap:14px;background:var(--vc);border-radius:8px;padding:22px}.dat .bt{min-height:58px;font-size:19px}.err{color:#a3152b;font-weight:600}.err:empty{display:none}
+#listo{position:fixed;z-index:10;left:50%;bottom:18px;transform:translateX(-50%);width:min(460px,calc(100% - 28px));background:var(--n);color:#fff;border-radius:8px;padding:14px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;box-shadow:0 12px 34px #0007}#listo .bt{min-height:44px;padding:8px 14px;flex:none}
+/* constructores */
+.fila{display:grid;grid-template-columns:minmax(0,1fr) 92px auto 44px;gap:8px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--l)}.fila select{width:96px;padding-inline:8px}.fila button{height:44px;font-size:26px;line-height:1}
+@media(max-width:560px){.fila{grid-template-columns:minmax(0,1fr) 96px 44px}.fila .ma{grid-column:1/-1}}
+.hoja{background:#fff;color:var(--t);border-radius:8px;padding:clamp(18px,3vw,32px);display:grid;gap:14px}.hoja .bt{justify-self:start}
+.obr{display:grid;gap:30px}@media(min-width:940px){.obr{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:56px;align-items:center}}.obr .tx{display:grid;gap:16px}.obr .tx p{color:#e0e6e2;font-size:18px}
+.for{display:grid;gap:16px}.for label{display:grid;gap:5px;font-weight:600;font-size:16px;align-content:start}@media(min-width:700px){.for{grid-template-columns:1fr 1fr}.for .to{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.cat img,.gri img{transition:transform .35s}.cat a:hover img,.gri a:hover img{transform:scale(1.04)}}

@@ -16,6 +16,10 @@ El cliente elige los productos, carga las medidas y pide presupuesto a casas de 
 
 En `anisa/` está el folleto interactivo de Anisa: galería de fotos por producto, consejos y contacto por WhatsApp. No depende de Tu Obra. Los productos y el teléfono se cambian en `anisa/productos.js`. Publicado, queda en `/anisa/`.
 
+### Tienda y constructores
+
+`anisa/tienda.html` es la página de venta: catálogo con porcelanatos (`porcelanatos.js`), cálculo de metros y pedido por WhatsApp. `anisa/constructores.html` es la página solo para constructores: cómputo de la obra y pedido de precio de profesional. El número del píxel de Meta y los precios se cargan en `anisa/tienda-datos.js`. Para saber qué anuncio trajo cada pedido, agregá `?utm_campaign=nombre` al enlace.
+
 ## Grupo A
 
 En `grupoa/` está el folleto interactivo de productos de Grupo A, independiente del de Anisa. Los productos, el WhatsApp y la dirección pública se cambian en `grupoa/productos.js`. `grupoa/p/<id>.html` es el enlace para mandar un producto suelto, con su foto en la vista previa.
