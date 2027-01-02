@@ -34,3 +34,5 @@ function pie(){const Z=[DATOS.sala1,DATOS.sala2].filter(Boolean).map(x=>{const k
  $('salas').innerHTML=Z.map(([c,d])=>`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d+', '+c+', Argentina')}"><b>${esc(c)}</b><span>${esc(d)}</span><u>Cómo llegar</u></a>`).join('');
  $('tel').textContent=DATOS.whatsapp;$('tel').href=wa('¡Hola Anisa! Tengo una consulta.'+firma());$('tel').addEventListener('click',()=>medir('Contact'));
  $('aviso').hidden=!hayPixel}
+
+document.addEventListener('input',()=>document.querySelectorAll('.err').forEach(e=>e.textContent=''),true);
