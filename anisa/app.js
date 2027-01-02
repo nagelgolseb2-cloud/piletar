@@ -1,6 +1,6 @@
 // App de Anisa en el celular. Siempre busca primero lo nuevo en internet; lo guardado se usa solo si no hay señal.
 // Las fotos se muestran desde lo guardado y se actualizan por detrás.
-const C='anisa-app-1';
+const C='anisa-app-2';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('anisa-app-')&&k!==C)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;

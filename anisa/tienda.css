@@ -80,3 +80,6 @@ ul.li{list-style:none;margin:0;padding:0}ul.li li{display:grid;grid-template-col
 .uso{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}.uso a{display:flex;align-items:center;min-height:84px;padding:14px 16px;border-radius:6px;background:var(--v);color:#fff;font:400 21px/1.15 Marcellus,Georgia,serif;text-decoration:none}.uso a:hover{filter:brightness(1.2)}@media(min-width:800px){.uso{grid-template-columns:repeat(4,1fr);gap:18px}.uso a{min-height:110px;font-size:24px;padding:18px 22px}}
 #fwa{position:fixed;z-index:8;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 8px 24px #0006}#v-inicio~footer{padding-bottom:70px}
 #ins{border:0;border-radius:10px;padding:26px;width:min(480px,calc(100% - 28px));color:var(--t)}#ins::backdrop{background:#000a}#ins p{margin-top:14px}#ins .bt{margin-top:20px;width:100%}
+
+/* logo */
+.marca img{display:block;width:auto;height:40px}footer .marca{display:inline-block}footer .marca img{height:56px}@media(max-width:760px){header .marca img{height:36px}}
