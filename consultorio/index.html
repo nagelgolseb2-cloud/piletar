@@ -2,6 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Od. Natalia Azzanesi">
+<meta property="og:title" content="Od. Natalia Azzanesi · Consultas y turnos">
+<meta property="og:description" content="Entrá con tu DNI, creá tu usuario y hacé tu consulta desde la app.">
+<meta property="og:url" content="https://nagelgolseb2-cloud.github.io/piletar/consultorio/">
+<meta property="og:image" content="https://nagelgolseb2-cloud.github.io/piletar/consultorio/invitacion/vista.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3b3fd8">
 <link rel="manifest" href="manifest.webmanifest">
@@ -55,7 +63,8 @@ header{background:var(--br);color:#fff;position:sticky;top:0;z-index:20}
 .chip.mot{display:inline-flex;align-items:center;gap:4px;font-size:15px;padding:6px 6px 6px 12px}.chip.mot button{border:0;background:rgba(0,0,0,.08);color:inherit;border-radius:50%;width:28px;height:28px;font-size:18px;cursor:pointer;line-height:1}
 .agw{margin:6px 0 18px}.agb{width:100%;display:flex;align-items:center;gap:12px;border:0;cursor:pointer;text-align:left;color:#fff;font:inherit;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,#5b5ff0,#3b3fd8);box-shadow:0 6px 0 #2a2da3,0 10px 18px rgba(40,40,120,.3);position:relative}
 .agb:active{transform:translateY(4px);box-shadow:0 2px 0 #2a2da3}.agb .b3t{flex:1}.agb .b3t b{display:block;font-size:20px}.agb .b3t small{opacity:.9;font-size:14px}.agb .b3i{width:44px;height:44px;border-radius:12px;background:rgb(255 255 255/.18);display:grid;place-items:center}.agb .b3i svg{width:26px;height:26px}.agb .b3c{font-size:20px}
-.agb.ab{background:linear-gradient(180deg,#ff8a6e,#ff6a4d);box-shadow:0 6px 0 #c94a30,0 10px 18px rgba(160,60,30,.3)}.agb.pv{background:linear-gradient(180deg,#8a5bd6,#6a3bb8);box-shadow:0 6px 0 #48248a,0 10px 18px rgb(60 30 120/.3)}.agb.pv:active{box-shadow:0 2px 0 #48248a}.agb.ab:active{box-shadow:0 2px 0 #c94a30}.agb.dt{background:linear-gradient(180deg,#1f9d83,#147a65);box-shadow:0 6px 0 #0d5545,0 10px 18px rgba(15,90,70,.3)}.agb.dt:active{box-shadow:0 2px 0 #0d5545}
+.agb.ab{background:linear-gradient(180deg,#ff8a6e,#ff6a4d);box-shadow:0 6px 0 #c94a30,0 10px 18px rgba(160,60,30,.3)}.agb.pv{background:linear-gradient(180deg,#8a5bd6,#6a3bb8);box-shadow:0 6px 0 #48248a,0 10px 18px rgb(60 30 120/.3)}.agb.pv:active{box-shadow:0 2px 0 #48248a}.agb.ab:active{box-shadow:0 2px 0 #c94a30}.agb.dt{background:linear-gradient(180deg,#1f9d83,#147a65);box-shadow:0 6px 0 #0d5545,0 10px 18px rgba(15,90,70,.3)}.agb.dt:active{box-shadow:0 2px 0 #0d5545}.agb.wsp{background:linear-gradient(180deg,#178a4c,#0f7340);box-shadow:0 6px 0 #0a5029,0 10px 18px rgb(10 80 40/.3)}.agb.wsp:active{box-shadow:0 2px 0 #0a5029}
+.invi{display:block;margin:0 auto 12px;max-height:38vh;max-width:100%;border-radius:14px;border:1px solid var(--line)}.btn.wsp{margin-bottom:10px;background:#0f7340;width:100%;min-height:54px;font-size:18px}
 .agn{font-style:normal;background:var(--acc);color:#fff;border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:14px}
 .agp{border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:12px;margin-top:-8px;padding-top:20px;background:var(--card)}
 .cond{white-space:pre-wrap;line-height:1.55;font-size:16px}
@@ -286,7 +295,6 @@ const TRATS=['Consulta y diagnóstico','Limpieza','Arreglo (restauración)','Tra
 const MEDIOS=['Transferencia','Efectivo','Mercado Pago','Tarjeta de débito','Tarjeta de crédito'];
 const ENF=['Diabetes','Hipertensión','Problemas cardíacos','Toma anticoagulantes','Asma','Embarazo','Fuma','Sangrado al cepillarse'];
 const DEFD={on:1,a:'09:00',b:'13:00',c:'15:00',d:'19:00'};
-const LINK='https://claude.ai/artifact/GCbFX2RSdWwtstmn3nNobg';
 const DEF={interes:1,antic:10,semanal:0,desde:'08:00',hasta:'21:00',nombre:'Od. Natalia Azzanesi',dir:'',tel:'',dur:30,sena:5000,alias:'',titular:"Natalia Azzanesi",nota:'',staff:[],dias:{0:{...DEFD,on:0},1:DEFD,2:DEFD,3:DEFD,4:DEFD,5:DEFD,6:{on:0,a:'09:00',b:'13:00',c:'',d:''}}};
 const ICON={
  inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
@@ -299,6 +307,7 @@ const ICON={
  cuentas:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  planilla:'<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M3.5 14h17M9.5 4v16"/>',
  abrir:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
+ compartir:'<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.7l6.9-3.9M8.3 13.3l6.9 3.9"/>',
  consultas:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
  ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -1043,8 +1052,29 @@ function vAjustes(){
  <h2>Dónde se guardan las imágenes</h2><div class="card"><p class="sm mute">Las fotos, radiografías, panorámicas y comprobantes no ocupan memoria del teléfono: se suben y quedan guardadas en el espacio de la app. Las fotos se achican solas antes de subirse (unos 300 a 500 KB cada una).</p><div class="row"><button class="btn s alt" data-a="espacio">Ver espacio usado</button>${S.espacio?`<b>${esc(S.espacio)}</b>`:''}</div></div>
  <h2>Copia de seguridad</h2><div class="card"><p class="sm mute">Descargá todos los datos del consultorio (pacientes, turnos, tratamientos y pagos) en un archivo. Conviene hacerlo una vez por semana.</p><button class="btn alt" data-a="backup">Descargar copia completa</button></div>
  ${puede('audit')?`<h2>Auditoría</h2><p class="sm mute">Registro de quién abrió, cambió o exportó historias clínicas, turnos y pagos.</p>${vAudit()}`:''}
- <h2>Invitar pacientes</h2><div class="card"><p class="sm mute" style="margin-top:0">Pasale este enlace al paciente por WhatsApp o mostrale el código QR en el consultorio. Entra con su DNI y una contraseña que elige la primera vez.</p><p style="word-break:break-all"><b>${esc(window.__supa.url())}</b></p><div id="qrbox" class="qrbox">${qrSvg(window.__supa.url())}</div><div class="row" style="margin-top:10px"><button class="btn s" data-a="qrpng">Descargar QR para imprimir</button><a class="btn s alt" href="${esc(waLink('','Hola! Este es el enlace del consultorio para sacar turnos y ver tus tratamientos: '+window.__supa.url()))}" target="_blank" rel="noopener">Mandar por WhatsApp</a><button class="btn s line" data-a="copiarurl">Copiar enlace</button></div></div><h2>Avisos en este celular</h2><div class="card">${avisosCard()}</div><h2>Tu sesión</h2><div class="card"><button class="btn line" data-a="salir">Cerrar sesión</button></div>`;
+ <h2>Invitar pacientes</h2><div class="card"><p class="sm mute" style="margin-top:0">Pasale este enlace al paciente por WhatsApp o mostrale el código QR en el consultorio. Entra con su DNI y una contraseña que elige la primera vez.</p><p style="word-break:break-all"><b>${esc(window.__supa.url())}</b></p><div id="qrbox" class="qrbox">${qrSvg(window.__supa.url())}</div><div class="row" style="margin-top:10px"><button class="btn s" data-a="qrpng">Descargar QR para imprimir</button><button class="btn s alt" data-a="minv">Mandar por WhatsApp</button><button class="btn s line" data-a="copiarurl">Copiar enlace</button></div></div><h2>Avisos en este celular</h2><div class="card">${avisosCard()}</div><h2>Tu sesión</h2><div class="card"><button class="btn line" data-a="salir">Cerrar sesión</button></div>`;
 }
+
+/* ---------- invitar por WhatsApp: imagen + texto ----------
+   wa.me solo lleva texto, así que la imagen va por el menú de compartir del celular. En iPhone, si se manda texto junto con
+   la imagen se puede perder una de las dos cosas (WebKit 251500): ahí va la imagen sola y el texto queda copiado para pegarlo. */
+const esIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/mac/i.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+const textoInv=()=>`¡Hola! 👋 Soy la ${window.CONSULTORIO?.NOMBRE||cfg().nombre}.\n\nPara consultas, turnos o lo que necesites, ahora podés escribirme desde mi app:\n${window.__supa.url()}\n\n1️⃣ Entrá al enlace, poné tu DNI y elegí una contraseña\n2️⃣ Tocá "Es mi primera vez: crear mi cuenta"\n3️⃣ Completá tu ficha y, en Inicio, tocá "Hacer una consulta"\n\nTe respondo ahí mismo. ¡Te espero! 🦷`;
+let invF=null;
+async function invFile(){if(!invF){const r=await fetch('invitacion/invitacion.jpg');if(!r.ok)throw new Error('sin imagen');invF=new File([await r.blob()],'app-del-consultorio.jpg',{type:'image/jpeg'})}return invF}
+async function mInvitar(){
+ let cel=false;try{cel=matchMedia('(pointer:coarse)').matches&&!!navigator.canShare?.({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]})}catch(e){}
+ modal('Compartir la app',`<img class="invi" src="invitacion/invitacion.jpg" alt="Invitación a usar la app, con el nombre de la odontóloga y los pasos para consultar">
+ ${cel?`<button class="btn wsp" data-a="invsend" disabled>Preparando la imagen…</button>
+ <p class="sm mute">${esIOS?'Elegí WhatsApp y a quién mandarlo. El texto ya queda copiado: donde se escribe el comentario de la imagen, mantené apretado y tocá <b>Pegar</b>.':'Elegí WhatsApp y a quién mandarlo. Si el texto no aparece solo, mantené apretado donde se escribe y tocá <b>Pegar</b>: ya queda copiado.'}</p>
+ <div class="row" style="margin-bottom:12px"><button class="btn s alt" data-a="invtxt">Mandar solo el texto</button></div>`
+ :`<div class="row"><button class="btn" data-a="invbaj">1. Descargar la imagen</button><button class="btn" data-a="invtxt">2. Abrir WhatsApp con el texto</button></div><p class="sm mute">En la computadora la imagen se adjunta a mano. Desde el celular va todo con un solo botón.</p>`}
+ <label for="invt">Texto (lo podés cambiar antes de mandarlo)</label><textarea id="invt" rows="11">${esc(textoInv())}</textarea>`);
+ if(!cel)return;
+ const b=()=>$('#modal [data-a=invsend]');
+ try{await invFile();if(b()){b().disabled=false;b().textContent='Compartir por WhatsApp'}}catch(e){if(b())b().textContent='No se pudo cargar la imagen'}
+}
+const invTxt=()=>($('#invt')?.value||'').trim()||textoInv();
 
 /* ---------- abrir turnos ---------- */
 const gridHoras=()=>{const c=cfg(),dur=Math.max(10,+c.dur||30),out=[];let m=at(today(),c.desde||'08:00').getTime();const fin=at(today(),c.hasta||'21:00').getTime();while(m+dur*60e3<=fin){const d=new Date(m);out.push(`${pad(d.getHours())}:${pad(d.getMinutes())}`);m+=dur*60e3}return out};
@@ -1054,7 +1084,7 @@ function setDia(f,horas){
  clearTimeout(diaT[f]);diaT[f]=setTimeout(()=>{const d=S.dias[f];delete diaT[f];guardar(()=>db.doc('clinica/config/dias/'+f).set({horas:d.horas,ed:d.ed,por:S.uid})).then(ok=>ok&&audit('Editó','Turnos disponibles','',`${fCorta(f)}: ${d.horas.length} horarios`))},700);
 }
 function libresDe(f){return slotsDe(f).filter(h=>libre(f,h))}
-function textoEstado(){const f=S.oday||today(),hs=libresDe(f);if(!hs.length)return '';return `🦷 ${cfg().nombre}\n${f===today()?'Hoy':fLarga(f).replace(/^./,c=>c.toUpperCase())} tengo turnos libres:\n${hs.join(' · ')}\n\nReservá el tuyo desde la app: ${LINK}`}
+function textoEstado(){const f=S.oday||today(),hs=libresDe(f);if(!hs.length)return '';return `🦷 ${cfg().nombre}\n${f===today()?'Hoy':fLarga(f).replace(/^./,c=>c.toUpperCase())} tengo turnos libres:\n${hs.join(' · ')}\n\nReservá el tuyo desde la app: ${window.__supa.url()}`}
 async function imagenEstado(){
  const f=S.oday||today(),hs=libresDe(f);if(!hs.length)return null;
  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
@@ -1090,7 +1120,8 @@ function vAbrir(){
  <div class="slots ob">${grid.map(h=>{const t=S.turnos[idTurno(f,h)],on=set.has(h),past=at(f,h)<Date.now();
   if(t)return `<button disabled class="tk" title="Tomado">${h}<small>${esc(nombre(t.p).split(' ')[0])}</small></button>`;
   return `<button data-a="otog" data-h="${h}" aria-pressed="${on}" ${past?'disabled':''}>${h}<small>${on?'abierto':'cerrado'}</small></button>`}).join('')}</div>
- <p class="sm mute" style="margin-top:10px">Azul: abierto para reservar. Naranja: ya lo tomó un paciente. Tocá de nuevo para cerrar un horario.</p></div>`:''}</div>`;
+ <p class="sm mute" style="margin-top:10px">Azul: abierto para reservar. Naranja: ya lo tomó un paciente. Tocá de nuevo para cerrar un horario.</p></div>`:''}</div>
+ <div class="agw"><button class="agb wsp" data-a="minv"><span class="b3i">${svg('compartir')}</span><span class="b3t"><b>Compartir la app</b><small>Invitá a tus pacientes por WhatsApp</small></span><span class="b3c" aria-hidden="true">›</span></button></div>`;
 }
 
 /* ---------- dar un turno desde el consultorio (por ejemplo, a alguien que llama por teléfono) ---------- */
@@ -1400,6 +1431,12 @@ const A={
  salir:el=>{if(!el.dataset.armed){el.dataset.armed=1;el.textContent='Tocá de nuevo para salir';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='Cerrar sesión'}},3500);return}window.__supa.salir()},
  pushon:async()=>{let r='err';try{r=await window.__supa.push.activar()}catch(e){}toast(r==='granted'?'Avisos activados ✅':r==='denied'?'Los avisos quedaron bloqueados':'No se pudieron activar los avisos');render()},
  pushtest:async()=>{try{const n=await window.__supa.push.probar();toast(n?'Aviso enviado: te llega en unos segundos':'Este celular no está anotado: activá los avisos')}catch(e){toast('No se pudo mandar el aviso')}},
+ minv:()=>mInvitar(),
+ invsend:async()=>{if(!invF)return;const t=invTxt();try{navigator.clipboard?.writeText(t).catch(()=>{})}catch(e){}
+  const d={files:[invF]};if(!esIOS)d.text=t;
+  try{await navigator.share(d)}catch(e){if(e?.name!=='AbortError'){console.error(e);toast('No se pudo abrir el menú de compartir. Probá con "Mandar solo el texto".')}}},
+ invtxt:()=>{window.open('https://wa.me/?text='+encodeURIComponent(invTxt()),'_blank','noopener')},
+ invbaj:async()=>{try{if(await bajar('app-del-consultorio.jpg',await invFile()))toast('Imagen descargada')}catch(e){toast('No se pudo cargar la imagen.')}},
  copiarurl:async()=>{try{await navigator.clipboard.writeText(window.__supa.url());toast('Enlace copiado')}catch(e){toast(window.__supa.url())}},
  qrpng:async()=>{const b=await qrPng(window.__supa.url());if(b&&await bajar('qr-consultorio.png',b))toast('QR listo para imprimir')},
  chat:el=>{S.chat=el.dataset.p;S.tab='consultas';close();render()},
